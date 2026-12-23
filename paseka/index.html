@@ -1578,8 +1578,8 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <button class="btn primary" onclick="openClientModal()">+ Добавить покупателя</button>
 <div class="summary" id="clientsSummary" style="margin-top:12px"></div>
 <div class="controls" style="margin-bottom:12px">
-<div class="ctrl-group"><label>Поиск</label><input type="text" id="clientSearch" placeholder="Имя, телефон или заметка" oninput="renderClients()" style="width:100%;padding:10px;font-size:16px;border:1.5px solid #e3d6bc;border-radius:11px;background:#fff;color:var(--ink);font-family:inherit"></div>
-<div class="ctrl-group" style="min-width:200px;flex:1 1 200px"><label>Сортировка</label><select id="clientSort" onchange="renderClients()" style="width:100%;padding:10px;font-size:16px;border:1.5px solid #e3d6bc;border-radius:11px;background:#fff;color:var(--ink);font-family:inherit"><option value="last">Последняя покупка</option><option value="sum">Сумма покупок</option><option value="kg">Куплено, кг</option><option value="name">Имя</option></select></div>
+<div class="ctrl-group"><label>Поиск</label><input type="text" id="clientSearch" placeholder="Имя, телефон или заметка" oninput="renderClients()" style="width:100%;padding:10px;font-size:16px;border:1.5px solid #e3d6bc;border-radius:11px;background:#17110a;color:#ffe7b2;border-color:#79521d;font-family:inherit"></div>
+<div class="ctrl-group" style="min-width:200px;flex:1 1 200px"><label>Сортировка</label><select id="clientSort" onchange="renderClients()" style="width:100%;padding:10px;font-size:16px;border:1.5px solid #e3d6bc;border-radius:11px;background:#17110a;color:#ffe7b2;border-color:#79521d;font-family:inherit"><option value="last">Последняя покупка</option><option value="sum">Сумма покупок</option><option value="kg">Куплено, кг</option><option value="name">Имя</option></select></div>
 <div class="ctrl-group" style="min-width:auto;flex:1 1 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><label class="chip" style="margin:0"><input type="checkbox" id="clientShowArchived" onchange="renderClients()"> Показать архив</label><span id="clientsCount" style="font-size:12px;color:var(--muted)"></span></div>
 </div>
 <div id="clientsGrid"></div>
@@ -1618,21 +1618,21 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
   <div class="dream-track"><div class="dream-fill" id="dreamFill"></div></div>
   <div class="dream-count">Полоса обновляется сама, когда ты сохраняешь продажи мёда за 2027 год.</div>
 </div>
-<div class="section-card" style="padding:15px;border-radius:16px;background:#fffdf8;border:1px solid var(--line)">
+<div class="section-card" style="padding:15px;border-radius:16px;background:#21180e;border:1px solid #75501b;color:#f3dfb6">
   <h3 style="margin:0 0 10px">Твои результаты сезона</h3>
   <div id="dreamAutoStats" class="dream-auto-stats"></div>
 </div>
-<div class="section-card" style="padding:15px;border-radius:16px;background:#fffdf8;border:1px solid var(--line);margin-top:12px">
+<div class="section-card" style="padding:15px;border-radius:16px;background:#21180e;border:1px solid #75501b;color:#f3dfb6;margin-top:12px">
   <h3 style="margin:0 0 4px">Что ещё сделать в этом сезоне</h3>
   <div class="dream-note" style="margin:0">Эти два пункта отмечай сам, когда действительно выполнишь.</div>
   <div id="dreamSteps" class="dream-list"></div>
 </div>
-<div class="section-card" style="padding:15px;border-radius:16px;background:#fffdf8;border:1px solid var(--line);margin-top:12px">
+<div class="section-card" style="padding:15px;border-radius:16px;background:#21180e;border:1px solid #75501b;color:#f3dfb6;margin-top:12px">
   <h3 style="margin:0 0 4px">Моя собственная пасека</h3>
   <div class="dream-note" style="margin:0 0 10px">Здесь считаются только ульи, отмеченные как «Мой», и зимовки, где ты отдельно указал свои семьи.</div>
   <div id="dreamBigProgress"></div>
 </div>
-<div class="section-card" style="padding:15px;border-radius:16px;background:#fffdf8;border:1px solid var(--line);margin-top:12px">
+<div class="section-card" style="padding:15px;border-radius:16px;background:#21180e;border:1px solid #75501b;color:#f3dfb6;margin-top:12px">
   <h3 class="dream-big-heading" style="margin:0 0 4px">Большая мечта</h3>
   <div class="dream-note" style="margin:0">Это ориентиры на будущее, без давления и дедлайнов.</div>
   <div class="dream-future"><span>🐝</span><div><b>Своя пасека на 20 семей</b><small>Первый самостоятельный масштаб.</small></div></div>
