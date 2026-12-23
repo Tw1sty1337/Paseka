@@ -69,6 +69,7 @@
       };
       request.onblocked = function () {
         status.lastError = 'Открытие базы заблокировано другой вкладкой';
+        reject(new Error(status.lastError));
       };
     });
 
