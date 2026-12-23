@@ -1717,6 +1717,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 
 <div class="toast" id="toast"></div>
 
+<script src="pro/storage-v1.js"></script>
 <script>
 var data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],seeded:false};
 var savedChecked=[];var cmpType='line';var cmpMetric='honey';var editingInspectionId=null;var editingSaleId=null;
@@ -1897,38 +1898,61 @@ function normalize(){
 function load(){
  return new Promise(function(resolve){
   function done(){resolve();setTimeout(function(){try{syncAuto();}catch(e){}},0);}
-  try{var r=localStorage.getItem('paseka5');if(r)data=JSON.parse(r);}catch(e){}
-  normalize();
-  if(data.seeded!==true && data.hives.length===0){
-   // Чистый первый запуск: не добавляем вымышленные ульи и операции.
-   data.seeded=true;
-   save();
-  }
-  data.inspections.forEach(function(i){if(i.photoCount===undefined)i.photoCount=0;if(i.weightKg===undefined)i.weightKg=null;});
-  if(idbSupport){
-   idbOpen().then(function(db){
-    if(!db){done();return;}
-    var toMigrate=[];
-    data.inspections.forEach(function(ins){
-     if(Array.isArray(ins.photos)&&ins.photos.length){toMigrate.push(ins);}
-    });
-    var mig=toMigrate.map(function(ins){
-     return idbSetPhotos(ins.id,ins.photos).then(function(){
-      ins.photoCount=ins.photos.length;
+  function continueLoad(){
+   normalize();
+   if(data.seeded!==true && data.hives.length===0){
+    // Чистый первый запуск: не добавляем вымышленные ульи и операции.
+    data.seeded=true;
+    save();
+   }
+   data.inspections.forEach(function(i){if(i.photoCount===undefined)i.photoCount=0;if(i.weightKg===undefined)i.weightKg=null;});
+   if(idbSupport){
+    idbOpen().then(function(db){
+     if(!db){done();return;}
+     var toMigrate=[];
+     data.inspections.forEach(function(ins){
+      if(Array.isArray(ins.photos)&&ins.photos.length){toMigrate.push(ins);}
      });
-    });
-    Promise.all(mig).then(function(){
-     toMigrate.forEach(function(ins){delete ins.photos;});
-     save();
-     done();
-    }).catch(function(){
-     toast('Не удалось перенести фото, попробуйте ещё раз');
-     done();
-    });
-   }).catch(function(){done();});
-  } else {
-   done();
+     var mig=toMigrate.map(function(ins){
+      return idbSetPhotos(ins.id,ins.photos).then(function(){
+       ins.photoCount=ins.photos.length;
+      });
+     });
+     Promise.all(mig).then(function(){
+      toMigrate.forEach(function(ins){delete ins.photos;});
+      save();
+      done();
+     }).catch(function(){
+      toast('Не удалось перенести фото, попробуйте ещё раз');
+      done();
+     });
+    }).catch(function(){done();});
+   } else {
+    done();
+   }
   }
+
+  var legacyData=null;
+  try{
+   var raw=localStorage.getItem('paseka5');
+   if(raw){legacyData=JSON.parse(raw);data=legacyData;}
+  }catch(e){}
+  var storage=window.PasekaProStorage;
+  var storageLoad=storage&&typeof storage.load==='function'
+   ? storage.load(legacyData)
+   : Promise.resolve({data:legacyData,source:'legacy'});
+  storageLoad.then(function(result){
+   if(result&&result.data&&typeof result.data==='object'&&!Array.isArray(result.data)){
+    data=result.data;
+    if(result.source==='indexeddb'){
+     try{localStorage.setItem('paseka5',JSON.stringify(data));}catch(e){}
+    }
+   }
+   continueLoad();
+  }).catch(function(){
+   if(legacyData)data=legacyData;
+   continueLoad();
+  });
  });
 }
 
@@ -1948,6 +1972,9 @@ function save(){
    }
   }catch(restoreError){}
   toast('Не хватает места. Сделайте экспорт и очистите данные');
+ }
+ if(ok&&window.PasekaProStorage&&typeof window.PasekaProStorage.save==='function'){
+  window.PasekaProStorage.save(data).catch(function(){});
  }
  if(ok&&!syncApplying)scheduleSync();
  return ok;
