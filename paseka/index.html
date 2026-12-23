@@ -5084,33 +5084,81 @@ function openPackagingRunForm(id){
  if(current&&current.fillKg&&!packageFormatById(current.formatId)){var o=document.createElement('option');o.value=current.formatId;o.textContent='Архивный формат · '+fmtNum(current.fillKg,3)+' кг';document.getElementById('prFormat').appendChild(o);document.getElementById('prFormat').value=current.formatId;}
  document.getElementById('packagingRunForm').style.display='block';updatePackagingPreview();
 }
+function packageMaterialStockSpecs(format){
+ var roles=[
+  {role:'container',itemId:format&&format.stockItemId||''},
+  {role:'lid',itemId:format&&format.lidStockItemId||''},
+  {role:'label',itemId:format&&format.labelStockItemId||''}
+ ],groups={};
+ roles.forEach(function(role){
+  if(!role.itemId)return;
+  if(!groups[role.itemId])groups[role.itemId]={itemId:role.itemId,quantityPerUnit:0,roles:[]};
+  groups[role.itemId].quantityPerUnit+=1;groups[role.itemId].roles.push(role.role);
+ });
+ return Object.keys(groups).map(function(id){return groups[id];});
+}
 function savePackagingRun(){
  var date=document.getElementById('prDate').value,batchId=document.getElementById('prBatch').value,formatId=document.getElementById('prFormat').value,quantity=Number(document.getElementById('prQuantity').value),notes=document.getElementById('prNotes').value.trim();
- if(!date||!batchId||!formatId){toast('Укажи дату, исходную партию и формат');return;}if(!Number.isInteger(quantity)||quantity<1||quantity>100000){toast('Количество упаковок должно быть целым числом больше нуля');return;}
+ if(!date||!batchId||!formatId){toast('Укажи дату, исходную партию и формат');return;}
+ if(!Number.isInteger(quantity)||quantity<1||quantity>100000){toast('Количество упаковок должно быть целым числом больше нуля');return;}
  var batch=(data.harvestBatches||[]).find(function(x){return x.id===batchId;}),format=packageFormatById(formatId),current=editingPackagingRunId?packagingRunById(editingPackagingRunId):null;
- if(!batch){toast('Исходная партия мёда не найдена');return;}if(!format&&!current){toast('Формат фасовки не найден');return;}
- var fillKg=Number(current&&current.fillKg)||Number(format&&format.fillKg)||0;if(!isFinite(fillKg)||fillKg<=0){toast('У формата не задан вес');return;}
- if(current){var alreadyUsed=packagingSoldUnits(current.id)+packagingWrittenOffUnits(current.id);if(quantity<alreadyUsed){toast('Нельзя уменьшить выпуск ниже уже проданного и списанного количества: '+alreadyUsed+' шт.');return;}}
- var honeyKg=Math.round(quantity*fillKg*1000)/1000,availableHoney=harvestAvailableKg(batch,null,null,current?current.id:null);if(honeyKg>availableHoney+0.0001){toast('В исходной партии свободно только '+fmtNum(availableHoney,2)+' кг мёда');return;}
- var stockItemId=current?String(current.stockItemId||''):String(format.stockItemId||''),item=stockItemId?(data.stockItems||[]).find(function(x){return x.id===stockItemId;}):null;if(stockItemId&&!item){toast('Складская упаковка не найдена. Исправь формат');return;}
- var stockMoveId=current?current.stockMoveId||'':'';
- if(item){
-  var stockAvailable=stockBalance(item.id,stockMoveId);if(item.archived===true&&!current){toast('Складская упаковка в архиве. Верни позицию на склад');return;}if(quantity>stockAvailable+0.0001){toast('Упаковки на складе недостаточно: доступно '+fmtNum(stockAvailable,2)+' '+item.unit);return;}
-  var mr={date:date,itemId:item.id,type:'Расход',quantity:quantity,unitPrice:Number(item.unitCost)||0,hiveId:'',notes:'Фасовка готовой продукции',packagingRunId:current?current.id:''};
-  if(stockMoveId){var old=(data.stockMoves||[]).find(function(x){return x.id===stockMoveId;});if(old)Object.assign(old,mr);else stockMoveId='';}
-  if(!stockMoveId){stockMoveId='sm'+Math.random().toString(36).substr(2,9);mr.id=stockMoveId;(data.stockMoves||(data.stockMoves=[])).push(mr);}
- }else if(stockMoveId){data.stockMoves=(data.stockMoves||[]).filter(function(x){return x.id!==stockMoveId;});stockMoveId='';}
- if(current){current.date=date;current.quantity=quantity;current.fillKg=fillKg;current.notes=notes;current.stockMoveId=stockMoveId;}
- else{var code='PK-'+date.slice(0,4)+'-'+Math.random().toString(36).slice(2,7).toUpperCase(),runId='pk'+Math.random().toString(36).substr(2,9);
-  (data.packagingRuns||(data.packagingRuns=[])).push({id:runId,code:code,date:date,harvestBatchId:batchId,formatId:formatId,formatName:format.name,packageType:format.packageType,quantity:quantity,fillKg:fillKg,stockItemId:stockItemId,stockMoveId:stockMoveId,notes:notes});
-  if(stockMoveId){var created=(data.stockMoves||[]).find(function(x){return x.id===stockMoveId;});if(created)created.packagingRunId=runId;}
+ if(!batch){toast('Исходная партия мёда не найдена');return;}
+ if(!format&&!current){toast('Формат фасовки не найден');return;}
+ var fillKg=Number(current&&current.fillKg)||Number(format&&format.fillKg)||0;
+ if(!isFinite(fillKg)||fillKg<=0){toast('У формата не задан вес');return;}
+ if(current){
+  var alreadyUsed=packagingSoldUnits(current.id)+packagingWrittenOffUnits(current.id);
+  if(quantity<alreadyUsed){toast('Нельзя уменьшить выпуск ниже уже проданного и списанного количества: '+alreadyUsed+' шт.');return;}
  }
- if(!save())return;closePackagingRunForm();renderPackaging();renderHarvest();renderStock();toast('Фасовка сохранена');
+ var honeyKg=Math.round(quantity*fillKg*1000)/1000,availableHoney=harvestAvailableKg(batch,null,null,current?current.id:null);
+ if(honeyKg>availableHoney+0.0001){toast('В исходной партии свободно только '+fmtNum(availableHoney,2)+' кг мёда');return;}
+ var runId=current?current.id:'pk'+Math.random().toString(36).substr(2,9);
+ var materialStock=current&&Array.isArray(current.materialStock)?JSON.parse(JSON.stringify(current.materialStock)):(current&&current.stockItemId?[{itemId:current.stockItemId,quantityPerUnit:1,roles:['container']}]:packageMaterialStockSpecs(format));
+ var previousMoveIds=current?(Array.isArray(current.stockMoveIds)?current.stockMoveIds.slice():(current.stockMoveId?[current.stockMoveId]:[])):[];
+ var stockRecords=[];
+ for(var i=0;i<materialStock.length;i++){
+  var material=materialStock[i],item=(data.stockItems||[]).find(function(x){return x.id===material.itemId;});
+  if(!item){toast('Не найдена складская упаковка. Проверь формат');return;}
+  if(item.archived===true&&!current){toast('Складская упаковка «'+item.name+'» в архиве. Верни позицию на склад');return;}
+  if(item.category!=='Упаковка'||['шт.','упак.'].indexOf(item.unit)<0){toast('Складская упаковка должна иметь категорию «Упаковка» и единицу «шт.» или «упак.»');return;}
+  var moveId=previousMoveIds[i]||'',required=quantity*(Number(material.quantityPerUnit)||1),stockAvailable=stockBalance(item.id,moveId);
+  if(required>stockAvailable+0.0001){toast('Недостаточно упаковки «'+item.name+'»: доступно '+fmtNum(stockAvailable,2)+' '+item.unit);return;}
+  stockRecords.push({item:item,material:material,moveId:moveId,quantity:required});
+ }
+ if(current&&previousMoveIds.length>materialStock.length){
+  previousMoveIds.slice(materialStock.length).forEach(function(id){if(id)data.stockMoves=(data.stockMoves||[]).filter(function(move){return move.id!==id;});});
+ }
+ var stockMoveIds=[];
+ stockRecords.forEach(function(entry){
+  var item=entry.item,moveId=entry.moveId,move=moveId?(data.stockMoves||[]).find(function(x){return x.id===moveId;}):null;
+  var record={date:date,itemId:item.id,type:'Расход',quantity:entry.quantity,unitPrice:Number(item.unitCost)||0,hiveId:'',notes:'Фасовка готовой продукции · '+(entry.material.roles||[]).join(', '),packagingRunId:runId};
+  if(move)Object.assign(move,record);
+  else{
+   moveId='sm'+Math.random().toString(36).substr(2,9);record.id=moveId;
+   (data.stockMoves||(data.stockMoves=[])).push(record);
+  }
+  stockMoveIds.push(moveId);
+ });
+ var costSnapshot=current&&current.costSnapshot?current.costSnapshot:packagingCostSnapshot(batch,format||{},fillKg);
+ if(current){
+  current.date=date;current.quantity=quantity;current.fillKg=fillKg;current.notes=notes;
+  current.materialStock=materialStock;current.stockMoveIds=stockMoveIds;current.stockMoveId=stockMoveIds[0]||'';
+  current.costSnapshot=costSnapshot;
+ }else{
+  var code='PK-'+date.slice(0,4)+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
+  var newRun={id:runId,code:code,date:date,harvestBatchId:batchId,formatId:formatId,formatName:format.name,packageType:format.packageType,quantity:quantity,fillKg:fillKg,stockItemId:format.stockItemId||'',stockMoveId:stockMoveIds[0]||'',stockMoveIds:stockMoveIds,materialStock:materialStock,costSnapshot:costSnapshot,notes:notes};
+  (data.packagingRuns||(data.packagingRuns=[])).push(newRun);
+ }
+ if(!save())return;
+ closePackagingRunForm();renderPackaging();renderHarvest();renderStock();toast('Фасовка сохранена');
 }
 function deletePackagingRun(id){
- var run=packagingRunById(id);if(!run)return;if(packagingSoldUnits(id)>0||packagingWrittenOffUnits(id)>0){toast('У этой партии есть продажи или списания. Удаление запрещено');return;}
- if(!confirm('Удалить партию фасовки '+(run.code||'')+'? Мёд вернётся в доступный остаток исходной партии.'))return;
- data.packagingRuns=data.packagingRuns.filter(function(x){return x.id!==id;});if(run.stockMoveId)data.stockMoves=(data.stockMoves||[]).filter(function(x){return x.id!==run.stockMoveId;});
+ var run=packagingRunById(id);if(!run)return;
+ if(packagingSoldUnits(id)>0||packagingWrittenOffUnits(id)>0){toast('У этой партии есть продажи или списания. Удаление запрещено');return;}
+ if(!confirm('Удалить партию фасовки '+(run.code||'')+'? Мёд и упаковка вернутся в доступный остаток.'))return;
+ data.packagingRuns=data.packagingRuns.filter(function(x){return x.id!==id;});
+ var moveIds=Array.isArray(run.stockMoveIds)?run.stockMoveIds.slice():(run.stockMoveId?[run.stockMoveId]:[]);
+ if(moveIds.length)data.stockMoves=(data.stockMoves||[]).filter(function(move){return moveIds.indexOf(move.id)<0;});
  if(!save())return;renderPackaging();renderHarvest();renderStock();renderSales();toast('Партия фасовки удалена');
 }
 function closePackagingOutForm(){var f=document.getElementById('packagingOutForm');if(f)f.style.display='none';}
