@@ -1640,7 +1640,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
  </div>
 </div>
 <div class="table-wrap">
- <table id="harvestTable" style="min-width:1040px"><thead><tr><th>Дата</th><th>Партия</th><th>Улей</th><th>Медонос</th><th>Рамок</th><th>Чистый мёд, кг</th><th>Продано, кг</th><th>Остаток, кг</th><th>Влажность</th><th>Качество</th><th></th></tr></thead><tbody></tbody></table>
+ <table id="harvestTable" style="min-width:1100px"><thead><tr><th>Дата</th><th>Партия</th><th>Улей</th><th>Медонос</th><th>Рамок</th><th>Чистый мёд, кг</th><th>Продано, кг</th><th>Списано, кг</th><th>Остаток, кг</th><th>Влажность</th><th>Качество</th><th></th></tr></thead><tbody></tbody></table>
 </div>
 <div class="card" style="margin-top:14px">
  <div style="font-weight:700;margin-bottom:5px">Связь с продажами</div>
@@ -3947,7 +3947,15 @@ function harvestSoldKg(batchId,skipSaleId){
   return total+(Number(sale.kg)||0);
  },0);
 }
-function harvestAvailableKg(batch,skipSaleId){return Math.max(0,harvestNetKg(batch)-harvestSoldKg(batch.id,skipSaleId));}
+function harvestWriteOffKg(batchId,skipOutId){
+ return (data.honeyOut||[]).reduce(function(total,out){
+  if(out.id===skipOutId||out.harvestBatchId!==batchId)return total;
+  return total+(Number(out.kg)||0);
+ },0);
+}
+function harvestAvailableKg(batch,skipSaleId,skipOutId){
+ return Math.max(0,harvestNetKg(batch)-harvestSoldKg(batch.id,skipSaleId)-harvestWriteOffKg(batch.id,skipOutId));
+}
 function updateHarvestNetPreview(){
  var gross=Number(String(document.getElementById('hbGross').value).replace(',','.'))||0;
  var tare=Number(String(document.getElementById('hbTare').value).replace(',','.'))||0;
@@ -3993,7 +4001,7 @@ function saveHarvestBatch(){
  var record={date:date,hiveId:hiveId,source:document.getElementById('hbSource').value,frames:frames,grossKg:gross,tareKg:tare,moisturePercent:moisture,quality:document.getElementById('hbQuality').value,notes:document.getElementById('hbNotes').value.trim()};
  if(editingHarvestBatchId){
   var existing=data.harvestBatches.find(function(x){return x.id===editingHarvestBatchId;});
-  if(existing){var sold=harvestSoldKg(existing.id);if(gross-tare<sold-0.0001){toast('Нельзя уменьшить партию ниже уже проданного количества: '+fmtNum(sold,2)+' кг');return;}Object.assign(existing,record);}
+  if(existing){var sold=harvestSoldKg(existing.id),writtenOff=harvestWriteOffKg(existing.id),allocated=sold+writtenOff;if(gross-tare<allocated-0.0001){toast('Нельзя уменьшить партию ниже уже использованного количества: '+fmtNum(allocated,2)+' кг');return;}Object.assign(existing,record);}
  }else{
   if(!Array.isArray(data.harvestBatches))data.harvestBatches=[];
   record.id='hb'+Math.random().toString(36).substr(2,9);
@@ -4004,7 +4012,7 @@ function saveHarvestBatch(){
 }
 function deleteHarvestBatch(id){
  var batch=(data.harvestBatches||[]).find(function(x){return x.id===id;});if(!batch)return;
- if(harvestSoldKg(id)>0){toast('К партии привязаны продажи. Удаление запрещено — сначала исправь привязки продаж');return;}
+ if(harvestSoldKg(id)>0||harvestWriteOffKg(id)>0){toast('К партии привязаны продажи или списания. Удаление запрещено — сначала исправь привязки');return;}
  if(!confirm('Удалить партию '+(batch.code||'')+'?'))return;
  data.harvestBatches=data.harvestBatches.filter(function(x){return x.id!==id;});
  if(!save())return;renderHarvest();toast('Партия удалена');
@@ -4013,34 +4021,35 @@ function renderHarvest(){
  if(!Array.isArray(data.harvestBatches))data.harvestBatches=[];
  if(!Array.isArray(data.sales))data.sales=[];
  var names={};(data.hives||[]).forEach(function(h){names[h.id]=h.name;});
- var total=0,sold=0,remaining=0;
- data.harvestBatches.forEach(function(batch){var net=harvestNetKg(batch),s=harvestSoldKg(batch.id),left=Math.max(0,net-s);total+=net;sold+=s;remaining+=left;});
+ var total=0,sold=0,writtenOff=0,remaining=0;
+ data.harvestBatches.forEach(function(batch){var net=harvestNetKg(batch),s=harvestSoldKg(batch.id),w=harvestWriteOffKg(batch.id),left=Math.max(0,net-s-w);total+=net;sold+=s;writtenOff+=w;remaining+=left;});
  var summary=document.getElementById('harvestSummary');
  if(summary)summary.innerHTML=
   '<div class="sumcard"><span class="val">'+fmtNum(total,2)+'</span><span class="lab">Откачано, кг</span></div>'+
   '<div class="sumcard"><span class="val">'+fmtNum(sold,2)+'</span><span class="lab">Продано из партий, кг</span></div>'+
+  '<div class="sumcard"><span class="val">'+fmtNum(writtenOff,2)+'</span><span class="lab">Списано из партий, кг</span></div>'+
   '<div class="sumcard"><span class="val">'+fmtNum(remaining,2)+'</span><span class="lab">Остаток по партиям, кг</span></div>';
  var body=document.querySelector('#harvestTable tbody');if(!body)return;body.innerHTML='';
  var items=data.harvestBatches.slice().sort(function(a,b){return String(a.date||'')===String(b.date||'')?0:(String(a.date||'')<String(b.date||'')?1:-1);});
  items.forEach(function(batch){
-  var net=harvestNetKg(batch),batchSold=harvestSoldKg(batch.id),left=Math.max(0,net-batchSold),tr=document.createElement('tr');
+  var net=harvestNetKg(batch),batchSold=harvestSoldKg(batch.id),batchWriteOff=harvestWriteOffKg(batch.id),left=Math.max(0,net-batchSold-batchWriteOff),tr=document.createElement('tr');
   tr.innerHTML='<td>'+fd(batch.date)+'</td><td><b>'+esc(batch.code||'')+'</b></td>'+
    '<td>'+esc(names[batch.hiveId]||(batch.hiveId?'Удалённый улей':'Вся пасека'))+'</td>'+
    '<td>'+esc(batch.source||'')+'</td><td>'+Number(batch.frames||0)+'</td><td>'+fmtNum(net,2)+'</td>'+
-   '<td>'+fmtNum(batchSold,2)+'</td><td><b>'+fmtNum(left,2)+'</b></td>'+
+   '<td>'+fmtNum(batchSold,2)+'</td><td>'+fmtNum(batchWriteOff,2)+'</td><td><b>'+fmtNum(left,2)+'</b></td>'+
    '<td>'+(batch.moisturePercent===''||batch.moisturePercent===undefined?'—':fmtNum(batch.moisturePercent,1)+'%')+'</td>'+
    '<td>'+esc(batch.quality||'—')+'</td>'+
    '<td><button class="btn small" onclick="openHarvestBatchModal(\''+batch.id+'\')">✎</button> <button class="btn small danger" onclick="deleteHarvestBatch(\''+batch.id+'\')">×</button></td>';
   body.appendChild(tr);
  });
- if(!items.length)body.innerHTML='<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:24px">Партии пока не записаны. Добавь первую откачку.</td></tr>';
+ if(!items.length)body.innerHTML='<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:24px">Партии пока не записаны. Добавь первую откачку.</td></tr>';
 }
 function exportHarvestCSV(){
  var names={};(data.hives||[]).forEach(function(h){names[h.id]=h.name;});
- var csv=BOM+'Дата,Партия,Улей,Медонос,Рамок,Брутто кг,Тара кг,Чистый мёд кг,Продано из партии кг,Остаток кг,Влажность %,Качество,Заметки\n';
+ var csv=BOM+'Дата,Партия,Улей,Медонос,Рамок,Брутто кг,Тара кг,Чистый мёд кг,Продано из партии кг,Списано из партии кг,Остаток кг,Влажность %,Качество,Заметки\n';
  (data.harvestBatches||[]).slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));}).forEach(function(batch){
-  var sold=harvestSoldKg(batch.id),net=harvestNetKg(batch);
-  csv+=[csvCell(batch.date),csvCell(batch.code||''),csvCell(names[batch.hiveId]||(batch.hiveId?'Удалённый улей':'Вся пасека')),csvCell(batch.source||''),csvCell(batch.frames||0),csvCell(batch.grossKg||0),csvCell(batch.tareKg||0),csvCell(net),csvCell(sold),csvCell(Math.max(0,net-sold)),csvCell(batch.moisturePercent||''),csvCell(batch.quality||''),csvCell(batch.notes||'')].join(',')+'\n';
+  var sold=harvestSoldKg(batch.id),writtenOff=harvestWriteOffKg(batch.id),net=harvestNetKg(batch);
+  csv+=[csvCell(batch.date),csvCell(batch.code||''),csvCell(names[batch.hiveId]||(batch.hiveId?'Удалённый улей':'Вся пасека')),csvCell(batch.source||''),csvCell(batch.frames||0),csvCell(batch.grossKg||0),csvCell(batch.tareKg||0),csvCell(net),csvCell(sold),csvCell(writtenOff),csvCell(Math.max(0,net-sold-writtenOff)),csvCell(batch.moisturePercent||''),csvCell(batch.quality||''),csvCell(batch.notes||'')].join(',')+'\n';
  });
  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-medosbor.csv';a.click();
 }
@@ -4220,11 +4229,15 @@ function renderHoneyBalance(year){
 function openHoneyOutModal(){
  closeModal();
  var opts=HONEY_OUT_REASONS.map(function(r){return '<option>'+esc(r)+'</option>';}).join('');
+ var batchOpts=(data.harvestBatches||[]).filter(function(batch){return harvestAvailableKg(batch)>0.0001;}).map(function(batch){
+  return '<option value="'+esc(batch.id)+'">'+esc(batch.code||batch.date)+' · доступно '+fmtNum(harvestAvailableKg(batch),2)+' кг</option>';
+ }).join('');
  var m=document.createElement('div');m.className='modal';
  m.innerHTML='<div class="inner" onclick="event.stopPropagation()"><h3>− Списать мёд</h3>'
   +'<div style="margin-bottom:10px"><label style="display:block;margin-bottom:4px">Дата</label><input type="date" id="hoDate" style="width:100%;padding:11px;font-size:16px"></div>'
   +'<div style="margin-bottom:10px"><label style="display:block;margin-bottom:4px">Количество, кг</label><input type="number" id="hoKg" min="0" step="0.1" placeholder="например, 1,5" style="width:100%;padding:11px;font-size:16px"></div>'
   +'<div style="margin-bottom:10px"><label style="display:block;margin-bottom:4px">Причина</label><select id="hoReason" style="width:100%;padding:11px;font-size:16px">'+opts+'</select></div>'
+  +'<div style="margin-bottom:10px"><label style="display:block;margin-bottom:4px">Партия мёда (необязательно)</label><select id="hoBatch" style="width:100%;padding:11px;font-size:16px"><option value="">Без привязки к партии</option>'+batchOpts+'</select></div>'
   +'<div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px">Заметка</label><input type="text" id="hoNotes" placeholder="Необязательно" style="width:100%;padding:11px;font-size:16px"></div>'
   +'<div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.45">Списание уменьшает остаток мёда за год: подарки, проба, подкормка, испорченный мёд.</div>'
   +'<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveHoneyOut()">Сохранить</button></div></div>';
@@ -4244,17 +4257,24 @@ function saveHoneyOut(){
  var reason=document.getElementById('hoReason').value||'Другое';
  if(HONEY_OUT_REASONS.indexOf(reason)<0)reason='Другое';
  var notes=document.getElementById('hoNotes').value.trim();
+ var batchId=(document.getElementById('hoBatch')||{}).value||'';
+ if(batchId){
+  var batch=(data.harvestBatches||[]).find(function(x){return x.id===batchId;});
+  if(!batch){toast('Выбранная партия не найдена');return;}
+  var available=harvestAvailableKg(batch);
+  if(kg>available+0.0001){toast('В партии осталось только '+fmtNum(available,2)+' кг');return;}
+ }
  if(!Array.isArray(data.honeyOut))data.honeyOut=[];
- data.honeyOut.push({id:'ho'+Math.random().toString(36).substr(2,9),date:d,kg:kg,reason:reason,notes:notes});
+ data.honeyOut.push({id:'ho'+Math.random().toString(36).substr(2,9),date:d,kg:kg,reason:reason,notes:notes,harvestBatchId:batchId});
  if(!save())return;
- closeModal();renderSeasonTotals();
+ closeModal();renderSeasonTotals();renderHarvest();
  toast('Списание сохранено');
 }
 function deleteHoneyOut(id){
  if(!confirm('Удалить списание?'))return;
  data.honeyOut=(data.honeyOut||[]).filter(function(o){return o.id!==id;});
  if(!save())return;
- renderSeasonTotals();
+ renderSeasonTotals();renderHarvest();
  toast('Удалено');
 }
 function saveSeasonGoal(){
