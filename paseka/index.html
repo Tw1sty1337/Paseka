@@ -2493,8 +2493,9 @@ function saveHive(id){
 var n=document.getElementById('mName').value.trim();if(!n){toast('Введите название');return;}
 var twRaw=document.getElementById('mTargetWeight').value;var tw=(twRaw===''||isNaN(Number(twRaw)))?'':Number(twRaw);
 var r={name:n,owner:document.getElementById('mOwner').value==='mine'?'mine':'grandpa',location:document.getElementById('mLoc').value.trim(),type:document.getElementById('mType').value.trim(),queenBreed:document.getElementById('mBreed').value.trim(),queenYear:document.getElementById('mQueenYear').value,queenMarked:document.getElementById('mQueenMarked').value,queenOrigin:document.getElementById('mQueenOrigin').value,queenReplaced:document.getElementById('mQueenReplaced').value,queenNote:document.getElementById('mQueenNote').value.trim(),control:document.getElementById('mHiveControl').checked,targetWeight:tw};
+var previousData=JSON.parse(JSON.stringify(data));
 if(id){var h=data.hives.find(function(x){return x.id===id;});if(h)Object.assign(h,r);}else{r.id='id'+Math.random().toString(36).substr(2,9);r.createdAt=new Date().toISOString();r.lastInspection=null;data.hives.push(r);}
-if(!save())return;closeModal();renderHives();renderDream();toast('Улей сохранён');
+if(!save()){data=previousData;return;}closeModal();renderHives();renderDream();toast('Улей сохранён');
 }
 async function deleteHive(id){
  if(!confirm('Удалить улей и все его осмотры, обработки и фото? Это нельзя отменить.'))return;
@@ -2972,6 +2973,7 @@ function saveSale(){
   clientId=c.id;buyer=c.name;
  }
  var r={date:d,buyer:buyer,clientId:clientId,product:product,kg:kg,price:price,notes:document.getElementById('saleNotes').value.trim()};
+ var previousData=JSON.parse(JSON.stringify(data));
  if(editingSaleId){var s=data.sales.find(function(x){return x.id===editingSaleId;});if(s)Object.assign(s,r);}
  else{r.id='s'+Math.random().toString(36).substr(2,9);data.sales.push(r);}
  if(!save())return;
@@ -3144,6 +3146,7 @@ function openClientModal(id){
  document.getElementById('clNotes').value=c?(c.notes||''):'';
 }
 function saveClient(id){
+ var previousData=JSON.parse(JSON.stringify(data));
  var name=document.getElementById('clName').value.trim();
  if(!name){toast('Введите имя');return;}
  var phone=document.getElementById('clPhone').value.trim();
@@ -3160,7 +3163,7 @@ function saveClient(id){
   var oldName=c.name;
   c.name=name;c.phone=phone;c.channel=channel;c.city=city;c.notes=notes;
   if(oldName!==name){(data.sales||[]).forEach(function(s){if(s.clientId===c.id)s.buyer=name;});}
-  if(!save())return;
+  if(!save()){data=previousData;return;}
   closeModal();renderClients();renderSales();toast('Покупатель сохранён');
   return;
  }
@@ -3168,7 +3171,7 @@ function saveClient(id){
  if(dup2){closeModal();toast('Такой покупатель уже есть');openClientDetails(dup2.id);return;}
  var nc={id:'c'+Math.random().toString(36).substr(2,9),name:name,phone:phone,channel:channel,city:city,notes:notes,archived:false,createdAt:new Date().toISOString()};
  data.clients.push(nc);
- if(!save())return;
+ if(!save()){data=previousData;return;}
  closeModal();renderClients();toast('Покупатель добавлен');
 }
 function toggleClientArchive(id){
@@ -3200,10 +3203,11 @@ function closeExpenseModal(){document.getElementById('expenseForm').style.displa
 function saveExpense(){
 var d=document.getElementById('exDate').value;if(!d){toast('Укажите дату');return;}
 var r={date:d,category:document.getElementById('exCat').value,amount:Number(document.getElementById('exAmount').value)||0,notes:document.getElementById('exNotes').value.trim()};
+var previousData=JSON.parse(JSON.stringify(data));
 if(r.amount<=0){toast('Введите сумму');return;}
 if(editingExpenseId){var e=data.expenses.find(function(x){return x.id===editingExpenseId;});if(e)Object.assign(e,r);}
 else{r.id='e'+Math.random().toString(36).substr(2,9);data.expenses.push(r);}
-if(!save())return;closeExpenseModal();renderExpenses();renderFin();renderSeasonTotals();toast('Расход сохранён');
+if(!save()){data=previousData;return;}closeExpenseModal();renderExpenses();renderFin();renderSeasonTotals();toast('Расход сохранён');
 }
 function deleteExpense(id){if(!confirm('Удалить расход?'))return;data.expenses=data.expenses.filter(function(e){return e.id!==id;});if(!save())return;renderExpenses();renderFin();renderSeasonTotals();toast('Удалено');}
 function renderExpenses(){
@@ -3231,9 +3235,10 @@ function closeTreatmentModal(){document.getElementById('treatmentForm').style.di
 function saveTreatment(){
 var d=document.getElementById('trDate').value;if(!d){toast('Укажите дату');return;}
 var r={date:d,hiveId:document.getElementById('trHive').value,drug:document.getElementById('trDrug').value.trim(),method:document.getElementById('trMethod').value,before:+document.getElementById('trBefore').value||0,after:+document.getElementById('trAfter').value||0,notes:document.getElementById('trNotes').value.trim()};
+var previousData=JSON.parse(JSON.stringify(data));
 if(editingTreatmentId){var t=data.treatments.find(function(x){return x.id===editingTreatmentId;});if(t)Object.assign(t,r);}
 else{r.id='tr'+Math.random().toString(36).substr(2,9);data.treatments.push(r);}
-if(!save())return;closeTreatmentModal();renderTreatments();renderFin();toast('Обработка сохранена');
+if(!save()){data=previousData;return;}closeTreatmentModal();renderTreatments();renderFin();toast('Обработка сохранена');
 }
 function deleteTreatment(id){if(!confirm('Удалить обработку?'))return;data.treatments=data.treatments.filter(function(t){return t.id!==id;});if(!save())return;renderTreatments();renderFin();toast('Удалено');}
 function renderTreatments(){
@@ -3254,9 +3259,10 @@ function closeTaskModal(){document.getElementById('taskForm').style.display='non
 function saveTask(){
 var text=document.getElementById('taskText').value.trim();if(!text){toast('Введите задачу');return;}
 var r={text:text,due:document.getElementById('taskDue').value,done:document.getElementById('taskDone').checked};
+var previousData=JSON.parse(JSON.stringify(data));
 if(editingTaskId){var t=data.tasks.find(function(x){return x.id===editingTaskId;});if(t)Object.assign(t,r);}
 else{r.id='t'+Math.random().toString(36).substr(2,9);data.tasks.push(r);}
-if(!save())return;closeTaskModal();renderTasks();toast('Задача сохранена');
+if(!save()){data=previousData;return;}closeTaskModal();renderTasks();toast('Задача сохранена');
 }
 function toggleTask(id){var t=data.tasks.find(function(x){return x.id===id;});if(!t)return;t.done=!t.done;if(!save())return;renderTasks();}
 function deleteTask(id){if(!confirm('Удалить задачу?'))return;data.tasks=data.tasks.filter(function(t){return t.id!==id;});if(!save())return;renderTasks();toast('Удалено');}
@@ -3297,9 +3303,10 @@ if(!Number.isFinite(before)||!Number.isFinite(after)||before<0||after<0||!Number
 if(after>before){toast('Вышедших семей не может быть больше, чем ушедших в зиму');return;}
 var mbRaw=document.getElementById('wMineBefore').value,maRaw=document.getElementById('wMineAfter').value;var mb=mbRaw===''?null:Number(mbRaw),ma=maRaw===''?null:Number(maRaw);if((mb!==null&&(!Number.isInteger(mb)||mb<0))||(ma!==null&&(!Number.isInteger(ma)||ma<0))){toast('Твоё количество семей должно быть целым числом не меньше нуля');return;}if(mb!==null&&ma!==null&&ma>mb){toast('Твоих семей весной не может быть больше, чем ушло в зиму');return;}
 var r={year:y,before:before,after:after,mineBefore:mb,mineAfter:ma,reason:document.getElementById('wReason').value,notes:document.getElementById('wNotes').value.trim()};
+var previousData=JSON.parse(JSON.stringify(data));
 if(editingWinterId){var w=data.winters.find(function(x){return x.id===editingWinterId;});if(w)Object.assign(w,r);}
 else{r.id='w'+Math.random().toString(36).substr(2,9);data.winters.push(r);}
-if(!save())return;closeWinterModal();renderWinters();renderSeasonTotals();renderDream();toast('Сезон сохранён');
+if(!save()){data=previousData;return;}closeWinterModal();renderWinters();renderSeasonTotals();renderDream();toast('Сезон сохранён');
 }
 function deleteWinter(id){if(!confirm('Удалить запись сезона?'))return;data.winters=data.winters.filter(function(w){return w.id!==id;});if(!save())return;renderWinters();renderSeasonTotals();renderDream();toast('Удалено');}
 function renderWinters(){
