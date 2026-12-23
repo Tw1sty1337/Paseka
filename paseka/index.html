@@ -5083,7 +5083,8 @@ function updatePackagingPreview(){
   stock.textContent=rows.length?rows.join(' · '):'складская упаковка не привязана';
  }
  if(cost){
-  var snapshot=current&&current.costSnapshot?current.costSnapshot:(batch&&format?packagingCostSnapshot(batch,format,Number(format.fillKg)||0):null);
+  var candidate=batch&&format?packagingCostSnapshot(batch,format,Number(format.fillKg)||0):null;
+  var snapshot=current&&current.costSnapshot&&current.costSnapshot.complete?current.costSnapshot:(candidate||current&&current.costSnapshot||null);
   if(!snapshot){cost.textContent='Укажи исходную партию и формат — рассчитаю себестоимость.';return;}
   var labels=[['мёд',snapshot.honeyPerUnit],['тара',snapshot.containerPerUnit],['крышка',snapshot.lidPerUnit],['этикетка',snapshot.labelPerUnit],['работа',snapshot.laborPerUnit],['прочее',snapshot.otherPerUnit]];
   var breakdown=labels.map(function(x){return x[0]+': '+packageCostText(x[1]);}).join(' · ');
@@ -5154,7 +5155,8 @@ function savePackagingRun(){
   }
   stockMoveIds.push(moveId);
  });
- var costSnapshot=current&&current.costSnapshot?current.costSnapshot:packagingCostSnapshot(batch,format||{},fillKg);
+ var freshCostSnapshot=packagingCostSnapshot(batch,format||{},fillKg);
+ var costSnapshot=current&&current.costSnapshot&&current.costSnapshot.complete?current.costSnapshot:freshCostSnapshot;
  if(current){
   current.date=date;current.quantity=quantity;current.fillKg=fillKg;current.notes=notes;
   current.materialStock=materialStock;current.stockMoveIds=stockMoveIds;current.stockMoveId=stockMoveIds[0]||'';
