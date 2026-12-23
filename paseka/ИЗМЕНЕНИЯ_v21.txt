@@ -1,0 +1,1 @@
+v21: специальные apple-touch-icon.png и apple-touch-icon-180x180.png с новыми URL; обновлены rel-ссылки, favicon, manifest и Service Worker cache. Остальная логика без изменений.

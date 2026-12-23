@@ -1,0 +1,32 @@
+{
+  "name": "Пасека — учёт ульев и осмотров",
+  "short_name": "Пасека",
+  "description": "Локальный учёт ульев, осмотров и календарь сезона. Данные остаются на устройстве.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f3e8",
+  "theme_color": "#6f5a2f",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "/paseka-icon-192-v22.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/paseka-icon-512-v22.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/paseka-icon-512-v22.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
