@@ -4093,13 +4093,13 @@ function harvestAnalyticsRecords(source){
  if(source==='legacy'){
   (data.inspections||[]).forEach(function(item){
    var kg=Math.max(0,Number(item.extractedKg)||0);
-   if(!kg||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.date||'')))return;
+   if(!kg||!/^\d{4}-\d{2}-\d{2}$/.test(String(item.date||'')))return;
    records.push({date:item.date,year:String(item.date).slice(0,4),hiveId:item.hiveId||'',source:'Источник не указан',kg:kg,kind:'Осмотр',id:item.id||''});
   });
  }else{
   (data.harvestBatches||[]).forEach(function(item){
    var kg=harvestNetKg(item);
-   if(!kg||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.date||'')))return;
+   if(!kg||!/^\d{4}-\d{2}-\d{2}$/.test(String(item.date||'')))return;
    records.push({date:item.date,year:String(item.date).slice(0,4),hiveId:item.hiveId||'',source:String(item.source||'Не указан'),kg:kg,kind:'Партия',id:item.id||'',code:item.code||''});
   });
  }
@@ -4198,9 +4198,9 @@ function exportHarvestAnalyticsCSV(){
  var year=(document.getElementById('analyticsYear')||{}).value||String(new Date().getFullYear());
  var records=harvestAnalyticsRecords(source).filter(function(record){return record.year===year;});
  var names={};(data.hives||[]).forEach(function(h){names[h.id]=h.name||'Без названия';});
- var csv=BOM+'Дата,Источник данных,Улей,Медонос,Партия,Чистый мёд кг\\n';
+ var csv=BOM+'Дата,Источник данных,Улей,Медонос,Партия,Чистый мёд кг\n';
  records.slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date));}).forEach(function(record){
-  csv+=[csvCell(record.date),csvCell(source==='legacy'?'Журнал осмотров':'Партии медосбора'),csvCell(names[record.hiveId]||(record.hiveId?'Удалённый улей':'Вся пасека')),csvCell(record.source),csvCell(record.code||''),csvCell(record.kg)].join(',')+'\\n';
+  csv+=[csvCell(record.date),csvCell(source==='legacy'?'Журнал осмотров':'Партии медосбора'),csvCell(names[record.hiveId]||(record.hiveId?'Удалённый улей':'Вся пасека')),csvCell(record.source),csvCell(record.code||''),csvCell(record.kg)].join(',')+'\n';
  });
  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-analitika-medosbora-'+year+'.csv';a.click();URL.revokeObjectURL(a.href);
 }
