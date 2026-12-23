@@ -6,7 +6,7 @@
   var SNAPSHOT_ID = 'current';
   var COLLECTIONS = [
     'hives', 'inspections', 'sales', 'expenses', 'treatments',
-    'tasks', 'winters', 'weighings', 'clients', 'honeyOut', 'queenEvents'
+    'tasks', 'winters', 'weighings', 'clients', 'honeyOut', 'queenEvents', 'stockItems', 'stockMoves'
   ];
   var dbPromise = null;
   var writeQueue = Promise.resolve();
