@@ -1662,9 +1662,9 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <div><label>Название формата</label><input id="pfName" type="text" placeholder="Например, Липовый мёд 500 г"></div>
 <div><label>Тип ёмкости</label><select id="pfType"><option>Стеклянная банка</option><option>Пластиковая банка</option><option>ПЭТ-бутылка</option><option>Ведро</option><option>Саше</option><option>Другая тара</option></select></div>
 <div><label>Чистый вес мёда в одной единице, кг</label><input id="pfFillKg" type="number" min="0.001" step="0.001" placeholder="Например, 0.5"></div>
-<div><label>Банка / тара со склада</label><select id="pfStockItem" onchange="packageMaterialCostFromStock('container')"></select><input id="pfContainerCost" type="number" min="0" step="0.01" placeholder="Стоимость одной единицы, ₽"></div>
-<div><label>Крышка со склада (необязательно)</label><select id="pfLidStockItem" onchange="packageMaterialCostFromStock('lid')"></select><input id="pfLidCost" type="number" min="0" step="0.01" placeholder="Стоимость крышки, ₽ (0, если не нужна)"></div>
-<div><label>Этикетка со склада (необязательно)</label><select id="pfLabelStockItem" onchange="packageMaterialCostFromStock('label')"></select><input id="pfLabelCost" type="number" min="0" step="0.01" placeholder="Стоимость этикетки, ₽ (0, если не нужна)"></div>
+<div><label>Банка / тара со склада</label><select id="pfStockItem" onchange="packageMaterialCostFromStock('container',true)"></select><input id="pfContainerCost" type="number" min="0" step="0.01" placeholder="Стоимость одной единицы, ₽"></div>
+<div><label>Крышка со склада (необязательно)</label><select id="pfLidStockItem" onchange="packageMaterialCostFromStock('lid',true)"></select><input id="pfLidCost" type="number" min="0" step="0.01" placeholder="Стоимость крышки, ₽ (0, если не нужна)"></div>
+<div><label>Этикетка со склада (необязательно)</label><select id="pfLabelStockItem" onchange="packageMaterialCostFromStock('label',true)"></select><input id="pfLabelCost" type="number" min="0" step="0.01" placeholder="Стоимость этикетки, ₽ (0, если не нужна)"></div>
 <div><label>Работа на одну единицу, ₽</label><input id="pfLaborCost" type="number" min="0" step="0.01" placeholder="Укажи 0, если не учитывается"></div>
 <div><label>Дополнительные расходы на единицу, ₽</label><input id="pfOtherCost" type="number" min="0" step="0.01" placeholder="Укажи 0, если не учитываются"></div>
 <div style="grid-column:1/-1"><label>Заметки / маркировка</label><input id="pfNotes" type="text" placeholder="Например, крышка твист-офф, этикетка 500 г"></div>
@@ -4960,12 +4960,12 @@ function fillPackageMaterialOptions(select,selectedId){
  if(!select)return;select.innerHTML='';var none=document.createElement('option');none.value='';none.textContent='Не учитывать упаковку на складе';select.appendChild(none);
  (data.stockItems||[]).filter(function(x){return x.category==='Упаковка'&&(x.archived!==true||x.id===selectedId)&&x.unit==='шт.';}).forEach(function(item){var o=document.createElement('option');o.value=item.id;o.textContent=item.name+' · остаток '+fmtNum(stockBalance(item.id),2)+' '+item.unit;select.appendChild(o);});select.value=selectedId||'';
 }
-function packageMaterialCostFromStock(role){
+function packageMaterialCostFromStock(role,force){
  var ids={container:['pfStockItem','pfContainerCost'],lid:['pfLidStockItem','pfLidCost'],label:['pfLabelStockItem','pfLabelCost']};
  var pair=ids[role];if(!pair)return;
  var select=document.getElementById(pair[0]),input=document.getElementById(pair[1]);if(!select||!input)return;
  var item=(data.stockItems||[]).find(function(x){return x.id===select.value;});
- if(String(input.value||'').trim()===''&&item&&Number(item.unitCost)>0)input.value=Number(item.unitCost).toFixed(2);
+ if(force||String(input.value||'').trim()==='')input.value=item&&Number(item.unitCost)>0?Number(item.unitCost).toFixed(2):'';
 }
 function optionalCostInput(id){
  var raw=String((document.getElementById(id)||{}).value||'').trim().replace(',','.');
