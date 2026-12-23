@@ -116,6 +116,12 @@
           "items": {
             "type": "object"
           }
+        },
+        "healthChecks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
         }
       },
       "additionalProperties": true
