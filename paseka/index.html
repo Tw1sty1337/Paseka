@@ -2985,8 +2985,9 @@ function saveSale(){
 }
 function deleteSale(id){
  if(!confirm('Удалить продажу?'))return;
+ var previousData=JSON.parse(JSON.stringify(data));
  data.sales=data.sales.filter(function(s){return s.id!==id;});
- if(!save())return;
+ if(!save()){data=previousData;return;}
  renderSales();renderFin();renderSeasonTotals();renderDream();
  refreshClientsViews();
  toast('Удалено');
@@ -3189,8 +3190,9 @@ function deleteClient(id){
  var c=(data.clients||[]).find(function(x){return x.id===id;});if(!c)return;
  if(clientStats(id).count>0){toast('У покупателя есть покупки — удалить нельзя, только в архив');return;}
  if(!confirm('Удалить покупателя «'+c.name+'»? Это нельзя отменить.'))return;
+ var previousData=JSON.parse(JSON.stringify(data));
  data.clients=data.clients.filter(function(x){return x.id!==id;});
- if(!save())return;
+ if(!save()){data=previousData;return;}
  closeModal();renderClients();toast('Покупатель удалён');
 }
 
@@ -3211,7 +3213,7 @@ if(editingExpenseId){var e=data.expenses.find(function(x){return x.id===editingE
 else{r.id='e'+Math.random().toString(36).substr(2,9);data.expenses.push(r);}
 if(!save()){data=previousData;return;}closeExpenseModal();renderExpenses();renderFin();renderSeasonTotals();toast('Расход сохранён');
 }
-function deleteExpense(id){if(!confirm('Удалить расход?'))return;data.expenses=data.expenses.filter(function(e){return e.id!==id;});if(!save())return;renderExpenses();renderFin();renderSeasonTotals();toast('Удалено');}
+function deleteExpense(id){if(!confirm('Удалить расход?'))return;var previousData=JSON.parse(JSON.stringify(data));data.expenses=data.expenses.filter(function(e){return e.id!==id;});if(!save()){data=previousData;return;}renderExpenses();renderFin();renderSeasonTotals();toast('Удалено');}
 function renderExpenses(){
 if(!data.expenses)data.expenses=[];
 var total=0;data.expenses.forEach(function(e){total+=Number(e.amount)||0;});
@@ -3242,7 +3244,7 @@ if(editingTreatmentId){var t=data.treatments.find(function(x){return x.id===edit
 else{r.id='tr'+Math.random().toString(36).substr(2,9);data.treatments.push(r);}
 if(!save()){data=previousData;return;}closeTreatmentModal();renderTreatments();renderFin();toast('Обработка сохранена');
 }
-function deleteTreatment(id){if(!confirm('Удалить обработку?'))return;data.treatments=data.treatments.filter(function(t){return t.id!==id;});if(!save())return;renderTreatments();renderFin();toast('Удалено');}
+function deleteTreatment(id){if(!confirm('Удалить обработку?'))return;var previousData=JSON.parse(JSON.stringify(data));data.treatments=data.treatments.filter(function(t){return t.id!==id;});if(!save()){data=previousData;return;}renderTreatments();renderFin();toast('Удалено');}
 function renderTreatments(){
 if(!data.treatments)data.treatments=[];
 var nm={all:'Все ульи'};data.hives.forEach(function(h){nm[h.id]=h.name;});
@@ -3267,7 +3269,7 @@ else{r.id='t'+Math.random().toString(36).substr(2,9);data.tasks.push(r);}
 if(!save()){data=previousData;return;}closeTaskModal();renderTasks();toast('Задача сохранена');
 }
 function toggleTask(id){var t=data.tasks.find(function(x){return x.id===id;});if(!t)return;t.done=!t.done;if(!save())return;renderTasks();}
-function deleteTask(id){if(!confirm('Удалить задачу?'))return;data.tasks=data.tasks.filter(function(t){return t.id!==id;});if(!save())return;renderTasks();toast('Удалено');}
+function deleteTask(id){if(!confirm('Удалить задачу?'))return;var previousData=JSON.parse(JSON.stringify(data));data.tasks=data.tasks.filter(function(t){return t.id!==id;});if(!save()){data=previousData;return;}renderTasks();toast('Удалено');}
 function taskHtml(t){
 var overdue=!t.done&&t.due&&t.due<todayISO();
 return '<div class="task-item'+(t.done?' done':'')+(overdue?' overdue':'')+'"><label class="chip" style="margin:0"><input type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask(\''+t.id+'\')"> '+esc(t.text)+'</label><div class="muted">Срок: '+fd(t.due)+(overdue?' · просрочено':'')+'</div><div style="margin-top:6px"><button class="btn small" onclick="openTaskModal(\''+t.id+'\')">✎</button> <button class="btn small danger" onclick="deleteTask(\''+t.id+'\')">×</button></div></div>';
@@ -3310,7 +3312,7 @@ if(editingWinterId){var w=data.winters.find(function(x){return x.id===editingWin
 else{r.id='w'+Math.random().toString(36).substr(2,9);data.winters.push(r);}
 if(!save()){data=previousData;return;}closeWinterModal();renderWinters();renderSeasonTotals();renderDream();toast('Сезон сохранён');
 }
-function deleteWinter(id){if(!confirm('Удалить запись сезона?'))return;data.winters=data.winters.filter(function(w){return w.id!==id;});if(!save())return;renderWinters();renderSeasonTotals();renderDream();toast('Удалено');}
+function deleteWinter(id){if(!confirm('Удалить запись сезона?'))return;var previousData=JSON.parse(JSON.stringify(data));data.winters=data.winters.filter(function(w){return w.id!==id;});if(!save()){data=previousData;return;}renderWinters();renderSeasonTotals();renderDream();toast('Удалено');}
 function renderWinters(){
 if(!data.winters)data.winters=[];
 var b=0,a=0;data.winters.forEach(function(w){b+=Number(w.before)||0;a+=Number(w.after)||0;});
@@ -3444,8 +3446,9 @@ function saveHoneyOut(){
 }
 function deleteHoneyOut(id){
  if(!confirm('Удалить списание?'))return;
+ var previousData=JSON.parse(JSON.stringify(data));
  data.honeyOut=(data.honeyOut||[]).filter(function(o){return o.id!==id;});
- if(!save())return;
+ if(!save()){data=previousData;return;}
  renderSeasonTotals();
  toast('Удалено');
 }
