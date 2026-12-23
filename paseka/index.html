@@ -3414,7 +3414,7 @@ function deleteQueenEvent(id){
 }
 function renderQueens(){
  if(!Array.isArray(data.queenEvents))data.queenEvents=[];
- var events=data.queenEvents.slice().sort(function(a,b){return String(a.date||'')<String(b.date||'')?1:-1;});
+ var events=data.queenEvents.slice().sort(function(a,b){return String(a.date||'')===String(b.date||'')?0:(String(a.date||'')<String(b.date||'')?1:-1);});
  var hives=(data.hives||[]).filter(function(h){return h.archived!==true;});
  var withProfile=hives.filter(function(h){return !!(h.queenYear||h.queenBreed||h.queenOrigin&&h.queenOrigin!=='Неизвестно');}).length;
  var latest=events.length?events[0]:null;
@@ -3603,7 +3603,7 @@ function renderStock(){
  if(!Array.isArray(data.stockMoves))data.stockMoves=[];
  var active=data.stockItems.filter(function(x){return x.archived!==true;});
  var low=active.filter(function(x){return Number(x.minimumQty)>0&&stockBalance(x.id)<=Number(x.minimumQty);});
- var recent=data.stockMoves.slice().sort(function(a,b){return String(a.date||'')<String(b.date||'')?1:-1;});
+ var recent=data.stockMoves.slice().sort(function(a,b){return String(a.date||'')===String(b.date||'')?0:(String(a.date||'')<String(b.date||'')?1:-1);});
  var summary=document.getElementById('stockSummary');
  if(summary){
   summary.innerHTML=
