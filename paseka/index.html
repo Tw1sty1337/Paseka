@@ -2492,7 +2492,7 @@ document.getElementById('mTargetWeight').value=h&&h.targetWeight!==''&&h.targetW
 function closeModal(){var m=document.querySelector('.modal');if(m)m.remove();clientSheetId=null;}
 function saveHive(id){
 var n=document.getElementById('mName').value.trim();if(!n){toast('Введите название');return;}
-var twRaw=document.getElementById('mTargetWeight').value;var tw=(twRaw===''||isNaN(Number(twRaw)))?'':Number(twRaw);
+var twRaw=String(document.getElementById('mTargetWeight').value||'').trim();var tw=twRaw===''?'':Number(twRaw.replace(',','.'));if(tw!==''&&(!isFinite(tw)||tw<=0)){toast('Целевой вес должен быть положительным числом');return;}
 var r={name:n,owner:document.getElementById('mOwner').value==='mine'?'mine':'grandpa',location:document.getElementById('mLoc').value.trim(),type:document.getElementById('mType').value.trim(),queenBreed:document.getElementById('mBreed').value.trim(),queenYear:document.getElementById('mQueenYear').value,queenMarked:document.getElementById('mQueenMarked').value,queenOrigin:document.getElementById('mQueenOrigin').value,queenReplaced:document.getElementById('mQueenReplaced').value,queenNote:document.getElementById('mQueenNote').value.trim(),control:document.getElementById('mHiveControl').checked,targetWeight:tw};
 var previousData=JSON.parse(JSON.stringify(data));
 if(id){var h=data.hives.find(function(x){return x.id===id;});if(h)Object.assign(h,r);}else{r.id='id'+Math.random().toString(36).substr(2,9);r.createdAt=new Date().toISOString();r.lastInspection=null;data.hives.push(r);}
@@ -3206,7 +3206,9 @@ f.style.display='block';
 function closeExpenseModal(){document.getElementById('expenseForm').style.display='none';editingExpenseId=null;}
 function saveExpense(){
 var d=document.getElementById('exDate').value;if(!d){toast('Укажите дату');return;}
-var r={date:d,category:document.getElementById('exCat').value,amount:Number(document.getElementById('exAmount').value)||0,notes:document.getElementById('exNotes').value.trim()};
+var amountRaw=String(document.getElementById('exAmount').value||'').trim(),amount=Number(amountRaw.replace(',','.'));
+if(!isFinite(amount)||amount<=0){toast('Введите корректную сумму больше нуля');return;}
+var r={date:d,category:document.getElementById('exCat').value,amount:amount,notes:document.getElementById('exNotes').value.trim()};
 var previousData=JSON.parse(JSON.stringify(data));
 if(r.amount<=0){toast('Введите сумму');return;}
 if(editingExpenseId){var e=data.expenses.find(function(x){return x.id===editingExpenseId;});if(e)Object.assign(e,r);}
@@ -3238,7 +3240,10 @@ function openTreatmentModal(id){
 function closeTreatmentModal(){document.getElementById('treatmentForm').style.display='none';editingTreatmentId=null;}
 function saveTreatment(){
 var d=document.getElementById('trDate').value;if(!d){toast('Укажите дату');return;}
-var r={date:d,hiveId:document.getElementById('trHive').value,drug:document.getElementById('trDrug').value.trim(),method:document.getElementById('trMethod').value,before:+document.getElementById('trBefore').value||0,after:+document.getElementById('trAfter').value||0,notes:document.getElementById('trNotes').value.trim()};
+var beforeRaw=String(document.getElementById('trBefore').value||'').trim(),afterRaw=String(document.getElementById('trAfter').value||'').trim();
+var before=beforeRaw===''?0:Number(beforeRaw.replace(',','.')),after=afterRaw===''?0:Number(afterRaw.replace(',','.'));
+if(!isFinite(before)||!isFinite(after)||before<0||after<0){toast('Показатели обработки должны быть числами не меньше нуля');return;}
+var r={date:d,hiveId:document.getElementById('trHive').value,drug:document.getElementById('trDrug').value.trim(),method:document.getElementById('trMethod').value,before:before,after:after,notes:document.getElementById('trNotes').value.trim()};
 var previousData=JSON.parse(JSON.stringify(data));
 if(editingTreatmentId){var t=data.treatments.find(function(x){return x.id===editingTreatmentId;});if(t)Object.assign(t,r);}
 else{r.id='tr'+Math.random().toString(36).substr(2,9);data.treatments.push(r);}
