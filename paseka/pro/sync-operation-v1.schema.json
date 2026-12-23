@@ -79,7 +79,10 @@
                   "stockItems",
                   "stockMoves",
                   "healthChecks",
-                  "harvestBatches"
+                  "harvestBatches",
+                  "packagingFormats",
+                  "packagingRuns",
+                  "packagingOuts"
                 ]
               },
               "entityId": {
