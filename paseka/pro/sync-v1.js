@@ -79,10 +79,138 @@
     return -1;
   }
 
-  function apply(basePayload, inputOperations) {
+  function mergeSnapshots(input) {
+    var accepted = [];
+    var rejected = [];
+    var conflicts = [];
+    var data = {};
+    var writers = Object.create(null);
+    var baselines = Array.isArray(input) ? input.slice() : [];
+
+    baselines.forEach(function (baseline) {
+      if (!isObject(baseline) || baseline.type !== 'baseline' ||
+          baseline.schemaVersion !== 1 || typeof baseline.deviceId !== 'string' ||
+          !baseline.deviceId || !isObject(baseline.payload) ||
+          typeof baseline.createdAt !== 'string' || !isFinite(Date.parse(baseline.createdAt))) {
+        rejected.push({ deviceId: baseline && baseline.deviceId || null, reason: 'invalid-baseline' });
+        return;
+      }
+      accepted.push(baseline);
+    });
+
+    accepted.sort(function (a, b) {
+      var byDate = String(a.createdAt).localeCompare(String(b.createdAt));
+      return byDate || String(a.deviceId).localeCompare(String(b.deviceId));
+    });
+
+    var hasProvisionalRecords = false;
+    accepted.forEach(function (baseline) {
+      COLLECTIONS.forEach(function (collection) {
+        (Array.isArray(baseline.payload[collection]) ? baseline.payload[collection] : []).forEach(function (record) {
+          if (!record || record.id === undefined || record.id === null || String(record.id) === '') {
+            hasProvisionalRecords = true;
+          }
+        });
+      });
+    });
+    if (accepted.length > 1 && hasProvisionalRecords) {
+      return {
+        data: {},
+        writers: {},
+        conflicts: [],
+        rejected: rejected,
+        blocked: true,
+        reason: 'provisional-identities-across-devices'
+      };
+    }
+
+    accepted.forEach(function (baseline) {
+      var payload = baseline.payload;
+      COLLECTIONS.forEach(function (collection) {
+        if (!Array.isArray(data[collection])) data[collection] = [];
+        var sourceList = Array.isArray(payload[collection]) ? payload[collection] : [];
+        sourceList.forEach(function (record, index) {
+          var entityId = recordId(record, index);
+          var key = collection + '::' + entityId;
+          var list = data[collection];
+          var currentIndex = findRecordIndex(list, entityId, entityId.indexOf('__legacy_index__') === 0);
+          var currentValue = currentIndex >= 0 ? clone(list[currentIndex]) : null;
+          var writer = writers[key];
+          if (writer && JSON.stringify(currentValue) !== JSON.stringify(record)) {
+            conflicts.push({
+              key: key,
+              kind: 'baseline-conflict',
+              winnerOperationId: 'baseline:' + baseline.deviceId,
+              previousOperationId: writer.operationId,
+              winnerDeviceId: baseline.deviceId,
+              previousDeviceId: writer.deviceId,
+              chosenValue: clone(record),
+              preservedValue: currentValue
+            });
+            if (currentIndex >= 0) list[currentIndex] = clone(record);
+            else list.push(clone(record));
+            writers[key] = {
+              operationId: 'baseline:' + baseline.deviceId,
+              deviceId: baseline.deviceId,
+              sequence: Number(baseline.sequenceAtCreation) || 0
+            };
+          } else if (!writer) {
+            if (currentIndex >= 0) list[currentIndex] = clone(record);
+            else list.push(clone(record));
+            writers[key] = {
+              operationId: 'baseline:' + baseline.deviceId,
+              deviceId: baseline.deviceId,
+              sequence: Number(baseline.sequenceAtCreation) || 0
+            };
+          }
+        });
+      });
+
+      Object.keys(payload).forEach(function (key) {
+        if (key === 'updatedAt' || COLLECTIONS.indexOf(key) >= 0 ||
+            key === '__proto__' || key === 'prototype' || key === 'constructor') return;
+        var writerKey = 'root::' + key;
+        var previousWriter = writers[writerKey];
+        if (previousWriter && JSON.stringify(data[key]) !== JSON.stringify(payload[key])) {
+          conflicts.push({
+            key: writerKey,
+            kind: 'baseline-root-conflict',
+            winnerOperationId: 'baseline:' + baseline.deviceId,
+            previousOperationId: previousWriter.operationId,
+            winnerDeviceId: baseline.deviceId,
+            previousDeviceId: previousWriter.deviceId,
+            chosenValue: clone(payload[key]),
+            preservedValue: Object.prototype.hasOwnProperty.call(data, key) ? clone(data[key]) : null
+          });
+          data[key] = clone(payload[key]);
+          writers[writerKey] = { operationId: 'baseline:' + baseline.deviceId, deviceId: baseline.deviceId };
+        } else if (!previousWriter) {
+          data[key] = clone(payload[key]);
+          writers[writerKey] = { operationId: 'baseline:' + baseline.deviceId, deviceId: baseline.deviceId };
+        }
+      });
+
+      var sourceTime = Date.parse(payload.updatedAt || baseline.createdAt);
+      var currentTime = Date.parse(data.updatedAt || '');
+      if (isFinite(sourceTime) && (!isFinite(currentTime) || sourceTime > currentTime)) {
+        data.updatedAt = payload.updatedAt || baseline.createdAt;
+      }
+    });
+
+    return {
+      data: data,
+      writers: writers,
+      conflicts: conflicts,
+      rejected: rejected,
+      blocked: accepted.length === 0,
+      reason: accepted.length === 0 ? 'no-valid-baselines' : ''
+    };
+  }
+
+  function apply(basePayload, inputOperations, baseWriters) {
     var normalized = normalizeOperations(inputOperations);
     var data = isObject(basePayload) ? clone(basePayload) : {};
-    var lastWriters = Object.create(null);
+    var lastWriters = isObject(baseWriters) ? clone(baseWriters) : Object.create(null);
     var conflicts = [];
     var applied = [];
 
@@ -228,13 +356,15 @@
       appliedOperationIds: applied,
       conflicts: conflicts,
       rejected: normalized.rejected,
-      duplicateOperationIds: normalized.duplicates
+      duplicateOperationIds: normalized.duplicates,
+      writers: lastWriters
     };
   }
 
   root.PasekaProSyncEngine = {
     isValidOperation: isValidOperation,
     normalizeOperations: normalizeOperations,
+    mergeSnapshots: mergeSnapshots,
     apply: apply
   };
 }(window));
