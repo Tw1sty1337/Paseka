@@ -1647,7 +1647,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <div class="card" style="margin-top:14px">
  <div style="font-weight:700;margin-bottom:5px">Связь с продажами</div>
  <div style="font-size:13px;color:var(--muted);line-height:1.55">При оформлении продажи мёда или списания выбери партию. Если привязки нет, запись остаётся в общем учёте и не уменьшает остаток конкретной партии.</div>
- <button class="btn small" style="margin-top:10px" onclick="showTab('sales')">Открыть продажи →</button>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn small" onclick="showTab('sales')">Открыть продажи →</button><button class="btn small" onclick="showTab('packaging')">Фасовка и готовая продукция →</button></div>
 </div>
 </section>
 
@@ -1655,7 +1655,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <section id="page-packaging" class="tab">
 <h2 class="page-title">Фасовка и готовая продукция</h2>
 <div class="summary" id="packagingSummary"></div>
-<div class="card" style="margin-bottom:12px"><div style="font-weight:750;margin-bottom:5px">От мёда в бочке до готовой продукции</div><div style="font-size:13px;color:var(--muted);line-height:1.6">Сначала создай формат банки или ёмкости, затем запиши фасовку из конкретной партии медосбора. Фасованный объём резервируется в исходной партии, упаковка может списываться со склада, а продажи и списания уменьшают остаток готовых банок.</div></div>
+<div class="card" style="margin-bottom:12px"><div style="font-weight:750;margin-bottom:5px">От мёда в бочке до готовой продукции</div><div style="font-size:13px;color:var(--muted);line-height:1.6">Сначала создай формат банки или ёмкости, затем запиши фасовку из конкретной партии медосбора. Фасованный объём резервируется в исходной партии, упаковка может списываться со склада (создай в разделе «Склад» позицию категории «Упаковка» в штуках или упаковках), а продажи и списания уменьшают остаток готовых банок.</div></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn primary" onclick="openPackageFormatForm()">+ Новый формат</button><button class="btn" onclick="openPackagingRunForm()">+ Записать фасовку</button><button class="btn" onclick="openPackagingOutForm()">− Списать готовую продукцию</button><button class="btn" onclick="exportPackagingCSV()">Экспорт CSV</button></div>
 <div id="packageFormatForm" style="display:none;margin-bottom:14px"><div class="form">
 <div><label>Название формата</label><input id="pfName" type="text" placeholder="Например, Липовый мёд 500 г"></div>
