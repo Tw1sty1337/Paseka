@@ -1361,6 +1361,59 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
  #page-home .premium-metrics{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 }
 
+
+/* v33 — consistent controls across secondary screens */
+.tbtn,.hive-tile,.cal-month,.ref-arrow-btn,.ref-panel-head button,
+.header-settings,.hive-owner-tabs button:not(.active),.finance-tabs button:not(.active){
+ background:linear-gradient(145deg,#29392b,#1b281e)!important;
+ border:1px solid #53664a!important;
+ color:#edf0df!important;
+ border-radius:11px!important;
+ font-family:inherit!important;
+ font-weight:750!important;
+ box-shadow:0 3px 10px #0003!important;
+}
+.tbtn.active,.hive-tile.sel,.cal-month.active,
+.hive-owner-tabs button.active,.finance-tabs button.active{
+ background:linear-gradient(135deg,#789b55,#456b3b)!important;
+ border-color:#b1c77e!important;
+ color:#fff!important;
+}
+.tbtn,.hive-tile,.cal-month,.hive-owner-tabs button,.finance-tabs button,
+.ref-arrow-btn,.ref-panel-head button,.header-settings{
+ min-height:40px!important;
+}
+.add-task{
+ min-height:34px!important;
+ padding:6px 10px!important;
+ border:1px solid #7c8b5c!important;
+ border-radius:9px!important;
+ background:#293a2a!important;
+ color:#ffdc83!important;
+ font-weight:800!important;
+}
+.chip{
+ background:linear-gradient(145deg,#29392b,#1b281e)!important;
+ border:1px solid #53664a!important;
+ color:#edf0df!important;
+ border-radius:11px!important;
+}
+.chip input{accent-color:#f4bd48!important}
+.warn{
+ background:#3a3420!important;
+ border-left-color:#e4b64c!important;
+ color:#f5e6bd!important;
+ border-radius:10px!important;
+}
+.photo-grid img{border:1px solid #586b4b!important;box-shadow:0 5px 14px #0005!important}
+.link-btn{color:#ffda79!important}
+@media(max-width:760px){
+ .trow{gap:8px!important}
+ .tbtn,.hive-tile{min-height:42px!important}
+ .cal-month{min-height:62px!important}
+ .ref-arrow-btn,.ref-panel-head button{min-height:44px!important}
+}
+
 </style>
 </head>
 <body>
