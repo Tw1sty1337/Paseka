@@ -37,7 +37,9 @@
         "weighings",
         "clients",
         "honeyOut",
-        "queenEvents"
+        "queenEvents",
+        "stockItems",
+        "stockMoves"
       ],
       "properties": {
         "hives": {
@@ -101,6 +103,18 @@
           }
         },
         "queenEvents": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "stockItems": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "stockMoves": {
           "type": "array",
           "items": {
             "type": "object"
