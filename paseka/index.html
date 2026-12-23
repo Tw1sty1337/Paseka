@@ -1433,6 +1433,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
 .apiary-insight-link{border:0;background:none;padding:2px 0 2px 8px;color:#8b6518;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;cursor:pointer}
 .apiary-insights-empty{padding:13px;border-radius:12px;background:#edf3e7;color:#4e6940;font-size:12px;line-height:1.5}
 @media(min-width:720px){.apiary-insight-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* v46 — structural apiary dashboard redesign */
+.home-dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:4px 0 18px}.home-dashboard-head h2{font-size:clamp(25px,4vw,34px);letter-spacing:-.8px;margin:5px 0}.home-dashboard-head p{margin:0;color:var(--muted,#9aa99d);font-size:13px}.home-eyebrow,.home-section-heading>div>span{font-size:10px;letter-spacing:1.7px;font-weight:850;color:#c7a65a}.home-season-pill{border:1px solid rgba(220,183,95,.3);background:rgba(220,183,95,.09);color:#e8c66d;border-radius:30px;padding:9px 13px;font-size:11px;font-weight:800;white-space:nowrap}.home-hero{position:relative;display:flex;align-items:center;justify-content:space-between;overflow:hidden;min-height:235px;padding:clamp(22px,4vw,36px);border-radius:25px;background:radial-gradient(ellipse at 90% 5%,rgba(198,157,65,.25),transparent 36%),linear-gradient(120deg,#122b20 0%,#1b3d2b 55%,#274b32 100%);border:1px solid rgba(218,184,103,.22);box-shadow:0 18px 42px rgba(0,0,0,.18);color:#f7f2df}.home-hero-main{position:relative;z-index:1;max-width:560px}.home-hero-label{font-size:10px;letter-spacing:1.8px;font-weight:900;color:#e3c36e}.home-hero h2{font-size:clamp(27px,4.5vw,43px);line-height:1.05;letter-spacing:-1.1px;margin:12px 0}.home-hero p{max-width:430px;color:#c4d2c3;font-size:13px;line-height:1.6;margin:0 0 19px}.home-hero-actions{display:flex;flex-wrap:wrap;gap:10px}.home-hero-actions button{min-height:45px;border-radius:13px;padding:0 16px;font-weight:850;font-size:12px;cursor:pointer}.home-primary-action{background:linear-gradient(135deg,#f1d37e,#c99a3f);color:#26351f;border:0;box-shadow:0 6px 18px rgba(0,0,0,.18)}.home-secondary-action{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff}.home-hero-art{width:160px;height:160px;flex:0 0 160px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(232,197,106,.22),rgba(232,197,106,.02) 68%);border:1px solid rgba(231,198,112,.2);font-size:76px;position:relative;margin:0 4% 0 20px}.home-hero-art i{position:absolute;right:10px;top:13px;color:#f3d477;font-size:26px;font-style:normal}.home-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:26px 2px 12px}.home-section-heading h3{margin:4px 0 0;font-size:18px}.home-section-heading>button{background:none;border:0;color:#d7b65e;font-size:11px;font-weight:800;cursor:pointer}.home-metrics{margin-top:0}.home-metrics .premium-metric{border-radius:18px;min-height:132px;padding:16px;text-align:left}.home-middle-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:14px}.home-dream-card,.home-goal-card{min-width:0;min-height:125px;margin:0}.home-goal-card{cursor:pointer}.home-lower-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.home-panel-card{min-width:0;margin:0}.home-bottom-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 4px}.home-bottom-actions button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:100px;padding:14px;border-radius:16px;background:var(--card,#183426);border:1px solid var(--border,rgba(255,255,255,.08));color:var(--text,#f4f2e9);text-align:left;cursor:pointer}.home-bottom-actions button span{font-size:22px}.home-bottom-actions button b{font-size:12px}.home-bottom-actions button small{font-size:10px;color:var(--muted,#9aa99d)}.home-hero-actions button:focus-visible,.home-bottom-actions button:focus-visible{outline:3px solid #e5c56c;outline-offset:3px}@media(max-width:700px){.home-dashboard-head{align-items:flex-start}.home-season-pill{font-size:9px;padding:8px 10px}.home-hero{min-height:0;padding:22px 18px;border-radius:20px}.home-hero-art{width:76px;height:76px;flex-basis:76px;font-size:38px;margin:0 0 0 6px}.home-hero-art i{font-size:16px}.home-hero h2{font-size:29px}.home-hero p{font-size:12px}.home-middle-grid,.home-lower-grid{grid-template-columns:1fr}.home-bottom-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.home-metrics .premium-metric{min-height:124px;padding:13px}.home-section-heading{margin-top:22px}.home-section-heading h3{font-size:16px}}
 </style>
 </head>
 <body>
@@ -1473,27 +1476,46 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
 </div>
 
 <section id="page-home" class="tab active">
-<div class="premium-hero">
- <div class="premium-hero-copy"><div class="premium-kicker">🐝 СЕЗОН 2027</div><h2>Пасека начинается<br>с заботы о каждом улье</h2><p>Твой путь к собственной пасеке</p></div>
- <div class="premium-hero-art" aria-hidden="true">🌅</div>
-</div>
-<div class="premium-metrics">
- <button class="premium-metric" onclick="showTab('hives')"><span class="premium-metric-icon">🏡</span><span class="premium-metric-value" id="dashHives">—</span><span class="premium-metric-label">Активных ульев</span><span class="premium-metric-note" id="dashOwners">Мои и деда</span></button>
- <button class="premium-metric" onclick="showTab('season')"><span class="premium-metric-icon">🍯</span><span class="premium-metric-value" id="dashHoney">—</span><span class="premium-metric-label">Откачано мёда</span><span class="premium-metric-note">По журналу осмотров</span></button>
- <button class="premium-metric" onclick="showTab('sales')"><span class="premium-metric-icon">₽</span><span class="premium-metric-value" id="dashRevenue">—</span><span class="premium-metric-label">Выручка</span><span class="premium-metric-note">По журналу продаж</span></button>
- <button class="premium-metric" onclick="showTab('tasks')"><span class="premium-metric-icon">✓</span><span class="premium-metric-value" id="dashTasks">—</span><span class="premium-metric-label">Открытых задач</span><span class="premium-metric-note">Нажми, чтобы открыть</span></button>
-</div>
-<button class="premium-dream" onclick="showTab('dream')">
- <span class="premium-dream-icon">🎯</span><span class="premium-dream-copy"><b>Мой путь к мечте</b><small>Собственная пасека · прогресс по реальным данным</small><span class="premium-progress"><i id="dashDreamFill"></i></span><small id="dashDreamText">—</small></span><span class="premium-dream-arrow">↗</span>
-</button>
-<div class="premium-goal card" onclick="showTab('dream')" role="button" tabindex="0">
- <div class="premium-goal-head"><span>🏆</span><div><b>Цель сезона 2027</b><small id="dashGoalLabel">Продать 25 кг мёда</small></div><strong id="dashGoalPct">0%</strong></div>
- <div class="premium-progress"><i id="dashGoalFill"></i></div><div class="premium-goal-foot"><span id="dashGoalText">0 / 25 кг продано</span><span>Открыть продажи →</span></div>
-</div>
-<div class="card premium-tasks"><div class="premium-section-head"><h3>Ближайшие задачи</h3><button class="link-btn" onclick="showTab('tasks')">Все задачи →</button></div><div id="dashTaskList"><p class="muted">Загрузка задач…</p></div></div>
-<div class="card apiary-insights-card"><div class="apiary-insights-head"><div><span class="apiary-insights-kicker">АВТОКОНТРОЛЬ</span><h3>Состояние пасеки</h3><p>Подсказки по твоим записям — без выдуманных данных.</p></div><span class="apiary-insights-icon">🧭</span></div><div id="apiaryInsights"><p class="muted">Анализируем записи…</p></div></div>
-<div class="premium-season" onclick="showTab('season')" role="button" tabindex="0"><span class="premium-season-icon">🌼</span><span><b>Сезон 2027</b><small>Планируй работу, следи за зимовкой и результатами</small></span><span class="premium-season-arrow">→</span></div>
-<div class="premium-shortcuts"><button onclick="showTab('hives')">🏡 Ульи</button><button onclick="showTab('inspections')">🔍 Осмотры</button><button onclick="showTab('sales')">💰 Продажи</button><button onclick="showTab('fin')">📊 Финансы</button></div>
+ <div class="home-dashboard-head">
+  <div><span class="home-eyebrow">ЛИЧНЫЙ КАБИНЕТ ПАСЕКИ</span><h2>Обзор пасеки</h2><p>Всё важное — на одном экране.</p></div>
+  <span class="home-season-pill">🐝 СЕЗОН 2027</span>
+ </div>
+ <div class="home-hero">
+  <div class="home-hero-main">
+   <span class="home-hero-label">ТВОЯ ПАСЕКА · ТВОЙ ПРОГРЕСС</span>
+   <h2>Каждая семья<br>приближает к мечте</h2>
+   <p>Следи за состоянием ульев, результатами сезона и развитием собственной пасеки.</p>
+   <div class="home-hero-actions"><button class="home-primary-action" onclick="openQuickInspect()">⚡ Быстрый осмотр</button><button class="home-secondary-action" onclick="openHiveModal()">＋ Добавить улей</button></div>
+  </div>
+  <div class="home-hero-art" aria-hidden="true"><span>🐝</span><i>✦</i></div>
+ </div>
+ <div class="home-section-heading"><div><span>СЕЙЧАС</span><h3>Показатели пасеки</h3></div><button onclick="showTab('season')">Итоги сезона ↗</button></div>
+ <div class="premium-metrics home-metrics">
+  <button class="premium-metric" onclick="showTab('hives')"><span class="premium-metric-icon">🏡</span><span class="premium-metric-value" id="dashHives">—</span><span class="premium-metric-label">Активных ульев</span><span class="premium-metric-note" id="dashOwners">Мои и деда</span></button>
+  <button class="premium-metric" onclick="showTab('season')"><span class="premium-metric-icon">🍯</span><span class="premium-metric-value" id="dashHoney">—</span><span class="premium-metric-label">Откачано мёда</span><span class="premium-metric-note">По журналу осмотров</span></button>
+  <button class="premium-metric" onclick="showTab('sales')"><span class="premium-metric-icon">₽</span><span class="premium-metric-value" id="dashRevenue">—</span><span class="premium-metric-label">Выручка</span><span class="premium-metric-note">По журналу продаж</span></button>
+  <button class="premium-metric" onclick="showTab('tasks')"><span class="premium-metric-icon">✓</span><span class="premium-metric-value" id="dashTasks">—</span><span class="premium-metric-label">Открытых задач</span><span class="premium-metric-note">Нажми, чтобы открыть</span></button>
+ </div>
+ <div class="home-middle-grid">
+  <button class="premium-dream home-dream-card" onclick="showTab('dream')">
+   <span class="premium-dream-icon">🎯</span><span class="premium-dream-copy"><b>Мой путь к мечте</b><small>Собственная пасека · прогресс по реальным данным</small><span class="premium-progress"><i id="dashDreamFill"></i></span><small id="dashDreamText">—</small></span><span class="premium-dream-arrow">↗</span>
+  </button>
+  <div class="card premium-goal home-goal-card" onclick="showTab('dream')" role="button" tabindex="0">
+   <div class="premium-goal-head"><span>🏆</span><div><b>Цель сезона 2027</b><small id="dashGoalLabel">Продать 25 кг мёда</small></div><strong id="dashGoalPct">0%</strong></div>
+   <div class="premium-progress"><i id="dashGoalFill"></i></div><div class="premium-goal-foot"><span id="dashGoalText">0 / 25 кг продано</span><span>Открыть продажи →</span></div>
+  </div>
+ </div>
+ <div class="home-section-heading"><div><span>ПЛАН ДЕЙСТВИЙ</span><h3>Что требует внимания</h3></div><button onclick="showTab('tasks')">Все задачи ↗</button></div>
+ <div class="home-lower-grid">
+  <div class="card premium-tasks home-panel-card"><div class="premium-section-head"><h3>Ближайшие задачи</h3><button class="link-btn" onclick="showTab('tasks')">Все задачи →</button></div><div id="dashTaskList"><p class="muted">Загрузка задач…</p></div></div>
+  <div class="card apiary-insights-card home-panel-card"><div class="apiary-insights-head"><div><span class="apiary-insights-kicker">АВТОКОНТРОЛЬ</span><h3>Состояние пасеки</h3><p>Подсказки по твоим записям — без выдуманных данных.</p></div><span class="apiary-insights-icon">🧭</span></div><div id="apiaryInsights"><p class="muted">Анализируем записи…</p></div></div>
+ </div>
+ <div class="home-bottom-actions">
+  <button onclick="showTab('hives')"><span>🏡</span><b>Ульи</b><small>Список семей</small></button>
+  <button onclick="showTab('inspections')"><span>🔍</span><b>Осмотры</b><small>Журнал наблюдений</small></button>
+  <button onclick="showTab('sales')"><span>🍯</span><b>Продажи</b><small>Учёт мёда</small></button>
+  <button onclick="showTab('fin')"><span>📊</span><b>Финансы</b><small>Доходы и расходы</small></button>
+ </div>
 </section>
 
 <section id="page-work" class="tab">
