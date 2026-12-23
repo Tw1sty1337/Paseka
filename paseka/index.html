@@ -1828,7 +1828,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <div><label>Покупатель</label><input type="text" id="saleBuyer" list="buyerList" placeholder="Имя или телефон" oninput="updateBuyerHint()" autocomplete="off"><datalist id="buyerList"></datalist><div class="form-hint" id="buyerHint"></div></div>
 <div><label>Продукт</label><select id="saleProduct" onchange="toggleSaleHarvestBatch()"><option>Мёд</option><option>Пыльца</option><option>Прополис</option><option>Воск</option><option>Маточное молочко</option><option>Матки</option><option>Другое</option></select></div>
 <div id="saleHarvestGroup"><label>Партия мёда (необязательно)</label><select id="saleHarvestBatch"><option value="">Без привязки к партии</option></select></div>
-<div id="salePackagingGroup" style="grid-column:1/-1;display:none"><label>Готовая продукция (партия фасовки)</label><select id="salePackagingRun" onchange="updateSalePackagingPreview()"><option value="">Продажа не фасованного мёда</option></select></div>
+<div id="salePackagingGroup" style="grid-column:1/-1;display:none"><label>Готовая продукция (партия фасовки)</label><select id="salePackagingRun" onchange="toggleSalePackaging()"><option value="">Продажа не фасованного мёда</option></select></div>
 <div id="salePackagingCountGroup" style="display:none"><label>Количество банок / ёмкостей</label><input type="number" id="salePackageCount" min="1" step="1" value="1" oninput="updateSalePackagingPreview()"><div class="form-hint" id="salePackagingHint"></div></div>
 <div><label>Количество, кг</label><input type="number" id="saleKg" min="0" step="0.1" value="0"></div>
 <div><label>Цена, ₽/кг</label><input type="number" id="salePrice" min="0" value="850"></div>
@@ -4981,6 +4981,7 @@ function updatePackagingPreview(){
 function openPackagingRunForm(id){
  editingPackagingRunId=id||null;var current=id?packagingRunById(id):null;if(id&&!current)return;
  document.getElementById('prDate').value=current?current.date:todayISO();fillPackagingBatchOptions(document.getElementById('prBatch'),current?current.harvestBatchId:'',current?current.id:null);fillPackagingFormatOptions(document.getElementById('prFormat'),current?current.formatId:'');
+ if(!current&&(!document.getElementById('prBatch').options.length||!document.getElementById('prFormat').options.length)){toast('Сначала добавь партию медосбора и формат фасовки');return;}
  document.getElementById('prQuantity').value=current?current.quantity:1;document.getElementById('prNotes').value=current?current.notes||'':'';
  document.getElementById('prBatch').disabled=!!current;document.getElementById('prFormat').disabled=!!current;
  if(current&&current.fillKg&&!packageFormatById(current.formatId)){var o=document.createElement('option');o.value=current.formatId;o.textContent='Архивный формат · '+fmtNum(current.fillKg,3)+' кг';document.getElementById('prFormat').appendChild(o);document.getElementById('prFormat').value=current.formatId;}
@@ -4992,6 +4993,7 @@ function savePackagingRun(){
  var batch=(data.harvestBatches||[]).find(function(x){return x.id===batchId;}),format=packageFormatById(formatId),current=editingPackagingRunId?packagingRunById(editingPackagingRunId):null;
  if(!batch){toast('Исходная партия мёда не найдена');return;}if(!format&&!current){toast('Формат фасовки не найден');return;}
  var fillKg=Number(current&&current.fillKg)||Number(format&&format.fillKg)||0;if(!isFinite(fillKg)||fillKg<=0){toast('У формата не задан вес');return;}
+ if(current){var alreadyUsed=packagingSoldUnits(current.id)+packagingWrittenOffUnits(current.id);if(quantity<alreadyUsed){toast('Нельзя уменьшить выпуск ниже уже проданного и списанного количества: '+alreadyUsed+' шт.');return;}}
  var honeyKg=Math.round(quantity*fillKg*1000)/1000,availableHoney=harvestAvailableKg(batch,null,null,current?current.id:null);if(honeyKg>availableHoney+0.0001){toast('В исходной партии свободно только '+fmtNum(availableHoney,2)+' кг мёда');return;}
  var stockItemId=current?String(current.stockItemId||''):String(format.stockItemId||''),item=stockItemId?(data.stockItems||[]).find(function(x){return x.id===stockItemId;}):null;if(stockItemId&&!item){toast('Складская упаковка не найдена. Исправь формат');return;}
  var stockMoveId=current?current.stockMoveId||'':'';
@@ -5061,9 +5063,9 @@ function updateSalePackagingPreview(){
 }
 function toggleSalePackaging(){
  var product=document.getElementById('saleProduct'),group=document.getElementById('salePackagingGroup'),countGroup=document.getElementById('salePackagingCountGroup'),select=document.getElementById('salePackagingRun'),batchGroup=document.getElementById('saleHarvestGroup'),batchSelect=document.getElementById('saleHarvestBatch');
- if(!product||!select)return;var honey=product.value==='Мёд';if(group)group.style.display=honey?'block':'none';if(countGroup)countGroup.style.display=honey?'block':'none';
- if(!honey){select.value='';if(batchSelect)batchSelect.disabled=true;if(batchGroup)batchGroup.style.display='block';updateSalePackagingPreview();return;}
- fillSalePackagingOptions(select.value);var packaged=!!select.value;if(batchGroup)batchGroup.style.display=packaged?'none':'block';if(batchSelect)batchSelect.disabled=packaged;if(packaged&&batchSelect)batchSelect.value='';updateSalePackagingPreview();
+ if(!product||!select)return;var honey=product.value==='Мёд';if(group)group.style.display=honey?'block':'none';
+ if(!honey){select.value='';if(countGroup)countGroup.style.display='none';if(batchSelect)batchSelect.disabled=true;if(batchGroup)batchGroup.style.display='block';updateSalePackagingPreview();return;}
+ fillSalePackagingOptions(select.value);var packaged=!!select.value;if(countGroup)countGroup.style.display=packaged?'block':'none';if(batchGroup)batchGroup.style.display=packaged?'none':'block';if(batchSelect)batchSelect.disabled=packaged;if(packaged&&batchSelect)batchSelect.value='';updateSalePackagingPreview();
 }
 
 function exportSalesCSV(){
