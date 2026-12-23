@@ -4220,8 +4220,7 @@ function analyticsPackagingRows(year){
   return map[key];
  }
  runs.forEach(function(run){
-  var row=rowFor(run.id,run);
-  if(String(run.date||'').slice(0,4)===String(year)){row.produced+=Number(run.quantity)||0;row.runCount++;}
+  if(String(run.date||'').slice(0,4)===String(year)){var row=rowFor(run.id,run);row.produced+=Number(run.quantity)||0;row.runCount++;}
  });
  (data.sales||[]).forEach(function(sale){
   if(!sale.packagingRunId||String(sale.date||'').slice(0,4)!==String(year))return;
