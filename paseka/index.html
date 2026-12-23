@@ -1624,6 +1624,8 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <section id="page-harvest" class="tab">
 <h2 class="page-title">Медосбор и партии мёда</h2>
 <div class="summary" id="harvestSummary"></div>
+<div class="summary" id="harvestEconomicsSummary" style="margin-top:10px"></div>
+<div id="harvestEconomicsNote" class="muted" style="font-size:12px;line-height:1.5;margin:4px 2px 12px">Финансовая сводка учитывает только прямые продажи мёда из партий.</div>
 <div class="card" style="margin-bottom:12px">
  <div style="font-weight:700;margin-bottom:5px">Учёт откачки</div>
  <div style="font-size:13px;color:var(--muted);line-height:1.55">Каждая откачка записывается отдельной партией. Указывай вес брутто и тару — чистый мёд рассчитается автоматически. Продажи и списания можно связать с партией, чтобы видеть реальный остаток.</div>
@@ -1652,7 +1654,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
  </div>
 </div>
 <div class="table-wrap">
- <table id="harvestTable" style="min-width:1280px"><thead><tr><th>Дата</th><th>Партия</th><th>Улей</th><th>Медонос</th><th>Рамок</th><th>Чистый мёд, кг</th><th>Себестоимость, ₽/кг</th><th>Продано напрямую, кг</th><th>Фасовано, кг</th><th>Списано, кг</th><th>Свободно, кг</th><th>Влажность</th><th>Качество</th><th></th></tr></thead><tbody></tbody></table>
+ <table id="harvestTable" style="min-width:1460px"><thead><tr><th>Дата</th><th>Партия</th><th>Улей</th><th>Медонос</th><th>Рамок</th><th>Чистый мёд, кг</th><th>Себестоимость, ₽/кг</th><th>Продано напрямую, кг</th><th>Фасовано, кг</th><th>Списано, кг</th><th>Свободно, кг</th><th>Экономика прямых продаж</th><th>Влажность</th><th>Качество</th><th></th></tr></thead><tbody></tbody></table>
 </div>
 <div class="card" style="margin-top:14px">
  <div style="font-weight:700;margin-bottom:5px">Связь с продажами</div>
@@ -3345,7 +3347,7 @@ var count=document.getElementById('salesCount');if(count)count.textContent='По
 filtered.forEach(function(s){
  var revenue=(Number(s.kg)||0)*(Number(s.price)||0),cost=saleCostMetrics(s),cogs=cost.cogs,profit=cost.profit;
  var tr=document.createElement('tr');
- tr.innerHTML='<td>'+fd(s.date)+'</td><td>'+esc(s.buyer||'—')+'</td><td>'+esc(s.product||'Мёд')+'</td><td>'+esc(s.packagingRunId?packagingRunLabel(s.packagingRunId):(s.harvestBatchId?harvestSaleCode(s.harvestBatchId):'—'))+(s.packageCount?' · '+s.packageCount+' шт.':'')+'</td><td>'+s.kg+'</td><td>'+s.price+'</td><td>'+fmtNum(revenue,2)+'</td><td>'+packageCostText(cogs)+'</td><td>'+packageCostText(profit)+'</td><td>'+esc(s.notes||'')+'</td><td><button class="btn small" onclick="openSaleModal(\''+s.id+'\')">✎</button> <button class="btn small danger" onclick="deleteSale(\''+s.id+'\')">×</button></td>';
+ tr.innerHTML='<td>'+fd(s.date)+'</td><td>'+esc(s.buyer||'—')+'</td><td>'+esc(s.product||'Мёд')+'</td><td>'+esc(s.packagingRunId?packagingRunLabel(s.packagingRunId):(s.harvestBatchId?harvestSaleCode(s.harvestBatchId):'—'))+(s.packageCount?' · '+s.packageCount+' шт.':'')+'</td><td>'+s.kg+'</td><td>'+s.price+'</td><td>'+fmtNum(revenue,2)+'</td><td>'+packageCostText(cogs)+'<div style="font-size:11px;line-height:1.35;color:var(--muted);white-space:normal">'+esc(cost.method)+(cost.unitCost===null?'':' · '+fmtNum(cost.unitCost,2)+' ₽/'+(cost.unitLabel==='за кг'?'кг':'уп.'))+'</div></td><td>'+packageCostText(profit)+'</td><td>'+esc(s.notes||'')+'</td><td><button class="btn small" onclick="openSaleModal(\''+s.id+'\')">✎</button> <button class="btn small danger" onclick="deleteSale(\''+s.id+'\')">×</button></td>';
  t.appendChild(tr);
 });
 }
@@ -4115,6 +4117,18 @@ function harvestSoldKg(batchId,skipSaleId){
   return total+(Number(sale.kg)||0);
  },0);
 }
+function harvestDirectSaleMetrics(batchId){
+ var revenue=0,cogs=0,kg=0,count=0,known=true;
+ (data.sales||[]).forEach(function(sale){
+  if(sale.product!=='Мёд'||sale.packagingRunId||sale.harvestBatchId!==batchId)return;
+  var metrics=saleCostMetrics(sale);
+  revenue+=(Number(sale.kg)||0)*(Number(sale.price)||0);
+  kg+=Number(sale.kg)||0;count++;
+  if(metrics.cogs===null||metrics.cogs===undefined||!isFinite(Number(metrics.cogs)))known=false;
+  else cogs+=Number(metrics.cogs);
+ });
+ return {count:count,kg:kg,revenue:revenue,cogs:known?cogs:null,profit:known?revenue-cogs:null,known:known};
+}
 function harvestWriteOffKg(batchId,skipOutId){
  return (data.honeyOut||[]).reduce(function(total,out){
   if(out.id===skipOutId||out.harvestBatchId!==batchId)return total;
@@ -4193,8 +4207,14 @@ function renderHarvest(){
  if(!Array.isArray(data.harvestBatches))data.harvestBatches=[];
  if(!Array.isArray(data.sales))data.sales=[];
  var names={};(data.hives||[]).forEach(function(h){names[h.id]=h.name;});
- var total=0,sold=0,packaged=0,writtenOff=0,remaining=0;
- data.harvestBatches.forEach(function(batch){var net=harvestNetKg(batch),s=harvestSoldKg(batch.id),p=harvestPackagedKg(batch.id),w=harvestWriteOffKg(batch.id),left=Math.max(0,net-s-p-w);total+=net;sold+=s;packaged+=p;writtenOff+=w;remaining+=left;});
+ var total=0,sold=0,packaged=0,writtenOff=0,remaining=0,directRevenue=0,directCogs=0,directSalesCount=0,directCostsKnown=true;
+ data.harvestBatches.forEach(function(batch){
+  var net=harvestNetKg(batch),s=harvestSoldKg(batch.id),p=harvestPackagedKg(batch.id),w=harvestWriteOffKg(batch.id),left=Math.max(0,net-s-p-w);
+  total+=net;sold+=s;packaged+=p;writtenOff+=w;remaining+=left;
+  var economics=harvestDirectSaleMetrics(batch.id);
+  directRevenue+=economics.revenue;directSalesCount+=economics.count;
+  if(economics.cogs===null)directCostsKnown=false;else directCogs+=economics.cogs;
+ });
  var summary=document.getElementById('harvestSummary');
  if(summary)summary.innerHTML=
   '<div class="sumcard"><span class="val">'+fmtNum(total,2)+'</span><span class="lab">Откачано, кг</span></div>'+
@@ -4202,20 +4222,28 @@ function renderHarvest(){
   '<div class="sumcard"><span class="val">'+fmtNum(packaged,2)+'</span><span class="lab">Зарезервировано фасовкой, кг</span></div>'+
   '<div class="sumcard"><span class="val">'+fmtNum(writtenOff,2)+'</span><span class="lab">Списано из партий, кг</span></div>'+
   '<div class="sumcard"><span class="val">'+fmtNum(remaining,2)+'</span><span class="lab">Остаток по партиям, кг</span></div>';
+ var economicsSummary=document.getElementById('harvestEconomicsSummary');
+ if(economicsSummary)economicsSummary.innerHTML=
+  '<div class="sumcard"><span class="val">'+fmtNum(directRevenue,2)+' ₽</span><span class="lab">Выручка прямых продаж</span></div>'+
+  '<div class="sumcard"><span class="val">'+(directCostsKnown?fmtNum(directCogs,2)+' ₽':'—')+'</span><span class="lab">Себестоимость проданного мёда</span></div>'+
+  '<div class="sumcard"><span class="val">'+(directCostsKnown?fmtNum(directRevenue-directCogs,2)+' ₽':'—')+'</span><span class="lab">Валовая прибыль прямых продаж</span></div>';
+ var economicsNote=document.getElementById('harvestEconomicsNote');
+ if(economicsNote)economicsNote.textContent='Учтено прямых продаж: '+directSalesCount+'. Фасованные продажи сюда не входят: их себестоимость считается отдельно в разделе «Фасовка», поэтому сырьё не учитывается дважды.';
  var body=document.querySelector('#harvestTable tbody');if(!body)return;body.innerHTML='';
  var items=data.harvestBatches.slice().sort(function(a,b){return String(a.date||'')===String(b.date||'')?0:(String(a.date||'')<String(b.date||'')?1:-1);});
  items.forEach(function(batch){
-  var net=harvestNetKg(batch),batchSold=harvestSoldKg(batch.id),batchPackaged=harvestPackagedKg(batch.id),batchWriteOff=harvestWriteOffKg(batch.id),left=Math.max(0,net-batchSold-batchPackaged-batchWriteOff),tr=document.createElement('tr');
+  var net=harvestNetKg(batch),batchSold=harvestSoldKg(batch.id),batchPackaged=harvestPackagedKg(batch.id),batchWriteOff=harvestWriteOffKg(batch.id),left=Math.max(0,net-batchSold-batchPackaged-batchWriteOff),direct=harvestDirectSaleMetrics(batch.id),tr=document.createElement('tr');
   tr.innerHTML='<td>'+fd(batch.date)+'</td><td><b>'+esc(batch.code||'')+'</b></td>'+
    '<td>'+esc(names[batch.hiveId]||(batch.hiveId?'Удалённый улей':'Вся пасека'))+'</td>'+
    '<td>'+esc(batch.source||'')+'</td><td>'+Number(batch.frames||0)+'</td><td>'+fmtNum(net,2)+'</td>'+
    '<td>'+(batch.honeyCostPerKg===undefined||batch.honeyCostPerKg===null?'—':fmtNum(batch.honeyCostPerKg,2))+'</td><td>'+fmtNum(batchSold,2)+'</td><td>'+fmtNum(batchPackaged,2)+'</td><td>'+fmtNum(batchWriteOff,2)+'</td><td><b>'+fmtNum(left,2)+'</b></td>'+
+   '<td><div style="min-width:155px;line-height:1.45"><b>'+fmtNum(direct.revenue,2)+' ₽</b><div style="font-size:11px;color:var(--muted)">Себестоимость: '+(direct.cogs===null?'—':fmtNum(direct.cogs,2)+' ₽')+'</div><div style="font-size:11px;color:var(--muted)">Прибыль: '+(direct.profit===null?'—':fmtNum(direct.profit,2)+' ₽')+'</div><div style="font-size:10px;color:var(--muted)">'+direct.count+' продаж · '+fmtNum(direct.kg,2)+' кг</div></div></td>'+
    '<td>'+(batch.moisturePercent===''||batch.moisturePercent===undefined?'—':fmtNum(batch.moisturePercent,1)+'%')+'</td>'+
    '<td>'+esc(batch.quality||'—')+'</td>'+
    '<td><button class="btn small" onclick="openHarvestBatchModal(\''+batch.id+'\')">✎</button> <button class="btn small danger" onclick="deleteHarvestBatch(\''+batch.id+'\')">×</button></td>';
   body.appendChild(tr);
  });
- if(!items.length)body.innerHTML='<tr><td colspan="14" style="text-align:center;color:var(--muted);padding:24px">Партии пока не записаны. Добавь первую откачку.</td></tr>';
+ if(!items.length)body.innerHTML='<tr><td colspan="15" style="text-align:center;color:var(--muted);padding:24px">Партии пока не записаны. Добавь первую откачку.</td></tr>';
 }
 
 /* Harvest analytics — keep legacy inspection quantities separate from batch records. */
@@ -4576,10 +4604,10 @@ function exportHarvestAnalyticsCSV(){
 
 function exportHarvestCSV(){
  var names={};(data.hives||[]).forEach(function(h){names[h.id]=h.name;});
- var csv=BOM+'Дата,Партия,Улей,Медонос,Рамок,Брутто кг,Тара кг,Чистый мёд кг,Себестоимость мёда ₽/кг,Продано напрямую кг,Фасовано кг,Списано кг,Свободно кг,Влажность %,Качество,Заметки\n';
+ var csv=BOM+'Дата,Партия,Улей,Медонос,Рамок,Брутто кг,Тара кг,Чистый мёд кг,Себестоимость мёда ₽/кг,Продано напрямую кг,Фасовано кг,Списано кг,Свободно кг,Выручка прямых продаж ₽,Себестоимость прямых продаж ₽,Валовая прибыль прямых продаж ₽,Число прямых продаж,Влажность %,Качество,Заметки\n';
  (data.harvestBatches||[]).slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));}).forEach(function(batch){
-  var sold=harvestSoldKg(batch.id),packaged=harvestPackagedKg(batch.id),writtenOff=harvestWriteOffKg(batch.id),net=harvestNetKg(batch);
-  csv+=[csvCell(batch.date),csvCell(batch.code||''),csvCell(names[batch.hiveId]||(batch.hiveId?'Удалённый улей':'Вся пасека')),csvCell(batch.source||''),csvCell(batch.frames||0),csvCell(batch.grossKg||0),csvCell(batch.tareKg||0),csvCell(net),csvCell(batch.honeyCostPerKg===undefined||batch.honeyCostPerKg===null?'':batch.honeyCostPerKg),csvCell(sold),csvCell(packaged),csvCell(writtenOff),csvCell(Math.max(0,net-sold-packaged-writtenOff)),csvCell(batch.moisturePercent||''),csvCell(batch.quality||''),csvCell(batch.notes||'')].join(',')+'\n';
+  var sold=harvestSoldKg(batch.id),packaged=harvestPackagedKg(batch.id),writtenOff=harvestWriteOffKg(batch.id),net=harvestNetKg(batch),direct=harvestDirectSaleMetrics(batch.id);
+  csv+=[csvCell(batch.date),csvCell(batch.code||''),csvCell(names[batch.hiveId]||(batch.hiveId?'Удалённый улей':'Вся пасека')),csvCell(batch.source||''),csvCell(batch.frames||0),csvCell(batch.grossKg||0),csvCell(batch.tareKg||0),csvCell(net),csvCell(batch.honeyCostPerKg===undefined||batch.honeyCostPerKg===null?'':batch.honeyCostPerKg),csvCell(sold),csvCell(packaged),csvCell(writtenOff),csvCell(Math.max(0,net-sold-packaged-writtenOff)),csvCell(direct.revenue),csvCell(direct.cogs===null?'':direct.cogs),csvCell(direct.profit===null?'':direct.profit),csvCell(direct.count),csvCell(batch.moisturePercent||''),csvCell(batch.quality||''),csvCell(batch.notes||'')].join(',')+'\n';
  });
  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-medosbor.csv';a.click();
 }
