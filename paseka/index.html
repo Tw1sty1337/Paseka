@@ -906,6 +906,86 @@ table{background:#1b241d!important;color:#f2eddf!important}th{background:#2d392d
 .sales-chart-head span{font-size:11px;color:var(--muted,#7a6c57);font-weight:500;}
 #salesRevenueChart{display:block;width:100%;height:210px;}
 .sales-chart-empty{padding:28px 8px;text-align:center;color:var(--muted,#7a6c57);font-size:13px;}
+
+
+/* Honey palette: deep black, warm yellow and amber-orange. */
+:root{
+ --gold:#ffc629;--gold-deep:#d98200;--honey:#ffd84d;--brown:#24170b;--brown-soft:#4a2b0b;
+ --ink:#21180e;--muted:#b7a17c;--line:#62451e;--card:#211b13;--danger:#e05a32;
+ --grad-gold:linear-gradient(135deg,#ffe36a 0%,#ffc629 48%,#ef8b16 100%);
+ --grad-dark:linear-gradient(145deg,#17130e,#080807);
+ --shadow-sm:0 2px 8px rgba(0,0,0,.24),0 0 0 1px rgba(255,190,40,.06);
+ --shadow-md:0 9px 24px rgba(0,0,0,.32),0 0 0 1px rgba(255,190,40,.09);
+}
+body{color:#fff1d0!important;background:radial-gradient(900px 560px at 88% -8%,rgba(255,190,45,.22),transparent 60%),radial-gradient(800px 520px at -12% 8%,rgba(255,135,20,.12),transparent 62%),linear-gradient(180deg,#17130e 0%,#0c0a07 100%)!important}
+body:before{opacity:.22!important;background-image:radial-gradient(rgba(255,190,40,.18) 1px,transparent 1px)!important}
+.app-header{background:linear-gradient(135deg,#292015,#14100b)!important;border:1px solid #79531d!important}
+.brand h1,.page-title,.reference-page-head h2{color:#fff0c2!important}
+.brand p,.reference-page-head p{color:#c2a77a!important}
+.brand-mark{background:var(--grad-gold)!important}
+.header-badge{background:#21190f!important;border-color:#75501c!important;color:#ffd45a!important}
+.header-badge .dot{background:#ffc629!important;box-shadow:0 0 0 3px rgba(255,198,41,.2)!important}
+nav{background:rgba(24,18,11,.96)!important;border-color:#5c3c15!important}
+nav button{color:#e8cf9e!important}
+nav button:hover{background:#332414!important;border-color:#a86a18!important}
+nav button.active,.hive-owner-tabs button.active,.finance-tabs button.active{background:linear-gradient(135deg,#ffd84d,#ef941b)!important;color:#211407!important;border-color:#f4b52c!important;box-shadow:0 5px 14px rgba(239,148,27,.28)!important}
+.card,.cal-section,.task-item,.sumcard,.chart-box,.controls,.form,.sales-chart-card,.sales-filters{background:linear-gradient(160deg,#292116,#19140e)!important;border-color:#62451e!important;color:#ffedc5!important}
+.card:hover{box-shadow:var(--shadow-md)!important}
+section h2,section h3,.cal-section h3,.sales-chart-head{color:#ffe4a0!important}
+.btn{background:linear-gradient(180deg,#332718,#21190f)!important;border-color:#80571d!important;color:#ffe9b6!important}
+.btn:hover{background:#443019!important}
+.btn.primary{background:var(--grad-gold)!important;border-color:#f0a51a!important;color:#241507!important;text-shadow:none!important;box-shadow:0 5px 16px rgba(240,165,26,.28)!important}
+.btn.danger{background:#351812!important;border-color:#9b3d24!important;color:#ffb49b!important}
+.sumcard .val,.sumcard .lab,.cal-tip b,.link-btn{color:#ffc947!important}
+th{background:#3b2a16!important;color:#ffe7a9!important;border-color:#77501b!important}
+td,th{border-color:#60451f!important}
+table{background:#21190f!important;color:#ffedc5!important}
+input,select,textarea,.hive-search-wrap input,.sales-filters input{background:#17120c!important;color:#fff0d0!important;border-color:#76501e!important;color-scheme:dark}
+input::placeholder,textarea::placeholder{color:#ad946d!important}
+input:focus,select:focus,textarea:focus{outline-color:rgba(255,194,45,.4)!important;border-color:#ffc629!important}
+.hive-tile{background:#2b2115!important;border-color:#78501b!important;color:#ffe7b2!important}
+.hive-tile.sel,.tbtn.active{background:linear-gradient(135deg,#ffd84d,#ef941b)!important;color:#211407!important;border-color:#efaa28!important}
+.hive-owner-tabs,.finance-tabs{background:#100d09!important;border-color:#654319!important}
+.hive-owner-tabs button,.finance-tabs button{color:#e8c98d!important}
+.hive-count-line,.muted,.cal-month .nm{color:#c1a77d!important}
+.cal-hero{background:linear-gradient(120deg,#49300f,#171009)!important;border:1px solid #b77a19!important}
+.cal-month{background:#21190f!important;border-color:#67491e!important;color:#ffedc5!important}
+.cal-month.active{background:var(--grad-gold)!important;color:#241507!important;border-color:#ed9b19!important}
+.cal-month.active .nm{color:#55330b!important}
+.cal-month.now:after{background:#ffc629!important}
+.cal-tip,.warn{background:#352512!important;border-left-color:#ffb51f!important;color:#ffe6b0!important}
+.cal-list li:before{color:#ffb51f!important}
+.task-item.done{opacity:.6}
+.task-item.overdue{background:#351812!important;border-left-color:#f07835!important}
+.neg{color:#ff8054!important}
+.toast{background:#ffc629!important;color:#201407!important}
+.premium-hero{background:linear-gradient(110deg,rgba(9,8,6,.92),rgba(40,24,7,.55)),url('premium-hero.jpg')!important;border-color:#a56a16!important}
+.premium-hero h2,.premium-metric,.premium-dream,.premium-goal,.premium-tasks,.premium-season,.hive-card,.work-month-card,.reference-panel,.finance-total-card,.finance-chart-card,.dream-ring-card,.dream-hero{background:linear-gradient(145deg,#292015,#100d09)!important;border-color:#75501b!important;color:#ffedc5!important}
+.premium-hero h2,.premium-metric-value,.premium-dream b,.premium-dream small,.premium-goal,.premium-goal small,.premium-goal-foot,.premium-section-head h3,.premium-task-row,.premium-season,.hive-name,.reference-page-head h2,.work-month-card h3,.ref-panel-head h3,.work-task-row,.finance-total-card strong,.dream-ring strong,.dream-ring-copy b{color:#ffe7a5!important}
+.premium-kicker,.premium-progress i,.premium-metric-value,.premium-metric-label,.premium-metric-note,.premium-section-head h3,.ref-head-icon,.ref-arrow-btn,.ref-panel-head button,.work-shortcuts button span,.work-tip b,.dream-ring-copy b{color:#ffc629!important}
+.premium-metric,.premium-tasks,.premium-season,.work-shortcuts button,.work-actions button,.hive-stat,.finance-total-card,.finance-chart-card{background:#20180f!important;border-color:#634419!important}
+.premium-metric-label,.premium-metric-note,.hive-sub,.hive-meta,.hive-stat .k,.work-shortcuts button small,.work-task-row small,.dream-ring-copy p,.dream-ring-copy span{color:#c0aa82!important}
+.premium-progress{background:#4a3214!important}.premium-progress i{background:linear-gradient(90deg,#ef8618,#ffe36a)!important}
+.premium-dream,.premium-goal{border-color:#a56b1a!important}
+.premium-bottom-nav{background:#100d09!important;border-color:#694719!important}
+.premium-bottom-nav button{color:#d9bd87!important}
+.premium-bottom-nav button.active{color:#ffc629!important}
+.hive-card{background:linear-gradient(160deg,#2a2117,#100d09)!important;border-color:#6e4b1b!important}
+.hive-photo-overlay span{background:#100d09d9!important;color:#ffd65a!important;border-color:#a56b1a!important}
+.hive-stat{background:#21190f!important;border-color:#634419!important}
+.hive-stat .v{color:#ffc629!important}
+.work-tip{background:linear-gradient(120deg,#4a2e0c,#21160b)!important;border-color:#a56b1a!important}
+.work-tip p{color:#f3d9a4!important}
+.finance-bar-track i{background:linear-gradient(180deg,#ffe36a,#ef8618)!important}
+.finance-bar-track i.negative{background:linear-gradient(180deg,#ff9b43,#a63e1c)!important}
+.dream-ring{background:conic-gradient(#ffc629 var(--ring-pct),#4b3214 0)!important}
+.dream-ring:before{background:#17110a!important;border-color:#79511d!important}
+#insForm .form-actions,.modal-actions{background:linear-gradient(180deg,rgba(27,19,10,.94),#17110a 30%)!important;border-color:#65451c!important}
+.entry-actions{background:#1a140c!important;border-color:#674719!important}
+.sales-chart-head span,.sales-chart-empty{color:#c0a77c!important}
+.sales-chart-card{background:linear-gradient(160deg,#292015,#17110a)!important}
+@media(prefers-reduced-motion:no-preference){.btn,.card,nav button{transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .12s ease}}
+
 </style>
 </head>
 <body>
