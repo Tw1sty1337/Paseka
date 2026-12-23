@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  var API = 'https://cloud-api.yandex.net/v1/disk/resources/';
+  var API = 'https://cloud-api.yandex.net/v1/disk/';
   var ROOT_FOLDER = 'app:/paseka-pro-sync';
   var BASELINES_FOLDER = ROOT_FOLDER + '/baselines';
   var OPERATIONS_FOLDER = ROOT_FOLDER + '/operations';
