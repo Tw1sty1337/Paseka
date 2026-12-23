@@ -859,6 +859,30 @@ table{background:#1b241d!important;color:#f2eddf!important}th{background:#2d392d
 @media(max-width:420px){#hivesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hive-photo{height:90px}.hive-actions{gap:4px}.hive-actions .btn{font-size:9px!important;padding:5px 6px!important}.dream-ring-card{gap:12px;padding:13px}.dream-ring{width:112px;height:112px;flex-basis:112px}.dream-ring strong{font-size:19px}}
 @media(min-width:900px){.app-main{max-width:1100px}.work-shortcuts{grid-template-columns:repeat(4,1fr)}.premium-hero{min-height:230px}}
 
+
+
+/* Usability improvements — preserve the original visual identity. */
+:root{--app-visual-height:100dvh}
+.btn{min-height:42px;padding:10px 14px;touch-action:manipulation}
+.btn.small{min-height:38px;padding:8px 11px}
+.btn:focus-visible,.premium-bottom-nav button:focus-visible{outline:3px solid rgba(242,184,63,.72);outline-offset:2px}
+.modal{overscroll-behavior:contain}
+.modal .inner{max-height:calc(var(--app-visual-height) - 16px)!important;max-height:min(90dvh,calc(var(--app-visual-height) - 16px))!important;overscroll-behavior:contain;scroll-padding-block:18px 90px}
+.modal .inner input,.modal .inner select,.modal .inner textarea{min-height:44px;scroll-margin-block:18px 100px}
+.modal .inner textarea{min-height:88px}
+.modal-actions{position:sticky;bottom:-19px;z-index:3;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin:12px -19px -19px;padding:12px 19px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(27,37,29,.94),#1b251d 28%);border-top:1px solid rgba(242,184,63,.18)}
+.modal-actions .btn{flex:1 1 120px}
+#insForm .form-actions{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));z-index:5;margin:4px -2px -2px;padding:12px 2px;background:linear-gradient(180deg,rgba(27,37,29,.88),#1b251d 30%);border-top:1px solid #46513e}
+#insForm .form-actions .btn{flex:1 1 120px}
+.hive-actions .btn{min-height:38px;font-size:11px!important;padding:8px 10px!important}
+.premium-bottom-nav button{min-height:48px;touch-action:manipulation}
+@media(max-width:899px){
+ .modal{align-items:flex-start!important;padding-top:8px!important;padding-bottom:8px!important}
+ .modal .inner{width:100%;max-height:calc(var(--app-visual-height) - 16px)!important;border-radius:20px!important}
+ #insForm .form-actions{bottom:calc(64px + env(safe-area-inset-bottom))}
+ .hive-actions .btn{min-height:40px;font-size:10px!important;padding:8px 9px!important}
+}
+@media(max-width:420px){.modal-actions .btn,#insForm .form-actions .btn{flex:1 1 100%;min-height:46px}}
 </style>
 </head>
 <body>
@@ -971,7 +995,7 @@ table{background:#1b241d!important;color:#f2eddf!important}th{background:#2d392d
 <div><label>Состояние</label><select id="selHealth"><option>Хорошо</option><option>Требует внимания</option><option>Плохо</option></select></div>
 <div style="grid-column:1/-1"><label>Фото (до 3, сжимаются автоматически)</label><input type="file" id="inpPhotos" accept="image/*" multiple></div>
 <div style="grid-column:1/-1"><label>Заметки</label><textarea id="inpNotes" rows="3"></textarea></div>
-<div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+<div class="form-actions" style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
 <button class="btn" onclick="closeInspectionModal()">Отмена</button>
 <button class="btn primary" onclick="saveInspection()">Сохранить</button>
 </div>
@@ -1839,7 +1863,7 @@ function openHiveHistory(id){
 function openHiveModal(id){
 var h=id?data.hives.find(function(x){return x.id===id;}):null;
 var m=document.createElement('div');m.className='modal';
-m.innerHTML='<div class="inner" onclick="event.stopPropagation()"><h3>'+(h?'Редактировать':'Новый улей')+'</h3><div style="margin-bottom:10px"><label style="display:block">Название</label><input type="text" id="mName" style="width:100%;padding:10px;font-size:16px"></div><div style="margin-bottom:10px"><label style="display:block">Место</label><input type="text" id="mLoc" style="width:100%;padding:10px;font-size:16px"></div><div style="margin-bottom:10px"><label style="display:block">Чей это улей?</label><select id="mOwner" style="width:100%;padding:10px;font-size:16px"><option value="grandpa">Деда</option><option value="mine">Мой</option></select><div style="font-size:11.5px;color:var(--muted);margin-top:4px">В большую мечту попадут только ульи с отметкой «Мой».</div></div><div style="margin-bottom:10px"><label style="display:block">Тип</label><input type="text" id="mType" style="width:100%;padding:10px;font-size:16px"></div><div style="margin-bottom:10px"><label style="display:block">Порода матки</label><input type="text" id="mBreed" style="width:100%;padding:10px;font-size:16px"></div><div style="margin-bottom:10px"><label style="display:block">Год матки</label><input type="number" id="mQueenYear" min="1990" max="2100" style="width:100%;padding:10px;font-size:16px"></div><div style="margin-bottom:10px"><label style="display:block">Матка меченая</label><select id="mQueenMarked" style="width:100%;padding:10px;font-size:16px"><option>Нет</option><option>Да</option></select></div><div style="margin-bottom:10px"><label style="display:block">Происхождение матки</label><select id="mQueenOrigin" style="width:100%;padding:10px;font-size:16px"><option>Неизвестно</option><option>От деда</option><option>Отводок свой</option><option>Рой</option><option>Купленная</option></select></div><div style="margin-bottom:10px"><label style="display:block">Дата замены матки</label><input type="date" id="mQueenReplaced" style="width:100%;padding:10px;font-size:16px"></div><div style="margin-bottom:15px"><label style="display:block">Примечание</label><input type="text" id="mQueenNote" style="width:100%;padding:10px;font-size:16px"></div><div style="margin-bottom:10px"><label class="chip" style="margin:0;align-self:flex-start"><input type="checkbox" id="mHiveControl"> Контрольный улей</label></div><div style="margin-bottom:10px"><label style="display:block">Целевой вес улья к зиме, кг</label><input type="number" id="mTargetWeight" min="0" step="0.1" placeholder="например, 42" style="width:100%;padding:10px;font-size:16px"><div style="font-size:11.5px;color:var(--muted);margin-top:4px">общий вес улья с кормом; для контрольного улья</div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveHive(\''+(id||'')+'\')">Сохранить</button></div></div>';
+m.innerHTML='<div class="inner" onclick="event.stopPropagation()"><h3>'+(h?'Редактировать':'Новый улей')+'</h3><div style="margin-bottom:10px"><label style="display:block">Название</label><input type="text" id="mName" style="width:100%;padding:10px;font-size:16px"></div><div style="margin-bottom:10px"><label style="display:block">Место</label><input type="text" id="mLoc" style="width:100%;padding:10px;font-size:16px"></div><div style="margin-bottom:10px"><label style="display:block">Чей это улей?</label><select id="mOwner" style="width:100%;padding:10px;font-size:16px"><option value="grandpa">Деда</option><option value="mine">Мой</option></select><div style="font-size:11.5px;color:var(--muted);margin-top:4px">В большую мечту попадут только ульи с отметкой «Мой».</div></div><div style="margin-bottom:10px"><label style="display:block">Тип</label><input type="text" id="mType" style="width:100%;padding:10px;font-size:16px"></div><div style="margin-bottom:10px"><label style="display:block">Порода матки</label><input type="text" id="mBreed" style="width:100%;padding:10px;font-size:16px"></div><div style="margin-bottom:10px"><label style="display:block">Год матки</label><input type="number" id="mQueenYear" min="1990" max="2100" style="width:100%;padding:10px;font-size:16px"></div><div style="margin-bottom:10px"><label style="display:block">Матка меченая</label><select id="mQueenMarked" style="width:100%;padding:10px;font-size:16px"><option>Нет</option><option>Да</option></select></div><div style="margin-bottom:10px"><label style="display:block">Происхождение матки</label><select id="mQueenOrigin" style="width:100%;padding:10px;font-size:16px"><option>Неизвестно</option><option>От деда</option><option>Отводок свой</option><option>Рой</option><option>Купленная</option></select></div><div style="margin-bottom:10px"><label style="display:block">Дата замены матки</label><input type="date" id="mQueenReplaced" style="width:100%;padding:10px;font-size:16px"></div><div style="margin-bottom:15px"><label style="display:block">Примечание</label><input type="text" id="mQueenNote" style="width:100%;padding:10px;font-size:16px"></div><div style="margin-bottom:10px"><label class="chip" style="margin:0;align-self:flex-start"><input type="checkbox" id="mHiveControl"> Контрольный улей</label></div><div style="margin-bottom:10px"><label style="display:block">Целевой вес улья к зиме, кг</label><input type="number" id="mTargetWeight" min="0" step="0.1" placeholder="например, 42" style="width:100%;padding:10px;font-size:16px"><div style="font-size:11.5px;color:var(--muted);margin-top:4px">общий вес улья с кормом; для контрольного улья</div></div><div class="modal-actions"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveHive(\''+(id||'')+'\')">Сохранить</button></div></div>';
 m.onclick=function(e){if(e.target===m)closeModal();};
 document.body.appendChild(m);
 document.getElementById('mName').value=h?h.name:'';
@@ -3388,6 +3412,33 @@ try{
   if(persistReq&&typeof persistReq.catch==='function')persistReq.catch(function(){});
  }
 }catch(e){}
+
+
+/* Keep active form controls and action buttons visible when the mobile keyboard opens. */
+(function(){
+ function syncVisualViewport(){
+  var vv=window.visualViewport;
+  var h=vv&&vv.height?vv.height:window.innerHeight;
+  document.documentElement.style.setProperty('--app-visual-height',Math.max(240,Math.round(h))+'px');
+ }
+ function revealFocusedControl(el){
+  if(!el||!el.matches||!el.matches('input,select,textarea,[contenteditable="true"]'))return;
+  syncVisualViewport();
+  window.setTimeout(function(){
+   var modal=el.closest?el.closest('.modal .inner'):null;
+   try{el.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){el.scrollIntoView(false);}
+   if(modal){
+    var r=el.getBoundingClientRect(),m=modal.getBoundingClientRect();
+    if(r.bottom>m.bottom-86)modal.scrollTop+=r.bottom-(m.bottom-86);
+    if(r.top<m.top+12)modal.scrollTop-=m.top+12-r.top;
+   }
+  },180);
+ }
+ syncVisualViewport();
+ window.addEventListener('resize',syncVisualViewport,{passive:true});
+ if(window.visualViewport){window.visualViewport.addEventListener('resize',syncVisualViewport,{passive:true});window.visualViewport.addEventListener('scroll',syncVisualViewport,{passive:true});}
+ document.addEventListener('focusin',function(e){revealFocusedControl(e.target);});
+})();
 </script>
 </body>
 </html>
