@@ -1697,7 +1697,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <div id="storageInfo"></div>
 <div id="syncBlock">
 <h3>Синхронизация с Яндекс.Диском</h3>
-<p class="sync-hint">Переносятся только данные (фото не синхронизируются). JSON-бэкап и импорт работают как раньше.</p>
+<p class="sync-hint">Изменения синхронизируются между устройствами через отдельный журнал Яндекс.Диска. Фотографии пока остаются на устройстве. JSON-бэкап и импорт работают как раньше.</p>
 <label class="sync-lbl" for="syncClientId">ClientID приложения</label>
 <input id="syncClientId" type="text" autocomplete="off" placeholder="ClientID с oauth.yandex.ru">
 <label class="sync-lbl" for="syncToken">Токен Яндекса</label>
@@ -1707,6 +1707,10 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <button class="btn" id="btnSyncSave" onclick="syncSaveSettings()">Сохранить токен</button>
 </div>
 <div id="syncStatus" class="sync-status"></div>
+<div id="syncReportBlock" style="display:none;margin-top:10px;padding:10px 12px;border:1px solid #8d5b1b;border-radius:10px;background:#21180e">
+ <div id="syncReportText" class="sync-status"></div>
+ <button class="btn small" type="button" onclick="exportSyncReport()">Скачать отчёт о конфликтах</button>
+</div>
 <div class="sync-row">
 <button class="btn primary" id="btnSyncNow" onclick="syncNow(true)">Синхронизировать сейчас</button>
 <button class="btn" id="btnSyncOff" onclick="syncDisconnect()">Отключить</button>
@@ -1719,6 +1723,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 
 <script src="pro/storage-v1.js"></script>
 <script src="pro/sync-v1.js"></script>
+<script src="pro/yandex-sync-v1.js"></script>
 <script>
 var data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],seeded:false};
 var savedChecked=[];var cmpType='line';var cmpMetric='honey';var editingInspectionId=null;var editingSaleId=null;
@@ -3499,6 +3504,32 @@ function renderStorageInfo(){
   paint(null);
  }
 }
+function renderSyncReport(){
+ var block=document.getElementById('syncReportBlock');
+ var text=document.getElementById('syncReportText');
+ if(!block||!text||!window.PasekaProStorage||typeof window.PasekaProStorage.getSyncReport!=='function')return;
+ window.PasekaProStorage.getSyncReport().then(function(report){
+  var count=report&&Number(report.conflictCount)||0;
+  var rejected=(report&&Array.isArray(report.rejectedOperations)?report.rejectedOperations.length:0)+
+   (report&&Array.isArray(report.rejectedBaselines)?report.rejectedBaselines.length:0);
+  var blocked=!!(report&&report.blocked);
+  if(!count&&!rejected&&!blocked){block.style.display='none';return;}
+  block.style.display='block';
+  text.textContent=(blocked?'Синхронизация остановлена. ':'')+
+   'Конфликтов: '+count+'. Отклонённых записей: '+rejected+'. Сохранены обе версии для проверки.';
+ }).catch(function(){block.style.display='none';});
+}
+function exportSyncReport(){
+ if(!window.PasekaProStorage||typeof window.PasekaProStorage.getSyncReport!=='function'){toast('Отчёт недоступен');return;}
+ window.PasekaProStorage.getSyncReport().then(function(report){
+  if(!report){toast('Отчёта пока нет');return;}
+  var blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json;charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');a.href=url;a.download='paseka-pro-sync-report-'+localISO(new Date())+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  toast('Отчёт скачан');
+ }).catch(function(){toast('Не удалось скачать отчёт');});
+}
 /* === Яндекс.Диск синхронизация (только data, без фото) === */
 var SYNC_API='https://cloud-api.yandex.net/v1/disk/resources/';
 var SYNC_PATH='app:/paseka-sync.json';
@@ -3662,7 +3693,7 @@ function syncApplyCloud(cloud,saveLocalConflict){
   return true;
  });
 }
-function syncRun(manual){
+function syncRunLegacy(manual){
  var base=lsGet('paseka_sync_base');
  renderSyncStatus('Синхронизация…');
  return syncDownload().then(function(cloud){
@@ -3704,6 +3735,46 @@ function syncRun(manual){
   return false;
  });
 }
+function syncApplyV2Data(nextData){
+ return new Promise(function(resolve,reject){
+  var previous=data;
+  syncApplying=true;
+  try{
+   data=JSON.parse(JSON.stringify(nextData));
+   normalize();updateLastInspections();
+   if(!save())throw syncErr('save',0);
+  }catch(error){
+   data=previous;
+   syncApplying=false;
+   try{localStorage.setItem('paseka5',JSON.stringify(previous));}catch(restoreError){}
+   reject(error);
+   return;
+  }
+  syncApplying=false;
+  window.PasekaProStorage.flush().then(function(){
+   var storageStatus=window.PasekaProStorage.getStatus();
+   if(storageStatus&&storageStatus.lastError)throw new Error(storageStatus.lastError);
+   syncRenderAll();
+   renderStorageInfo();
+   return true;
+  }).then(resolve).catch(function(error){
+   data=previous;
+   try{localStorage.setItem('paseka5',JSON.stringify(previous));}catch(restoreError){}
+   reject(error);
+  });
+ });
+}
+function syncRun(manual){
+ var storage=window.PasekaProStorage;
+ var state=storage&&typeof storage.getStatus==='function'?storage.getStatus():null;
+ if(state&&state.available&&window.PasekaProSyncEngine&&window.PasekaProYandexSync){
+  return window.PasekaProYandexSync.run({
+   getLocalData:function(){return data;},
+   applyData:syncApplyV2Data
+  });
+ }
+ return syncRunLegacy(manual);
+}
 function syncNow(manual){
  if(syncPromise)return syncPromise;
  if(!syncToken()){
@@ -3712,7 +3783,7 @@ function syncNow(manual){
  }
  if(!manual&&(syncAskOpen||document.querySelector('.modal')))return Promise.resolve(false);
  renderSyncStatus('Синхронизация…');
- syncPromise=syncRun(!!manual).then(function(r){syncPromise=null;return r;},function(e){syncPromise=null;renderSyncStatus('Ошибка синхронизации. Данные сохранены локально.','err');return false;});
+ syncPromise=syncRun(!!manual).then(function(r){syncPromise=null;return r;},function(e){syncPromise=null;if(e&&e.code==='auth')renderSyncStatus('Ошибка авторизации Яндекс.Диска ('+(e.status||401)+'). Данные остались локально.','err');else renderSyncStatus('Ошибка синхронизации. Данные сохранены локально. '+(e&&e.message?e.message:''),'err');return false;});
  return syncPromise;
 }
 function scheduleSync(){
@@ -3976,7 +4047,7 @@ function clearAll(){
 
 document.getElementById('calendarMonth').value = String(new Date().getMonth()+1);
 load().then(function(){showTab('home');renderHives();renderBackupDate();renderSeasonTotals();renderStorageInfo();});
-renderPrevImport();renderStorageInfo();syncHandleHash();renderSyncInputs();
+renderPrevImport();renderStorageInfo();syncHandleHash();renderSyncInputs();renderSyncReport();
 if('serviceWorker' in navigator && location.protocol!=='file:'){
  window.addEventListener('load',function(){
   navigator.serviceWorker.register('sw.js').catch(function(){});
