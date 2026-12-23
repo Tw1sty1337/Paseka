@@ -2401,7 +2401,7 @@ function drawSalesRevenueChart(){
  if(!sales.length){canvas.style.display='none';if(empty)empty.hidden=false;return;}
  canvas.style.display='block';if(empty)empty.hidden=true;
  var latest=sales.reduce(function(max,x){return x.date>max?x.date:max;},sales[0].date);
- var end=new Date(Number(latest.slice(0,4)),Number(latest.slice(5,7)),1);
+ var end=new Date(Number(latest.slice(0,4)),Number(latest.slice(5,7))-1,1);
  var months=[];
  for(var k=11;k>=0;k--){var d=new Date(end.getFullYear(),end.getMonth()-k,1);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'][d.getMonth()],value:0});}
  sales.forEach(function(x){var key=String(x.date).slice(0,7),item=months.find(function(m){return m.key===key;});if(item)item.value+=(Number(x.kg)||0)*(Number(x.price)||0);});
