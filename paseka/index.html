@@ -1866,6 +1866,47 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(49,94,251,.12)!im
 <style id="paseka-v55-screen-heading-fix">
 #page-hives>.workspace-head,#page-work>.workspace-head,#page-fin>.workspace-head,#page-compare>.workspace-head{display:none!important}
 #page-hives>.workspace-subnav,#page-work>.workspace-subnav,#page-fin>.workspace-subnav,#page-compare>.workspace-subnav{margin:0 0 16px!important}
+
+/* v64 — make the long-term dream roadmap clearly readable */
+.radical-shell #page-dream .dream-future-panel{
+ background:#fffef9!important;color:#202a23!important;border:1px solid #cfd4c7!important;
+ padding:clamp(18px,3vw,28px)!important;margin-top:18px!important;box-shadow:none!important;
+}
+.radical-shell #page-dream .dream-future-panel>h3{
+ color:#202a23!important;font-size:clamp(22px,3vw,30px)!important;line-height:1.15!important;
+ letter-spacing:-.045em!important;margin:0 0 7px!important;
+}
+.radical-shell #page-dream .dream-future-panel>.dream-note{
+ color:#626b60!important;font-size:13px!important;line-height:1.55!important;margin:0 0 16px!important;
+}
+.radical-shell #page-dream .dream-future{
+ display:grid!important;grid-template-columns:42px minmax(0,1fr)!important;align-items:center!important;
+ gap:13px!important;padding:15px 12px!important;margin:0 0 8px!important;
+ background:#f1f3e9!important;border:1px solid #dce1d3!important;color:#202a23!important;
+}
+.radical-shell #page-dream .dream-future>span{
+ width:42px;height:42px;display:grid;place-items:center;background:#e1e9cf;
+ font-size:22px!important;
+}
+.radical-shell #page-dream .dream-future b{
+ display:block!important;color:#202a23!important;font-size:15px!important;line-height:1.35!important;
+ font-weight:850!important;overflow-wrap:anywhere;
+}
+.radical-shell #page-dream .dream-future small{
+ display:block!important;color:#626b60!important;font-size:12px!important;line-height:1.45!important;
+ margin-top:4px!important;overflow-wrap:anywhere;
+}
+.radical-shell #page-dream .dream-future-panel+.dream-note{
+ color:#626b60!important;font-size:12px!important;
+}
+@media(max-width:520px){
+ .radical-shell #page-dream .dream-future-panel{padding:15px!important}
+ .radical-shell #page-dream .dream-future{grid-template-columns:36px minmax(0,1fr)!important;padding:13px 9px!important;gap:10px!important}
+ .radical-shell #page-dream .dream-future>span{width:36px;height:36px;font-size:19px!important}
+ .radical-shell #page-dream .dream-future b{font-size:13px!important}
+ .radical-shell #page-dream .dream-future small{font-size:11px!important}
+}
+
 </style>
 </head>
 <body>
