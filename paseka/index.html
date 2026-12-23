@@ -1445,6 +1445,22 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
 
 
 
+
+/* FIELD WORKSPACE — structural redesign for operational sections */
+.field-page-head{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:26px 28px;margin:0 0 20px;background:#f4f7fb;border:1px solid #dce5ef;border-radius:22px;color:#142b43}
+.field-page-head>div:first-child{min-width:0}.field-kicker{display:block;font-size:10px;font-weight:850;letter-spacing:.16em;color:#66819a;margin-bottom:8px}.field-page-head h2{font-size:clamp(24px,3vw,34px);line-height:1.08;margin:0;color:#142b43;letter-spacing:-.04em}.field-page-head p{margin:9px 0 0;color:#60758a;font-size:13px;max-width:600px}
+.field-head-symbol{width:82px;height:82px;flex:0 0 82px;border-radius:20px;background:#173d61;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;font-weight:850;box-shadow:8px 8px 0 #dce8f2}.field-head-symbol span{font-size:8px;letter-spacing:.14em;color:#b9d0e4}
+.field-calendar-layout{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(0,2fr);gap:18px;align-items:start}.field-side-note{position:sticky;top:16px;padding:20px;border-radius:18px;background:#183b5a;color:#fff}.field-side-note b{font-size:15px}.field-side-note p{font-size:12px;line-height:1.65;color:#c4d6e5}.field-note-tag{display:inline-block;border:1px solid #55748f;border-radius:7px;padding:6px 8px;font-size:9px;letter-spacing:.12em;color:#c8dced}.field-calendar-main{min-width:0}
+.field-action-line,.field-sales-top,.field-health-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 20px;margin-bottom:14px;background:#fff;border:1px solid #dce5ef;border-radius:16px}.field-action-line b,.field-sales-top b{display:block;color:#1a344e;font-size:15px}.field-action-line small,.field-sales-top small{display:block;color:#7a8c9d;font-size:10px;letter-spacing:.1em;margin-bottom:5px}
+.field-action-primary,.field-action-secondary{border:0;border-radius:11px;padding:12px 17px;font-size:13px;font-weight:800;cursor:pointer;min-height:44px}.field-action-primary{background:#1766a1;color:white;box-shadow:0 5px 12px #1766a12b}.field-action-secondary{background:#eaf1f7;color:#1b496e;border:1px solid #cfdeea}
+.field-task-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}.field-list-panel,.field-season-results{background:#fff;border:1px solid #dce5ef;border-radius:17px;padding:18px;margin-bottom:14px;min-width:0}.field-list-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.field-list-title span,.field-table-heading span{font-size:9px;letter-spacing:.14em;font-weight:850;color:#7a91a5}.field-list-title b{font-size:14px;color:#1a344e}.field-list-panel.completed{background:#f6f8fa}.field-form{border:1px solid #d8e4ee!important;border-radius:16px!important;background:#f8fbfd!important;padding:18px!important}
+.field-form-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}.field-season-toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px 20px;background:#173d61;color:#fff;border-radius:15px;margin-bottom:16px}.field-season-toolbar small{display:block;color:#a9c6dc;font-size:9px;letter-spacing:.15em}.field-season-toolbar label{font-weight:750}.field-season-toolbar select{width:auto;min-width:120px;background:#fff;border:0;border-radius:9px;padding:10px 14px;font-size:15px}
+.field-season-results{padding:20px}.field-muted{font-size:12px;color:#71869a;margin:8px 0}.field-inline-actions{margin:10px 0}.field-goal-edit{display:grid;grid-template-columns:140px minmax(100px,180px) 1fr;align-items:center;gap:12px}.field-goal-edit label{font-size:12px;color:#526b80;font-weight:700}.field-goal-edit input{padding:11px;border:1px solid #d6e1eb;border-radius:10px;font-size:16px}.field-winter-callout{margin:12px 0}
+.field-journal-tools{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;background:#173d61;color:#fff;border-radius:16px;margin-bottom:14px}.field-journal-copy b{display:block;font-size:15px}.field-journal-copy small{display:block;color:#b9d0e2;font-size:11px;margin-top:5px}.field-journal-actions{display:flex;gap:8px;flex-wrap:wrap}.field-filter-strip{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#edf3f8;border-radius:12px;margin-bottom:14px}.field-filter-strip label,.field-crm-filter label{font-size:9px;letter-spacing:.13em;font-weight:850;color:#66819a}.field-filter-strip select{min-width:180px;padding:9px 12px;border:1px solid #cfdeea;border-radius:9px;background:#fff}.field-table-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:22px 0 9px}.field-table-heading small{font-size:10px;color:#8192a2}
+.field-health-banner{background:#eaf3f8;border-color:#d4e3ed}.field-health-banner b{color:#1a405f}.field-health-banner p{font-size:12px;line-height:1.5;color:#61788b;max-width:560px;margin:6px 0 0}
+.field-summary-four{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin:16px 0!important}.field-crm-filter{display:grid;grid-template-columns:1.5fr 1fr auto;gap:12px;align-items:end;background:#f1f5f9;border:1px solid #dce5ef;padding:14px;border-radius:15px;margin:16px 0}.field-crm-filter>div{min-width:0}.field-crm-filter input,.field-crm-filter select{width:100%;box-sizing:border-box;padding:11px;border:1px solid #d2dfeb;border-radius:9px;background:#fff;font-size:14px;margin-top:6px}.field-archive-toggle{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 0}.field-archive-toggle label{letter-spacing:0;font-size:12px}.field-archive-toggle span{font-size:10px;color:#75889a}
+@media(max-width:760px){.field-page-head{padding:20px;border-radius:17px}.field-head-symbol{width:60px;height:60px;flex-basis:60px;border-radius:15px;font-size:24px}.field-calendar-layout{grid-template-columns:1fr}.field-side-note{position:static}.field-task-columns{grid-template-columns:1fr}.field-action-line,.field-sales-top,.field-health-banner,.field-journal-tools{align-items:stretch;flex-direction:column}.field-journal-actions>*{flex:1}.field-summary-four{grid-template-columns:repeat(2,minmax(0,1fr))!important}.field-crm-filter{grid-template-columns:1fr}.field-season-toolbar{align-items:flex-start;flex-direction:column}.field-goal-edit{grid-template-columns:1fr 110px}.field-goal-edit>div{grid-column:1/-1}.field-table-heading{align-items:flex-start;flex-direction:column}}
+
 </style>
 <style id="paseka-v51-new-product-system">
 :root{--p-bg:#f1f2f4;--p-surface:#fff;--p-ink:#171b25;--p-muted:#707786;--p-line:#e1e4e9;--p-blue:#315efb;--p-blue-dark:#2447c7;--p-orange:#ff8a3d;--p-navy:#171d2b;--p-radius:18px}
@@ -1802,63 +1818,21 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(49,94,251,.12)!im
 </section>
 
 <section id="page-inspections" class="tab">
-<div class="section-hero-head"><div><span>ЗАПИСИ ПО СЕМЬЯМ</span><h2>Журнал осмотров</h2><p>История проверок, состояние пчёл и результаты каждого осмотра.</p></div><div class="section-head-emoji">🔍</div></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-<button class="btn primary" onclick="openInspectionModal()">+ Новый осмотр</button>
-<button class="btn" id="btnQuickInspect" onclick="openQuickInspect()">⚡ Быстрый осмотр</button>
-<div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-<label style="font-size:12px;color:#666">Фильтр:</label>
-<select id="filterHive" onchange="renderInspections()"><option value="">Все</option></select>
-</div>
-</div>
-<div id="insForm" style="display:none;margin-top:10px">
-<div class="form">
-<div><label>Улей</label><select id="selHive"></select><div class="hive-quick" id="hiveQuick"></div></div>
-<div><label>Дата</label><input type="date" id="inpDate"></div>
-<div><label>Пчёлы, рамок</label><input type="number" id="inpBees" min="0" value="0"></div>
-<div><label>Расплод, рамок</label><input type="number" id="inpBrood" min="0" value="0"></div>
-<div><label>Мёд в ульях, кг</label><input type="number" id="inpHoney" min="0" step="0.1" value="0"></div>
-<div><label>Откачано, кг</label><input type="number" id="inpExtracted" min="0" step="0.1" value="0"></div>
-<div><label>Корм, рамок</label><input type="number" id="inpFeed" min="0" value="0"></div>
-<div><label>Вес улья, кг</label><input type="number" id="inpWeight" min="0" step="0.1" value=""></div>
-<div><label>Обработка</label><input type="text" id="inpTreatment" placeholder="Например: Варроа: муравьиная кислота, 2 мл"></div>
-<div><label>Роение</label><select id="selSwarm"><option>Нет</option><option>Маточники</option><option>Был рой</option></select></div>
-<div><label>Матка</label><select id="selQueen"><option>Есть</option><option>Маточники</option><option>Нет</option></select></div>
-<div><label>Состояние</label><select id="selHealth"><option>Хорошо</option><option>Требует внимания</option><option>Плохо</option></select></div>
-<div style="grid-column:1/-1"><label>Фото (до 3, сжимаются автоматически)</label><input type="file" id="inpPhotos" accept="image/*" multiple></div>
-<div style="grid-column:1/-1"><label>Заметки</label><textarea id="inpNotes" rows="3"></textarea></div>
-<div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
-<button class="btn" onclick="closeInspectionModal()">Отмена</button>
-<button class="btn primary" onclick="saveInspection()">Сохранить</button>
-</div>
-</div>
-</div>
-<div class="table-wrap">
-<table id="insTable" style="min-width:1000px"><thead><tr><th>Дата</th><th>Улей</th><th>Пчёлы</th><th>Расплод</th><th>Мёд в ульях</th><th>Откачано</th><th>Корм</th><th>Обработка</th><th>Роение</th><th>Матка</th><th>Состояние</th><th>Вес, кг</th><th>Заметки</th><th>Фото</th><th></th></tr></thead><tbody></tbody></table>
-</div>
+<div class="field-page-head"><div><span class="field-kicker">COLONY JOURNAL / FIELD DATA</span><h2>Журнал осмотров</h2><p>Факты по каждой семье: сила, расплод, корм, матка, здоровье и фото.</p></div><div class="field-head-symbol">01<span>JOURNAL</span></div></div>
+<div class="field-journal-tools"><div class="field-journal-copy"><b>История наблюдений</b><small>Каждый осмотр сохраняется в общей истории и влияет на аналитику.</small></div><div class="field-journal-actions"><button class="field-action-primary" onclick="openInspectionModal()">＋ Полный осмотр</button><button class="field-action-secondary" id="btnQuickInspect" onclick="openQuickInspect()">⚡ Быстрая запись</button></div></div>
+<div class="field-filter-strip"><label for="filterHive">ПОКАЗАТЬ СЕМЬЮ</label><select id="filterHive" onchange="renderInspections()"><option value="">Все ульи</option></select></div>
+<div id="insForm" style="display:none;margin-top:12px"><div class="form field-form">
+<div><label>Улей</label><select id="selHive"></select><div class="hive-quick" id="hiveQuick"></div></div><div><label>Дата</label><input type="date" id="inpDate"></div><div><label>Пчёлы, рамок</label><input type="number" id="inpBees" min="0" value="0"></div><div><label>Расплод, рамок</label><input type="number" id="inpBrood" min="0" value="0"></div><div><label>Мёд в ульях, кг</label><input type="number" id="inpHoney" min="0" step="0.1" value="0"></div><div><label>Откачано, кг</label><input type="number" id="inpExtracted" min="0" step="0.1" value="0"></div><div><label>Корм, рамок</label><input type="number" id="inpFeed" min="0" value="0"></div><div><label>Вес улья, кг</label><input type="number" id="inpWeight" min="0" step="0.1" value=""></div><div><label>Обработка</label><input type="text" id="inpTreatment" placeholder="Например: Варроа: муравьиная кислота, 2 мл"></div><div><label>Роение</label><select id="selSwarm"><option>Нет</option><option>Маточники</option><option>Был рой</option></select></div><div><label>Матка</label><select id="selQueen"><option>Есть</option><option>Маточники</option><option>Нет</option></select></div><div><label>Состояние</label><select id="selHealth"><option>Хорошо</option><option>Требует внимания</option><option>Плохо</option></select></div><div style="grid-column:1/-1"><label>Фото (до 3, сжимаются автоматически)</label><input type="file" id="inpPhotos" accept="image/*" multiple></div><div style="grid-column:1/-1"><label>Заметки</label><textarea id="inpNotes" rows="3"></textarea></div>
+<div class="field-form-actions" style="grid-column:1/-1"><button class="btn" onclick="closeInspectionModal()">Отмена</button><button class="field-action-primary" onclick="saveInspection()">Сохранить осмотр</button></div></div></div>
+<div class="field-table-heading"><span>ЖУРНАЛ / ALL RECORDS</span><small>Для просмотра на телефоне таблицу можно прокручивать по горизонтали.</small></div><div class="table-wrap"><table id="insTable" style="min-width:1000px"><thead><tr><th>Дата</th><th>Улей</th><th>Пчёлы</th><th>Расплод</th><th>Мёд в ульях</th><th>Откачано</th><th>Корм</th><th>Обработка</th><th>Роение</th><th>Матка</th><th>Состояние</th><th>Вес, кг</th><th>Заметки</th><th>Фото</th><th></th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section id="page-treatments" class="tab">
-<div class="section-hero-head"><div><span>ЗДОРОВЬЕ ПАСЕКИ</span><h2>Обработки</h2><p>Контролируй обработки и наблюдай за состоянием семей.</p></div><div class="section-head-emoji">🛡️</div></div>
-<button class="btn primary" onclick="openTreatmentModal()">+ Новая обработка</button>
-<div id="treatmentForm" style="display:none;margin-top:10px">
-<div class="form">
-<div><label>Дата</label><input type="date" id="trDate"></div>
-<div><label>Улей</label><select id="trHive"></select></div>
-<div><label>Препарат</label><input type="text" id="trDrug" placeholder="Например: Муравьиная кислота, 2 мл"></div>
-<div><label>Способ</label><select id="trMethod"><option>Испарение</option><option>Опрыскивание</option><option>Полоски</option><option>Полив</option><option>Другое</option></select></div>
-<div><label>Клещ до, шт.</label><input type="number" id="trBefore" min="0" value="0"></div>
-<div><label>Клещ после, шт.</label><input type="number" id="trAfter" min="0" value="0"></div>
-<div style="grid-column:1/-1"><label>Заметки</label><input type="text" id="trNotes"></div>
-<div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
-<button class="btn" onclick="closeTreatmentModal()">Отмена</button>
-<button class="btn primary" onclick="saveTreatment()">Сохранить</button>
-</div>
-</div>
-</div>
-<div class="table-wrap">
-<table id="trTable" style="min-width:800px"><thead><tr><th>Дата</th><th>Улей</th><th>Препарат</th><th>Способ</th><th>Клещ до</th><th>Клещ после</th><th>Заметки</th><th></th></tr></thead><tbody></tbody></table>
-</div>
+<div class="field-page-head"><div><span class="field-kicker">HEALTH CONTROL / TREATMENT LOG</span><h2>Здоровье семей</h2><p>История обработок и контроль результата по каждой семье.</p></div><div class="field-head-symbol">+</div></div>
+<div class="field-health-banner"><div><b>Журнал ветеринарных мероприятий</b><p>Фиксируй препарат, метод и наблюдения до и после обработки. Соблюдай инструкцию препарата и сроки ожидания.</p></div><button class="field-action-primary" onclick="openTreatmentModal()">＋ Записать обработку</button></div>
+<div id="treatmentForm" style="display:none;margin-top:12px"><div class="form field-form">
+<div><label>Дата</label><input type="date" id="trDate"></div><div><label>Улей</label><select id="trHive"></select></div><div><label>Препарат</label><input type="text" id="trDrug" placeholder="Название препарата"></div><div><label>Способ</label><select id="trMethod"><option>Испарение</option><option>Опрыскивание</option><option>Полоски</option><option>Полив</option><option>Другое</option></select></div><div><label>Клещ до, шт.</label><input type="number" id="trBefore" min="0" value="0"></div><div><label>Клещ после, шт.</label><input type="number" id="trAfter" min="0" value="0"></div><div style="grid-column:1/-1"><label>Заметки</label><input type="text" id="trNotes"></div><div class="field-form-actions" style="grid-column:1/-1"><button class="btn" onclick="closeTreatmentModal()">Отмена</button><button class="field-action-primary" onclick="saveTreatment()">Сохранить запись</button></div></div></div>
+<div class="field-table-heading"><span>ЛЕНТА ОБРАБОТОК</span><small>Все записи по датам и семьям.</small></div><div class="table-wrap"><table id="trTable" style="min-width:800px"><thead><tr><th>Дата</th><th>Улей</th><th>Препарат</th><th>Способ</th><th>Клещ до</th><th>Клещ после</th><th>Заметки</th><th></th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section id="page-compare" class="tab">
@@ -1876,76 +1850,32 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(49,94,251,.12)!im
 </section>
 
 <section id="page-calendar" class="tab">
-<div class="section-hero-head"><div><span>ПЛАН ПО МЕСЯЦАМ</span><h2>Календарь сезона</h2><p>Подсказки и сезонные работы с учётом погоды и региона.</p></div><div class="section-head-emoji">🗓️</div></div>
-<p style="color:#666;font-size:13px;margin:0 0 12px">Что происходит в улье и какие работы характерны для каждого месяца. Текст — общие рекомендации, сроки зависят от региона и погоды.</p>
-<select id="calendarMonth" onchange="renderCalendar()" style="display:none">
-<option value="1">Январь</option><option value="2">Февраль</option><option value="3">Март</option><option value="4">Апрель</option><option value="5">Май</option><option value="6">Июнь</option><option value="7">Июль</option><option value="8">Август</option><option value="9">Сентябрь</option><option value="10">Октябрь</option><option value="11">Ноябрь</option><option value="12">Декабрь</option>
-</select>
-<div id="calendarInfo"></div>
+<div class="field-page-head"><div><span class="field-kicker">SEASON PLANNER / 12 MONTHS</span><h2>Календарь пасеки</h2><p>Годовой ритм работ: от зимнего контроля до подготовки к следующему сезону.</p></div><div class="field-head-symbol">12<span>МЕСЯЦЕВ</span></div></div>
+<div class="field-calendar-layout"><div class="field-side-note"><b>Планируй по природе</b><p>Выбирай месяц, чтобы увидеть сезонные изменения, работы и контроль здоровья семей. Сроки корректируй под свой регион и погоду.</p><div class="field-note-tag">ПЛАН + НАБЛЮДЕНИЯ</div></div><div class="field-calendar-main">
+<select id="calendarMonth" onchange="renderCalendar()" style="display:none"><option value="1">Январь</option><option value="2">Февраль</option><option value="3">Март</option><option value="4">Апрель</option><option value="5">Май</option><option value="6">Июнь</option><option value="7">Июль</option><option value="8">Август</option><option value="9">Сентябрь</option><option value="10">Октябрь</option><option value="11">Ноябрь</option><option value="12">Декабрь</option></select><div id="calendarInfo"></div></div></div>
 </section>
 
 <section id="page-tasks" class="tab">
-<div class="section-hero-head"><div><span>ПЛАН РАБОТ</span><h2>Задачи пасеки</h2><p>Собирай дела в одном списке и отмечай выполненное.</p></div><div class="section-head-emoji">✓</div></div>
-<button class="btn primary" onclick="openTaskModal()">+ Добавить задачу</button>
-<div id="taskForm" style="display:none;margin-top:10px">
-<div class="form">
-<div style="grid-column:1/-1"><label>Задача</label><input type="text" id="taskText" placeholder="Например: Поставить поилки"></div>
-<div><label>Срок</label><input type="date" id="taskDue"></div>
-<div><label class="chip" style="margin:0;align-self:flex-end"><input type="checkbox" id="taskDone"> Выполнено</label></div>
-<div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
-<button class="btn" onclick="closeTaskModal()">Отмена</button>
-<button class="btn primary" onclick="saveTask()">Сохранить</button>
-</div>
-</div>
-</div>
-<h3 style="margin-top:16px">Активные</h3>
-<div id="tasksActive"></div>
-<h3 style="margin-top:16px">Выполненные</h3>
-<div id="tasksDone"></div>
+<div class="field-page-head"><div><span class="field-kicker">FIELD OPERATIONS / TASK QUEUE</span><h2>План работ</h2><p>Все дела пасеки в одном рабочем списке. Сроки и выполнение остаются под контролем.</p></div><div class="field-head-symbol">✓<span>WORKFLOW</span></div></div>
+<div class="field-action-line"><div><b>Очередь задач</b><small>Добавляй дела по мере осмотров и сезонных изменений.</small></div><button class="field-action-primary" onclick="openTaskModal()">＋ Новая задача</button></div>
+<div id="taskForm" style="display:none;margin-top:12px"><div class="form field-form">
+<div style="grid-column:1/-1"><label>Задача</label><input type="text" id="taskText" placeholder="Например: Поставить поилки"></div><div><label>Срок</label><input type="date" id="taskDue"></div><div><label class="chip" style="margin:0"><input type="checkbox" id="taskDone"> Выполнено</label></div>
+<div class="field-form-actions" style="grid-column:1/-1"><button class="btn" onclick="closeTaskModal()">Отмена</button><button class="field-action-primary" onclick="saveTask()">Сохранить задачу</button></div></div></div>
+<div class="field-task-columns"><div class="field-list-panel"><div class="field-list-title"><span>01 / В РАБОТЕ</span><b>Активные</b></div><div id="tasksActive"></div></div><div class="field-list-panel completed"><div class="field-list-title"><span>02 / ГОТОВО</span><b>Выполненные</b></div><div id="tasksDone"></div></div></div>
 </section>
 
 <section id="page-season" class="tab">
-<div class="section-hero-head"><div><span>РЕЗУЛЬТАТЫ И СТАТИСТИКА</span><h2>Итоги сезона</h2><p>Сводка по мёду, семьям, зимовке и результатам года.</p></div><div class="section-head-emoji">🌼</div></div>
-<div class="controls" style="margin-bottom:15px">
-<div class="ctrl-group"><label>Год</label><select id="seasonYear" onchange="renderSeasonTotals()" style="width:100%;padding:10px;font-size:16px"></select></div>
-</div>
-<div class="summary" id="seasonSummary" style="margin-bottom:15px"></div>
-<div class="summary" id="honeySummary" style="margin-bottom:8px"></div>
-<div id="honeyStart" style="font-size:12px;color:var(--muted);margin:0 0 4px"></div>
-<div style="font-size:12px;color:var(--muted);margin:0 0 10px">Откачано — по полю «Откачано, кг» в осмотрах</div>
-<div id="honeyWarn"></div>
-<div style="margin-bottom:10px"><button class="btn small" onclick="openHoneyOutModal()">− Списать мёд</button></div>
-<div id="honeyOutList"></div>
-<div class="card" style="margin-bottom:15px">
-<div style="font-size:13px;color:#666;margin-bottom:5px">Цель: продать, кг</div>
-<div style="display:flex;gap:10px;align-items:center">
-<input type="number" id="seasonGoal" min="0" step="1" style="width:100px;padding:10px;font-size:16px" onchange="saveSeasonGoal()">
-<div id="seasonGoalProgress" style="font-size:13px;color:#666"></div>
-</div>
-</div>
-<div id="seasonWinterInfo" style="margin-bottom:15px;color:#666;font-size:13px"></div>
-<h3 style="margin-top:16px">Итоги зимовки</h3>
-<button class="btn primary" onclick="openWinterModal()">+ Добавить сезон</button>
-<div id="winterForm" style="display:none;margin-top:10px">
-<div class="form">
-<div><label>Год сезона</label><input type="number" id="wYear" min="2000" max="2100" value=""></div>
-<div><label>Ушло в зиму, семей</label><input type="number" id="wBefore" min="0" value="0" oninput="calcWinterLoss()"></div>
-<div><label>Вышло весной, семей</label><input type="number" id="wAfter" min="0" value="0" oninput="calcWinterLoss()"></div>
-<div><label>Твоих семей ушло в зиму</label><input type="number" id="wMineBefore" min="0" value="0"></div>
-<div><label>Твоих семей вышло весной</label><input type="number" id="wMineAfter" min="0" value="0"></div>
-<div><label>Потери, % (авто)</label><input type="text" id="wLoss" readonly value="0"></div>
-<div><label>Причина потерь</label><select id="wReason"><option>Голод</option><option>Клещ/варроа</option><option>Без матки</option><option>Слабая семья</option><option>Погода</option><option>Другое</option></select></div>
-<div style="grid-column:1/-1"><label>Заметки</label><input type="text" id="wNotes"></div>
-<div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
-<button class="btn" onclick="closeWinterModal()">Отмена</button>
-<button class="btn primary" onclick="saveWinter()">Сохранить</button>
-</div>
-</div>
-</div>
-<div class="summary" id="winterSummary" style="margin-top:12px"></div>
-<div class="table-wrap">
-<table id="winterTable" style="min-width:700px"><thead><tr><th>Год</th><th>Ушло в зиму</th><th>Вышло весной</th><th>Потери, %</th><th>Причина</th><th>Заметки</th><th></th></tr></thead><tbody></tbody></table>
-</div>
+<div class="field-page-head"><div><span class="field-kicker">SEASON REPORT / PERFORMANCE</span><h2>Результаты сезона</h2><p>Сводка урожая, продаж, расходов и зимовки — фактические данные твоей пасеки.</p></div><div class="field-head-symbol">Σ<span>SEASON</span></div></div>
+<div class="field-season-toolbar"><div><small>ОТЧЁТНЫЙ ПЕРИОД</small><label for="seasonYear">Год сезона</label></div><select id="seasonYear" onchange="renderSeasonTotals()"></select></div>
+<div class="field-season-results"><div class="field-list-title"><span>01 / PERFORMANCE</span><b>Финансовый и производственный итог</b></div><div class="summary" id="seasonSummary"></div></div>
+<div class="field-season-results"><div class="field-list-title"><span>02 / HONEY BALANCE</span><b>Движение мёда</b></div><div class="summary" id="honeySummary"></div><div id="honeyStart" class="field-muted"></div><p class="field-muted">Откачано — по полю «Откачано, кг» в осмотрах.</p><div id="honeyWarn"></div><div class="field-inline-actions"><button class="btn" onclick="openHoneyOutModal()">− Списать мёд</button></div><div id="honeyOutList"></div></div>
+<div class="field-season-results"><div class="field-list-title"><span>03 / SALES TARGET</span><b>Цель продаж</b></div><div class="field-goal-edit"><label for="seasonGoal">План продаж, кг</label><input type="number" id="seasonGoal" min="0" step="1" onchange="saveSeasonGoal()"><div id="seasonGoalProgress"></div></div></div>
+<div id="seasonWinterInfo" class="field-winter-callout"></div>
+<div class="field-season-results"><div class="field-list-title"><span>04 / WINTER REPORT</span><b>Итоги зимовки</b></div><button class="field-action-primary" onclick="openWinterModal()">＋ Добавить итоги зимовки</button>
+<div id="winterForm" style="display:none;margin-top:12px"><div class="form field-form">
+<div><label>Год сезона</label><input type="number" id="wYear" min="2000" max="2100"></div><div><label>Ушло в зиму, семей</label><input type="number" id="wBefore" min="0" value="0" oninput="calcWinterLoss()"></div><div><label>Вышло весной, семей</label><input type="number" id="wAfter" min="0" value="0" oninput="calcWinterLoss()"></div><div><label>Твоих семей ушло в зиму</label><input type="number" id="wMineBefore" min="0" value="0"></div><div><label>Твоих семей вышло весной</label><input type="number" id="wMineAfter" min="0" value="0"></div><div><label>Потери, % (авто)</label><input type="text" id="wLoss" readonly value="0"></div><div><label>Причина потерь</label><select id="wReason"><option>Голод</option><option>Клещ/варроа</option><option>Без матки</option><option>Слабая семья</option><option>Погода</option><option>Другое</option></select></div><div style="grid-column:1/-1"><label>Заметки</label><input type="text" id="wNotes"></div>
+<div class="field-form-actions" style="grid-column:1/-1"><button class="btn" onclick="closeWinterModal()">Отмена</button><button class="field-action-primary" onclick="saveWinter()">Сохранить итоги</button></div></div></div>
+<div class="summary" id="winterSummary"></div><div class="table-wrap"><table id="winterTable" style="min-width:700px"><thead><tr><th>Год</th><th>Ушло в зиму</th><th>Вышло весной</th><th>Потери, %</th><th>Причина</th><th>Заметки</th><th></th></tr></thead><tbody></tbody></table></div></div>
 </section>
 
 <section id="page-fin" class="tab">
@@ -1958,59 +1888,26 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(49,94,251,.12)!im
 </section>
 
 <section id="page-sales" class="tab">
-<div class="section-hero-head"><div><span>УЧЁТ ПРОДАЖ</span><h2>Продажи мёда и продукции</h2><p>Записывай продажи, покупателей и реальную выручку.</p></div><div class="section-head-emoji">🍯</div></div>
-<button class="btn primary" onclick="openSaleModal()">+ Новая продажа</button>
-<div id="saleForm" style="display:none;margin-top:10px">
-<div class="form">
-<div><label>Дата</label><input type="date" id="saleDate"></div>
-<div><label>Покупатель</label><input type="text" id="saleBuyer" list="buyerList" placeholder="Имя или телефон" oninput="updateBuyerHint()" autocomplete="off"><datalist id="buyerList"></datalist><div class="form-hint" id="buyerHint"></div></div>
-<div><label>Продукт</label><select id="saleProduct"><option>Мёд</option><option>Пыльца</option><option>Прополис</option><option>Воск</option><option>Маточное молочко</option><option>Матки</option><option>Другое</option></select></div>
-<div><label>Количество, кг</label><input type="number" id="saleKg" min="0" step="0.1" value="0"></div>
-<div><label>Цена, ₽/кг</label><input type="number" id="salePrice" min="0" value="850"></div>
-<div style="grid-column:1/-1"><label>Заметки</label><input type="text" id="saleNotes"></div>
-<div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
-<button class="btn" onclick="closeSaleModal()">Отмена</button>
-<button class="btn primary" onclick="saveSale()">Сохранить</button>
-</div>
-</div>
-</div>
-<div class="summary" id="salesSummary" style="margin-top:12px"></div>
-<div class="table-wrap">
-<table id="salesTable"><thead><tr><th>Дата</th><th>Покупатель</th><th>Продукт</th><th>Кг</th><th>Цена, ₽/кг</th><th>Сумма, ₽</th><th>Заметки</th><th></th></tr></thead><tbody></tbody></table>
-</div>
+<div class="field-page-head"><div><span class="field-kicker">COMMERCIAL / SALES REGISTER</span><h2>Продажи продукции</h2><p>Реализация мёда и другой продукции: количество, цена, покупатель и сумма.</p></div><div class="field-head-symbol">₽<span>REVENUE</span></div></div>
+<div class="field-sales-top"><div><small>УЧЁТ ФАКТИЧЕСКИХ ПРОДАЖ</small><b>Каждая операция — отдельная запись</b></div><button class="field-action-primary" onclick="openSaleModal()">＋ Новая продажа</button></div>
+<div id="saleForm" style="display:none;margin-top:12px"><div class="form field-form">
+<div><label>Дата</label><input type="date" id="saleDate"></div><div><label>Покупатель</label><input type="text" id="saleBuyer" list="buyerList" placeholder="Имя или телефон" oninput="updateBuyerHint()" autocomplete="off"><datalist id="buyerList"></datalist><div class="form-hint" id="buyerHint"></div></div><div><label>Продукт</label><select id="saleProduct"><option>Мёд</option><option>Пыльца</option><option>Прополис</option><option>Воск</option><option>Маточное молочко</option><option>Матки</option><option>Другое</option></select></div><div><label>Количество, кг</label><input type="number" id="saleKg" min="0" step="0.1" value="0"></div><div><label>Цена, ₽/кг</label><input type="number" id="salePrice" min="0" value="850"></div><div style="grid-column:1/-1"><label>Заметки</label><input type="text" id="saleNotes"></div><div class="field-form-actions" style="grid-column:1/-1"><button class="btn" onclick="closeSaleModal()">Отмена</button><button class="field-action-primary" onclick="saveSale()">Сохранить продажу</button></div></div></div>
+<div class="summary field-summary-four" id="salesSummary"></div><div class="field-table-heading"><span>РЕЕСТР ПРОДАЖ</span><small>История всех реализаций.</small></div><div class="table-wrap"><table id="salesTable"><thead><tr><th>Дата</th><th>Покупатель</th><th>Продукт</th><th>Кг</th><th>Цена, ₽/кг</th><th>Сумма, ₽</th><th>Заметки</th><th></th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section id="page-clients" class="tab">
-<div class="section-hero-head"><div><span>КЛИЕНТСКАЯ БАЗА</span><h2>Покупатели</h2><p>Контакты, история покупок и постоянные клиенты.</p></div><div class="section-head-emoji">👥</div></div>
-<button class="btn primary" onclick="openClientModal()">+ Добавить покупателя</button>
-<div class="summary" id="clientsSummary" style="margin-top:12px"></div>
-<div class="controls" style="margin-bottom:12px">
-<div class="ctrl-group"><label>Поиск</label><input type="text" id="clientSearch" placeholder="Имя, телефон или заметка" oninput="renderClients()" style="width:100%;padding:10px;font-size:16px;border:1.5px solid #e3d6bc;border-radius:11px;background:#fff;color:var(--ink);font-family:inherit"></div>
-<div class="ctrl-group" style="min-width:200px;flex:1 1 200px"><label>Сортировка</label><select id="clientSort" onchange="renderClients()" style="width:100%;padding:10px;font-size:16px;border:1.5px solid #e3d6bc;border-radius:11px;background:#fff;color:var(--ink);font-family:inherit"><option value="last">Последняя покупка</option><option value="sum">Сумма покупок</option><option value="kg">Куплено, кг</option><option value="name">Имя</option></select></div>
-<div class="ctrl-group" style="min-width:auto;flex:1 1 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><label class="chip" style="margin:0"><input type="checkbox" id="clientShowArchived" onchange="renderClients()"> Показать архив</label><span id="clientsCount" style="font-size:12px;color:var(--muted)"></span></div>
-</div>
-<div id="clientsGrid"></div>
+<div class="field-page-head"><div><span class="field-kicker">CUSTOMER RELATIONSHIP / CRM</span><h2>Покупатели</h2><p>Клиентская база с историей покупок, контактами и архивом.</p></div><div class="field-head-symbol">02<span>CLIENTS</span></div></div>
+<div class="field-sales-top"><div><small>КЛИЕНТСКАЯ БАЗА</small><b>От первой покупки до постоянного клиента</b></div><button class="field-action-primary" onclick="openClientModal()">＋ Добавить покупателя</button></div>
+<div class="summary field-summary-four" id="clientsSummary"></div>
+<div class="field-crm-filter"><div><label for="clientSearch">ПОИСК ПО БАЗЕ</label><input type="text" id="clientSearch" placeholder="Имя, телефон или заметка" oninput="renderClients()"></div><div><label for="clientSort">СОРТИРОВАТЬ</label><select id="clientSort" onchange="renderClients()"><option value="last">Последняя покупка</option><option value="sum">Сумма покупок</option><option value="kg">Куплено, кг</option><option value="name">Имя</option></select></div><div class="field-archive-toggle"><label><input type="checkbox" id="clientShowArchived" onchange="renderClients()"> Показать архив</label><span id="clientsCount"></span></div></div><div id="clientsGrid"></div>
 </section>
 
 <section id="page-expenses" class="tab">
-<div class="section-hero-head"><div><span>УЧЁТ ЗАТРАТ</span><h2>Расходы пасеки</h2><p>Фиксируй расходы, чтобы видеть реальную экономику пасеки.</p></div><div class="section-head-emoji">🧾</div></div>
-<button class="btn primary" onclick="openExpenseModal()">+ Новый расход</button>
-<div id="expenseForm" style="display:none;margin-top:10px">
-<div class="form">
-<div><label>Дата</label><input type="date" id="exDate"></div>
-<div><label>Категория</label><select id="exCat"><option>Сахар</option><option>Вощина</option><option>Рамки/инвентарь</option><option>Препараты</option><option>Пчёлы/матки</option><option>Бензин</option><option>Прочее</option></select></div>
-<div><label>Сумма, ₽</label><input type="number" id="exAmount" min="0" step="0.01" value="0"></div>
-<div style="grid-column:1/-1"><label>Комментарий</label><input type="text" id="exNotes"></div>
-<div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
-<button class="btn" onclick="closeExpenseModal()">Отмена</button>
-<button class="btn primary" onclick="saveExpense()">Сохранить</button>
-</div>
-</div>
-</div>
-<div class="summary" id="expenseSummary" style="margin-top:12px"></div>
-<div class="table-wrap">
-<table id="expenseTable" style="min-width:650px"><thead><tr><th>Дата</th><th>Категория</th><th>Сумма, ₽</th><th>Комментарий</th><th></th></tr></thead><tbody></tbody></table>
-</div>
+<div class="field-page-head"><div><span class="field-kicker">COST CONTROL / EXPENSE REGISTER</span><h2>Расходы пасеки</h2><p>Учитывай затраты на содержание семей, инвентарь, препараты и поездки.</p></div><div class="field-head-symbol">−<span>COSTS</span></div></div>
+<div class="field-sales-top"><div><small>УЧЁТ ЗАТРАТ</small><b>Фактические расходы по категориям</b></div><button class="field-action-primary" onclick="openExpenseModal()">＋ Новый расход</button></div>
+<div id="expenseForm" style="display:none;margin-top:12px"><div class="form field-form">
+<div><label>Дата</label><input type="date" id="exDate"></div><div><label>Категория</label><select id="exCat"><option>Сахар</option><option>Вощина</option><option>Рамки/инвентарь</option><option>Препараты</option><option>Пчёлы/матки</option><option>Бензин</option><option>Прочее</option></select></div><div><label>Сумма, ₽</label><input type="number" id="exAmount" min="0" step="0.01" value="0"></div><div style="grid-column:1/-1"><label>Комментарий</label><input type="text" id="exNotes"></div><div class="field-form-actions" style="grid-column:1/-1"><button class="btn" onclick="closeExpenseModal()">Отмена</button><button class="field-action-primary" onclick="saveExpense()">Сохранить расход</button></div></div></div>
+<div class="summary field-summary-four" id="expenseSummary"></div><div class="field-table-heading"><span>РЕЕСТР РАСХОДОВ</span><small>Все затраты по датам.</small></div><div class="table-wrap"><table id="expenseTable" style="min-width:650px"><thead><tr><th>Дата</th><th>Категория</th><th>Сумма, ₽</th><th>Комментарий</th><th></th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section id="page-dream" class="tab">
