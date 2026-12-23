@@ -1696,16 +1696,16 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 </section>
 <section id="page-analytics" class="tab">
 <h2 class="page-title">Аналитика пасеки</h2>
-<div class="card" style="margin-bottom:12px">
+<div class="card analytics-source-info" data-analytics-source-control="true" style="margin-bottom:12px">
  <div style="font-weight:750;margin-bottom:5px">Данные без двойного счёта</div>
  <div style="font-size:13px;color:var(--muted);line-height:1.55">Выбери один источник. «Партии медосбора» — новый отдельный журнал откачек. «Журнал осмотров» — исторические значения из старых записей. Источники не складываются вместе: так одна и та же откачка не попадёт в аналитику дважды.</div>
 </div>
 <div class="card" style="margin-bottom:12px">
  <div class="form" style="margin:0">
-  <div><label for="analyticsSource">Источник данных</label><select id="analyticsSource" onchange="renderAnalytics()"><option value="batches">Партии медосбора</option><option value="legacy">Старый журнал осмотров</option></select></div>
+  <div data-analytics-source-control="true"><label for="analyticsSource">Источник медосбора</label><select id="analyticsSource" onchange="renderAnalytics()"><option value="batches">Партии медосбора</option><option value="legacy">Старый журнал осмотров</option></select></div>
   <div><label for="analyticsYear">Сезон</label><select id="analyticsYear" onchange="renderAnalytics()"></select></div>
  </div>
- <div id="analyticsSourceNote" style="font-size:12px;color:var(--muted);margin-top:10px"></div>
+ <div id="analyticsSourceNote" data-analytics-source-control="true" style="font-size:12px;color:var(--muted);margin-top:10px"></div>
 </div>
 <div class="analytics-switcher" id="analyticsSectionTabs" role="group" aria-label="Разделы аналитики"><button type="button" class="analytics-tab-btn active" data-analytics-tab="harvest" aria-pressed="true" onclick="setAnalyticsSection('harvest')"><span>🍯</span> Медосбор</button><button type="button" class="analytics-tab-btn" data-analytics-tab="finance" aria-pressed="false" onclick="setAnalyticsSection('finance')"><span>💰</span> Финансы</button><button type="button" class="analytics-tab-btn" data-analytics-tab="sales" aria-pressed="false" onclick="setAnalyticsSection('sales')"><span>🛒</span> Продажи</button></div>
 <div class="summary" id="analyticsSummary" data-analytics-panel="harvest"></div>
@@ -4462,6 +4462,7 @@ function setAnalyticsSection(section){
  document.querySelectorAll('#page-analytics [data-analytics-panel]').forEach(function(panel){
   panel.classList.toggle('analytics-panel-hidden',panel.getAttribute('data-analytics-panel')!==section);
  });
+ document.querySelectorAll('#page-analytics [data-analytics-source-control]').forEach(function(control){control.classList.toggle('analytics-panel-hidden',section!=='harvest');});
  document.querySelectorAll('#analyticsSectionTabs [data-analytics-tab]').forEach(function(button){
   var active=button.getAttribute('data-analytics-tab')===section;
   button.classList.toggle('active',active);
