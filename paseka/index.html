@@ -4952,7 +4952,7 @@ function packagingRunLabel(id){var r=packagingRunById(id);return r?(r.code||r.da
 function closePackageFormatForm(){var f=document.getElementById('packageFormatForm');if(f)f.style.display='none';editingPackageFormatId=null;}
 function fillPackageMaterialOptions(select,selectedId){
  if(!select)return;select.innerHTML='';var none=document.createElement('option');none.value='';none.textContent='Не учитывать упаковку на складе';select.appendChild(none);
- (data.stockItems||[]).filter(function(x){return x.category==='Упаковка'&&(x.archived!==true||x.id===selectedId)&&['шт.','упак.'].indexOf(x.unit)>=0;}).forEach(function(item){var o=document.createElement('option');o.value=item.id;o.textContent=item.name+' · остаток '+fmtNum(stockBalance(item.id),2)+' '+item.unit;select.appendChild(o);});select.value=selectedId||'';
+ (data.stockItems||[]).filter(function(x){return x.category==='Упаковка'&&(x.archived!==true||x.id===selectedId)&&x.unit==='шт.';}).forEach(function(item){var o=document.createElement('option');o.value=item.id;o.textContent=item.name+' · остаток '+fmtNum(stockBalance(item.id),2)+' '+item.unit;select.appendChild(o);});select.value=selectedId||'';
 }
 function packageMaterialCostFromStock(role){
  var ids={container:['pfStockItem','pfContainerCost'],lid:['pfLidStockItem','pfLidCost'],label:['pfLabelStockItem','pfLabelCost']};
@@ -4995,7 +4995,7 @@ function savePackageFormat(){
  if(new Set(materialIds).size!==materialIds.length){toast('Для банки, крышки и этикетки выбери разные складские позиции');return;}
  for(var i=0;i<materialIds.length;i++){
   var item=(data.stockItems||[]).find(function(x){return x.id===materialIds[i];});
-  if(!item||item.category!=='Упаковка'||['шт.','упак.'].indexOf(item.unit)<0){toast('Для материалов выбери позиции категории «Упаковка» с единицами «шт.» или «упак.»');return;}
+  if(!item||item.category!=='Упаковка'||item.unit!=='шт.'){toast('Для материалов выбери позиции категории «Упаковка» с единицей «шт.»');return;}
  }
  var costFields={containerCostPerUnit:'pfContainerCost',lidCostPerUnit:'pfLidCost',labelCostPerUnit:'pfLabelCost',laborCostPerUnit:'pfLaborCost',otherCostPerUnit:'pfOtherCost'};
  var costs={};for(var key in costFields){var value=optionalCostInput(costFields[key]);if(value!==null&&(!isFinite(value)||value<0)){toast('Проверь стоимость материалов и работ: значения не могут быть отрицательными');return;}costs[key]=value;}
@@ -5059,11 +5059,15 @@ function updatePackagingPreview(){
  if(honey)honey.textContent=fmtNum(format?qty*Number(format.fillKg||0):0,3)+' кг';
  if(stock){
   var rows=[];
-  [{name:'Банка / тара',id:format&&format.stockItemId},{name:'Крышка',id:format&&format.lidStockItemId},{name:'Этикетка',id:format&&format.labelStockItemId}].forEach(function(row,index){
-   if(!row.id)return;var item=(data.stockItems||[]).find(function(x){return x.id===row.id;});
-   var moveIds=current&&(current.stockMoveIds||[current.stockMoveId||'']);
-   var balance=item?stockBalance(item.id,moveIds&&moveIds[index]||''):0;
-   rows.push(row.name+': '+(item?fmtNum(balance,2)+' '+item.unit+' → '+fmtNum(qty,0):'позиция не найдена'));
+  [{name:'Банка / тара',id:format&&format.stockItemId},{name:'Крышка',id:format&&format.lidStockItemId},{name:'Этикетка',id:format&&format.labelStockItemId}].forEach(function(row){
+   if(!row.id)return;var item=(data.stockItems||[]).find(function(x){return x.id===row.id;}),moveId='';
+   if(current){
+    var savedMaterials=current.materialStock||[],materialIndex=savedMaterials.findIndex(function(x){return x.itemId===row.id;});
+    if(materialIndex>=0){var ids=current.stockMoveIds||[current.stockMoveId||''];moveId=ids[materialIndex]||'';}
+    else if(row.id===current.stockItemId)moveId=current.stockMoveId||'';
+   }
+   var balance=item?stockBalance(item.id,moveId):0;
+   rows.push(row.name+': '+(item?fmtNum(balance,2)+' шт. → '+fmtNum(qty,0)+' шт.':'позиция не найдена'));
   });
   stock.textContent=rows.length?rows.join(' · '):'складская упаковка не привязана';
  }
@@ -5120,7 +5124,7 @@ function savePackagingRun(){
   var material=materialStock[i],item=(data.stockItems||[]).find(function(x){return x.id===material.itemId;});
   if(!item){toast('Не найдена складская упаковка. Проверь формат');return;}
   if(item.archived===true&&!current){toast('Складская упаковка «'+item.name+'» в архиве. Верни позицию на склад');return;}
-  if(item.category!=='Упаковка'||['шт.','упак.'].indexOf(item.unit)<0){toast('Складская упаковка должна иметь категорию «Упаковка» и единицу «шт.» или «упак.»');return;}
+  if(item.category!=='Упаковка'||item.unit!=='шт.'){toast('Складская упаковка должна иметь категорию «Упаковка» и единицу «шт.»');return;}
   var moveId=previousMoveIds[i]||'',required=quantity*(Number(material.quantityPerUnit)||1),stockAvailable=stockBalance(item.id,moveId);
   if(required>stockAvailable+0.0001){toast('Недостаточно упаковки «'+item.name+'»: доступно '+fmtNum(stockAvailable,2)+' '+item.unit);return;}
   stockRecords.push({item:item,material:material,moveId:moveId,quantity:required});
