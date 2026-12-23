@@ -113,7 +113,8 @@
         if (item && item.type === 'file' && String(item.name || '').toLowerCase().endsWith('.json')) {
           all.push({
             name: item.name,
-            path: item.path || path + '/' + item.name
+            // Keep the app:/ namespace even if Yandex returns a disk:/ absolute path.
+            path: path + '/' + item.name
           });
         }
       });
