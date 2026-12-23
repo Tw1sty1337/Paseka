@@ -3881,6 +3881,9 @@ reader.onload=function(e){
   if(hasImportedDreamProgress&&(!importedDreamProgress||typeof importedDreamProgress!=='object'||Array.isArray(importedDreamProgress)))throw new Error('bad-dream-progress');
   delete imp._pasekaDreamProgress;
   ['sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut'].forEach(function(k){if(!Array.isArray(imp[k]))imp[k]=[];});
+  var importCollections=['hives','inspections','sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut'];
+  if(importCollections.some(function(k){return imp[k].some(function(item){return !item||typeof item!=='object'||Array.isArray(item);});}))throw new Error('bad-rows');
+  if(imp.goal!==undefined&&(!imp.goal||typeof imp.goal!=='object'||Array.isArray(imp.goal)))throw new Error('bad-goal');
  }catch(err){toast('Файл резервной копии повреждён или имеет неверный формат');input.value='';return;}
  var photoIns=imp.inspections.filter(function(ins){return ins&&ins.id&&Array.isArray(ins.photos)&&ins.photos.length;});
  function commitImport(){
