@@ -1485,6 +1485,39 @@ body{background:#dfe1d8!important;color:var(--radical-ink)!important}
 
 .radical-sales-target{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;margin-top:12px;padding:17px 21px;background:#e7e9dc;border:1px solid #d3d6c8}.radical-sales-target span{display:block;font-size:8px;font-weight:900;letter-spacing:.15em;color:#7d8576}.radical-sales-target b{display:block;font-size:15px;margin-top:5px}.radical-sales-target>strong{font-size:25px;letter-spacing:-.05em}.radical-sales-track{grid-column:1/-1;height:7px;background:#d0d4c5}.radical-sales-track i{display:block;height:100%;width:0;background:#f47b5c}.radical-sales-target>small{grid-column:1/-1;color:#747c70;font-size:10px}
 
+
+/* v60 — workflow-first field command layer */
+.radical-command-dock{position:fixed;z-index:120;right:22px;bottom:22px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:7px;background:#171d19;color:#f5f2e9;border:1px solid #3d4940;box-shadow:0 14px 40px rgba(0,0,0,.28);border-radius:4px}
+.radical-command-dock button{min-width:76px;border:0;background:transparent;color:inherit;padding:8px 10px;display:flex;align-items:center;gap:8px;font:700 11px/1.1 inherit;cursor:pointer;text-transform:uppercase;letter-spacing:.04em}
+.radical-command-dock button:hover{background:#354238}
+.radical-command-dock i{font-style:normal;display:grid;place-items:center;width:25px;height:25px;background:#d7f36a;color:#182018;font-size:17px;font-weight:900}
+.radical-field-pulse{margin:0 0 24px;background:#e8e6dc;border-top:3px solid #202821;border-bottom:1px solid #c8c7bb;padding:14px 18px 12px}
+.radical-pulse-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:10px;letter-spacing:.13em;font-weight:900;color:#596054}
+.radical-pulse-heading b{font-size:10px;color:#202821}
+.radical-pulse-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.radical-pulse-item{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px 12px;border-right:1px solid #c9c8bd;min-width:0}
+.radical-pulse-item:last-child{border-right:0}
+.radical-pulse-index{font-size:12px;font-weight:900;color:#899080}
+.radical-pulse-item small{display:block;font-size:9px;letter-spacing:.1em;font-weight:900;color:#74796e;margin-bottom:3px}
+.radical-pulse-item b{display:block;font-size:12px;line-height:1.3;color:#202821;overflow-wrap:anywhere}
+.radical-pulse-item time{font-size:10px;font-weight:800;color:#6d7168;white-space:nowrap}
+.radical-pulse-item.late{background:#f3ded5}
+.radical-pulse-item.late small{color:#a4422d}
+.radical-pulse-item.today{background:#e0edb9}
+.radical-pulse-empty{padding:14px 2px;color:#62685e;font-size:12px}
+.radical-pulse-empty b,.radical-pulse-empty span{display:block}
+.radical-pulse-all{border:0;background:none;padding:8px 0 0;color:#29332a;font-size:10px;font-weight:900;letter-spacing:.1em;cursor:pointer}
+@media(max-width:760px){
+ .radical-command-dock{left:10px;right:10px;bottom:10px;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px;gap:2px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+ .radical-command-dock button{min-width:0;justify-content:center;flex-direction:column;gap:3px;padding:5px 2px;font-size:9px}
+ .radical-command-dock i{width:24px;height:24px}
+ body{padding-bottom:88px}
+ .radical-pulse-items{grid-template-columns:1fr}
+ .radical-pulse-item{border-right:0;border-bottom:1px solid #c9c8bd;padding:9px 4px}
+ .radical-pulse-item:last-child{border-bottom:0}
+ .radical-field-pulse{padding:12px}
+}
+@media(min-width:761px){.radical-command-dock{grid-template-columns:1fr}.radical-command-dock button{min-width:120px}}
 </style>
 <style id="paseka-v51-new-product-system">
 :root{--p-bg:#f1f2f4;--p-surface:#fff;--p-ink:#171b25;--p-muted:#707786;--p-line:#e1e4e9;--p-blue:#315efb;--p-blue-dark:#2447c7;--p-orange:#ff8a3d;--p-navy:#171d2b;--p-radius:18px}
@@ -1777,6 +1810,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(49,94,251,.12)!im
 <section id="page-home" class="tab active">
  <div class="radical-welcome"><div><span class="radical-overline">ЛИЧНЫЙ ПУЛЬТ / СЕЗОН 2027</span><h1>Пасека.<br><em>Под контролем.</em></h1><p>Состояние семей, ход работ и экономика — без лишних экранов.</p></div><div class="radical-date-stamp"><span>СЕГОДНЯ</span><b id="radicalToday">—</b><small>ДАННЫЕ СОХРАНЯЮТСЯ ЛОКАЛЬНО</small></div></div>
  <div class="radical-command-strip"><span>БЫСТРОЕ ДЕЙСТВИЕ</span><button onclick="openQuickInspect()"><b>＋</b> Зафиксировать осмотр</button><button onclick="openHiveModal()"><b>＋</b> Добавить семью</button><button onclick="openTaskModal()"><b>＋</b> Поставить задачу</button></div>
+ <div class="radical-field-pulse"><div class="radical-pulse-heading"><span>ПОЛЕВАЯ ЛЕНТА / LIVE</span><b id="fieldPulseDate">СЕГОДНЯ</b></div><div id="fieldPulseItems" class="radical-pulse-items"><div class="radical-pulse-empty">Собираем ближайшие дела…</div></div><button class="radical-pulse-all" onclick="showTab('tasks')">ОТКРЫТЬ ПЛАН РАБОТ ↗</button></div>
  <div class="radical-overview-grid">
   <div class="radical-primary-stat"><span>АКТИВНЫЕ СЕМЬИ</span><strong id="dashHives">—</strong><small id="dashOwners">Мои и деда</small><button onclick="showTab('hives')">ОТКРЫТЬ ПАСЕКУ ↗</button></div>
   <div class="radical-stat"><span>ОТКАЧАНО МЁДА</span><strong id="dashHoney">—</strong><small>По журналу осмотров</small></div>
@@ -2235,6 +2269,23 @@ function renderApiaryInsights(){
  (count>shown.length?'<p class="muted" style="font-size:11px;margin:9px 2px 0">Показаны первые '+shown.length+' из '+count+' замечаний.</p>':'');
 }
 
+function renderFieldPulse(){
+ var host=document.getElementById('fieldPulseItems');if(!host)return;
+ var today=todayISO(),open=(data.tasks||[]).filter(function(t){return !t.done;});
+ var ordered=open.slice().sort(function(a,b){
+  var ad=a.due||'9999-12-31',bd=b.due||'9999-12-31';return ad<bd?-1:ad>bd?1:0;
+ });
+ var overdue=ordered.filter(function(t){return t.due&&t.due<today;});
+ var due=ordered.filter(function(t){return t.due===today;});
+ var upcoming=ordered.filter(function(t){return !t.due||t.due>today;});
+ var items=[];
+ overdue.slice(0,2).forEach(function(t){items.push({task:t,label:'ПРОСРОЧЕНО',date:t.due,kind:'late'});});
+ due.slice(0,2).forEach(function(t){items.push({task:t,label:'СЕГОДНЯ',date:t.due,kind:'today'});});
+ upcoming.slice(0,2).forEach(function(t){items.push({task:t,label:t.due?fd(t.due):'БЕЗ СРОКА',date:t.due,kind:'next'});});
+ var stamp=document.getElementById('fieldPulseDate');if(stamp)stamp.textContent=new Intl.DateTimeFormat('ru-RU',{weekday:'short',day:'numeric',month:'long'}).format(new Date()).toUpperCase();
+ if(!items.length){host.innerHTML='<div class="radical-pulse-empty"><b>Очередь свободна.</b><span>Добавь дело, когда появится следующая работа.</span></div>';return;}
+ host.innerHTML=items.map(function(x,i){return '<div class="radical-pulse-item '+x.kind+'"><span class="radical-pulse-index">0'+(i+1)+'</span><div><small>'+x.label+'</small><b>'+esc(x.task.text||'Задача')+'</b></div><time>'+(x.date?esc(fd(x.date)):'Без срока')+'</time></div>';}).join('');
+}
 function renderDashboard(){
  var active=(data.hives||[]).filter(function(h){return h.archived!==true;});
  var mine=active.filter(function(h){return h.owner==='mine';}).length;
@@ -2256,6 +2307,7 @@ function renderDashboard(){
   list.innerHTML=sorted.length?sorted.map(function(t){var date=t.due?fd(t.due):'Без срока';return '<div class="premium-task-row"><i class="premium-task-dot"></i><span>'+esc(t.text||'Задача')+'</span><small class="premium-task-date">'+esc(date)+'</small></div>';}).join(''):'<div class="premium-task-row"><i class="premium-task-dot" style="background:#64804e"></i><span>Пока нет открытых задач</span></div>';
  }
  renderApiaryInsights();
+ renderFieldPulse();
 }
 
 
@@ -2270,7 +2322,10 @@ function mountPremiumWorkspaces(){
  var main=document.createElement('main');main.className='radical-main';
  var oldHeader=box.querySelector('.app-header'),oldNav=box.querySelector(':scope > nav'),bottom=box.querySelector('#premiumBottomNav');
  if(oldHeader)oldHeader.style.display='none';if(oldNav)oldNav.style.display='none';if(bottom)bottom.style.display='none';
- box.insertBefore(shell,oldHeader||box.firstChild);shell.appendChild(mast);shell.appendChild(nav);shell.appendChild(main);
+ box.insertBefore(shell,oldHeader||box.firstChild);shell.appendChild(mast);
+ var dock=document.createElement('div');dock.className='radical-command-dock';dock.setAttribute('aria-label','Быстрые действия');
+ dock.innerHTML='<button type="button" onclick="openQuickInspect()"><i>＋</i><span>Осмотр</span></button><button type="button" onclick="openTaskModal()"><i>↗</i><span>Задача</span></button><button type="button" onclick="openHiveModal()"><i>⌂</i><span>Улей</span></button><button type="button" onclick="showTab(\'sales\')"><i>₽</i><span>Продажа</span></button>';
+ shell.appendChild(dock);shell.appendChild(nav);shell.appendChild(main);
  if(oldNav)shell.appendChild(oldNav);if(bottom)shell.appendChild(bottom);
  var ids=['home','hives','work','inspections','treatments','compare','calendar','tasks','season','fin','sales','clients','expenses','dream','data'];
  ids.forEach(function(id){var p=document.getElementById('page-'+id);if(p){main.appendChild(p);p.setAttribute('data-workspace',id)}});
