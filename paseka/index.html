@@ -881,7 +881,7 @@ table{background:#1b241d!important;color:#f2eddf!important}th{background:#2d392d
 .modal .inner>div:last-child,.form>div:last-child{position:sticky;bottom:-1px;z-index:3;display:flex;gap:10px;justify-content:stretch;flex-wrap:nowrap;background:linear-gradient(180deg,rgba(255,255,255,.88),#fff 28%);padding:12px 0 calc(4px + env(safe-area-inset-bottom));margin-top:12px;}
 .modal .inner>div:last-child .btn,.form>div:last-child .btn{flex:1;min-height:48px;}
 .chart-box{background:linear-gradient(180deg,#fffdf7,#f7f4e9)!important;border:1px solid #e5ddc8!important;border-radius:18px!important;padding:12px!important;box-shadow:0 8px 24px rgba(75,61,35,.07)!important;}
-.chart-box canvas{max-width:100%;}
+.chart-box canvas{max-width:100%;background:transparent!important;border-radius:12px;}
 .finance-bars{height:auto!important;min-height:190px;display:block!important;padding:12px 4px 4px!important;}
 .income-chart-total{display:flex;align-items:baseline;gap:9px;margin:0 0 4px 4px;flex-wrap:wrap;}
 .income-chart-total strong{font-size:24px;color:#293b2c;letter-spacing:-.04em;}
@@ -1681,7 +1681,7 @@ function renderFinanceVisual(){
  if(a)a.textContent=Math.round(rev).toLocaleString('ru-RU')+' ₽';
  if(b)b.textContent='Расходы '+Math.round(exp).toLocaleString('ru-RU')+' ₽ · Остаток '+Math.round(rev-exp).toLocaleString('ru-RU')+' ₽';
  var el=document.getElementById('financeBars');if(!el)return;
- var months={};sales.forEach(function(x){var k=String(x.date||'').slice(0,7);var v=(Number(x.kg)||0)*(Number(x.price)||0);if(/^\\d{4}-\\d{2}$/.test(k)&&v>0)months[k]=(months[k]||0)+v;});
+ var months={};sales.forEach(function(x){var k=String(x.date||'').slice(0,7);var v=(Number(x.kg)||0)*(Number(x.price)||0);if(/^\d{4}-\d{2}$/.test(k)&&v>0)months[k]=(months[k]||0)+v;});
  var keys=Object.keys(months).sort().slice(-8);
  if(!keys.length){el.innerHTML='<div class="finance-empty">Добавь продажи — здесь появится график выручки.</div>';return;}
  var first=keys[0].split('-'),last=keys[keys.length-1].split('-');
