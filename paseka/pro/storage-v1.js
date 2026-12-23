@@ -136,7 +136,7 @@
     var changes = {
       upserts: [],
       deletions: [],
-      rootSet: {},
+      rootSet: Object.create(null),
       rootDelete: []
     };
 
