@@ -1,6 +1,11 @@
 (function (root) {
   'use strict';
 
+  var COLLECTIONS = [
+    'hives', 'inspections', 'sales', 'expenses', 'treatments',
+    'tasks', 'winters', 'weighings', 'clients', 'honeyOut'
+  ];
+
   function clone(value) {
     return JSON.parse(JSON.stringify(value));
   }
@@ -84,7 +89,7 @@
     normalized.operations.forEach(function (operation) {
       var changes = operation.changes;
       changes.upserts.forEach(function (item) {
-        if (!item || typeof item.collection !== 'string' || typeof item.entityId !== 'string' || !isObject(item.value) && !Array.isArray(item.value)) {
+        if (!item || COLLECTIONS.indexOf(item.collection) < 0 || typeof item.entityId !== 'string' || !isObject(item.value) && !Array.isArray(item.value)) {
           normalized.rejected.push({ operationId: operation.operationId, reason: 'invalid-upsert' });
           return;
         }
@@ -130,10 +135,12 @@
           return Number(String(b.entityId).slice('__legacy_index__'.length)) -
             Number(String(a.entityId).slice('__legacy_index__'.length));
         }
+        if (aProvisional && !bProvisional) return -1;
+        if (!aProvisional && bProvisional) return 1;
         return 0;
       });
       orderedDeletions.forEach(function (item) {
-        if (!item || typeof item.collection !== 'string' || typeof item.entityId !== 'string') {
+        if (!item || COLLECTIONS.indexOf(item.collection) < 0 || typeof item.entityId !== 'string') {
           normalized.rejected.push({ operationId: operation.operationId, reason: 'invalid-deletion' });
           return;
         }
@@ -165,10 +172,8 @@
       });
 
       Object.keys(changes.rootSet).forEach(function (key) {
-        if (key === 'updatedAt' || key === 'hives' || key === 'inspections' ||
-            key === 'sales' || key === 'expenses' || key === 'treatments' ||
-            key === 'tasks' || key === 'winters' || key === 'weighings' ||
-            key === 'clients' || key === 'honeyOut') return;
+        if (key === 'updatedAt' || COLLECTIONS.indexOf(key) >= 0 ||
+            key === '__proto__' || key === 'prototype' || key === 'constructor') return;
         var writerKey = 'root::' + key;
         var previousWriter = lastWriters[writerKey];
         if (previousWriter && previousWriter.deviceId !== operation.deviceId &&
@@ -189,7 +194,8 @@
       });
 
       changes.rootDelete.forEach(function (key) {
-        if (typeof key !== 'string' || key === 'updatedAt') return;
+        if (typeof key !== 'string' || key === 'updatedAt' ||
+            key === '__proto__' || key === 'prototype' || key === 'constructor') return;
         var writerKey = 'root::' + key;
         var previousWriter = lastWriters[writerKey];
         var previousValue = Object.prototype.hasOwnProperty.call(data, key) ? clone(data[key]) : null;
@@ -209,8 +215,10 @@
         lastWriters[writerKey] = { operationId: operation.operationId, deviceId: operation.deviceId, deleted: true };
       });
 
-      if (operation.payloadUpdatedAt && Date.parse(operation.payloadUpdatedAt) > Date.parse(data.updatedAt || '')) {
-        data.updatedAt = operation.payloadUpdatedAt;
+      var operationTime = Date.parse(operation.payloadUpdatedAt || operation.createdAt);
+      var currentTime = Date.parse(data.updatedAt || '');
+      if (isFinite(operationTime) && (!isFinite(currentTime) || operationTime > currentTime)) {
+        data.updatedAt = operation.payloadUpdatedAt || operation.createdAt;
       }
       applied.push(operation.operationId);
     });
