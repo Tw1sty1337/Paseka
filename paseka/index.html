@@ -1414,7 +1414,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
  .ref-arrow-btn,.ref-panel-head button{min-height:44px!important}
 }
 
-</style>
+\n/* v33 — apiary intelligence panel */\n.apiary-insights-card{margin-top:14px;border:1px solid rgba(210,190,150,.55);background:linear-gradient(145deg,#fffdf7,#f6f0df)}\n.apiary-insights-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}\n.apiary-insights-head h3{margin:3px 0 4px;color:#3e321d;font-size:17px}\n.apiary-insights-head p{margin:0;color:#81745e;font-size:12px;line-height:1.45}\n.apiary-insights-kicker{font-size:9px;letter-spacing:.12em;font-weight:800;color:#9b751f}\n.apiary-insights-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#f3e4bd;font-size:21px;flex:0 0 auto}\n.apiary-insight-list{display:grid;gap:8px}\n.apiary-insight{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #e8ddc8;border-radius:13px;background:rgba(255,255,255,.78)}\n.apiary-insight-mark{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:0 0 auto;background:#6d9b59}\n.apiary-insight.warning .apiary-insight-mark{background:#d69a2b}\n.apiary-insight.critical .apiary-insight-mark{background:#c65b4d}\n.apiary-insight-copy{min-width:0;flex:1}\n.apiary-insight-copy b{display:block;font-size:12px;color:#443720;line-height:1.35}\n.apiary-insight-copy small{display:block;margin-top:3px;color:#83765f;font-size:11px;line-height:1.4}\n.apiary-insight-link{border:0;background:none;padding:2px 0 2px 8px;color:#8b6518;font:700 11px inherit;white-space:nowrap;cursor:pointer}\n.apiary-insights-empty{padding:13px;border-radius:12px;background:#edf3e7;color:#4e6940;font-size:12px;line-height:1.5}\n@media(min-width:720px){.apiary-insight-list{grid-template-columns:repeat(2,minmax(0,1fr))}}\n</style>
 </head>
 <body>
 <div class="box">
@@ -1472,6 +1472,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
  <div class="premium-progress"><i id="dashGoalFill"></i></div><div class="premium-goal-foot"><span id="dashGoalText">0 / 25 кг продано</span><span>Открыть продажи →</span></div>
 </div>
 <div class="card premium-tasks"><div class="premium-section-head"><h3>Ближайшие задачи</h3><button class="link-btn" onclick="showTab('tasks')">Все задачи →</button></div><div id="dashTaskList"><p class="muted">Загрузка задач…</p></div></div>
+<div class="card apiary-insights-card"><div class="apiary-insights-head"><div><span class="apiary-insights-kicker">АВТОКОНТРОЛЬ</span><h3>Состояние пасеки</h3><p>Подсказки по твоим записям — без выдуманных данных.</p></div><span class="apiary-insights-icon">🧭</span></div><div id="apiaryInsights"><p class="muted">Анализируем записи…</p></div></div>
 <div class="premium-season" onclick="showTab('season')" role="button" tabindex="0"><span class="premium-season-icon">🌼</span><span><b>Сезон 2027</b><small>Планируй работу, следи за зимовкой и результатами</small></span><span class="premium-season-arrow">→</span></div>
 <div class="premium-shortcuts"><button onclick="showTab('hives')">🏡 Ульи</button><button onclick="showTab('inspections')">🔍 Осмотры</button><button onclick="showTab('sales')">💰 Продажи</button><button onclick="showTab('fin')">📊 Финансы</button></div>
 </section>
@@ -2018,6 +2019,38 @@ function save(){
 }
 function updateLastInspections(){var map={};data.inspections.forEach(function(i){if(!map[i.hiveId]||i.date>map[i.hiveId])map[i.hiveId]=i.date;});data.hives.forEach(function(h){h.lastInspection=map[h.id]||null;});}
 
+/* v33: real-data apiary health checks; read-only and never mutates user records. */
+function renderApiaryInsights(){
+ var host=document.getElementById('apiaryInsights');if(!host)return;
+ var today=todayISO(),now=new Date(today+'T00:00:00');
+ var active=(data.hives||[]).filter(function(h){return h.archived!==true;});
+ var inspections=data.inspections||[],tasks=data.tasks||[],items=[];
+ var inSeason=now.getMonth()>=3&&now.getMonth()<=9;
+ function daysSince(date){if(!date)return null;var d=new Date(date+'T00:00:00');if(!isFinite(d.getTime()))return null;return Math.floor((now-d)/86400000);}
+ if(!active.length)items.push({level:'warning',title:'Пока нет активных ульев',desc:'Добавь ульи, чтобы получать подсказки по состоянию семей.',tab:'hives',link:'Открыть ульи'});
+ active.forEach(function(h){
+  var list=inspections.filter(function(i){return i.hiveId===h.id&&i.date;}).slice().sort(function(a,b){return String(a.date)<String(b.date)?1:-1;});
+  if(!list.length){items.push({level:'warning',title:(h.name||'Улей')+': нет записей об осмотре',desc:'Добавь первый осмотр — тогда появится история состояния семьи.',tab:'inspections',link:'Добавить осмотр'});return;}
+  var last=list[0],age=daysSince(last.date);
+  if(inSeason&&age!==null&&age>21)items.push({level:age>35?'critical':'warning',title:(h.name||'Улей')+': давно не осматривали',desc:'Последняя запись: '+fd(last.date)+'. Прошло '+age+' дн.; проверь семью по фактической ситуации.',tab:'inspections',link:'Журнал осмотров'});
+  if(last.health&&last.health!=='Хорошо')items.push({level:'critical',title:(h.name||'Улей')+': требуется внимание',desc:'В последнем осмотре указано: '+String(last.health)+'. Открой запись и проверь заметки.',tab:'inspections',link:'Проверить запись'});
+  if(last.queen==='Нет')items.push({level:'warning',title:(h.name||'Улей')+': в последнем осмотре отмечено отсутствие матки',desc:'Проверь запись и запланируй дальнейшие действия.',tab:'inspections',link:'Открыть осмотры'});
+ });
+ tasks.filter(function(t){return !t.done&&t.due&&t.due<today;}).sort(function(a,b){return String(a.due).localeCompare(String(b.due));}).slice(0,4).forEach(function(t){
+  items.push({level:'warning',title:'Просрочена задача: '+(t.text||'Без названия'),desc:'Срок был '+fd(t.due)+'. Отметь выполнение или измени срок.',tab:'tasks',link:'Открыть задачи'});
+ });
+ var futureTasks=tasks.filter(function(t){return !t.done&&t.due&&t.due>=today;}).length;
+ var noDateTasks=tasks.filter(function(t){return !t.done&&!t.due;}).length;
+ if(noDateTasks)items.push({level:'warning',title:noDateTasks+' задач без срока',desc:'Добавь даты, чтобы важные дела не терялись в общем списке.',tab:'tasks',link:'Настроить задачи'});
+ var badSales=(data.sales||[]).filter(function(x){return !x.date||!(Number(x.kg)>0)||Number(x.price)<0;}).length;
+ if(badSales)items.push({level:'warning',title:badSales+' записей продаж требуют проверки',desc:'Есть продажи без даты, с нулевым/отрицательным весом или некорректной ценой.',tab:'sales',link:'Проверить продажи'});
+ var shown=items.slice(0,8);
+ var count=items.length;
+ host.innerHTML='<div class="apiary-insights-headline"><small>'+active.length+' активных ульев · '+inspections.length+' осмотров · '+futureTasks+' задач со сроком впереди</small></div>'+
+ (shown.length?'<div class="apiary-insight-list">'+shown.map(function(x){return '<div class="apiary-insight '+x.level+'"><i class="apiary-insight-mark"></i><div class="apiary-insight-copy"><b>'+esc(x.title)+'</b><small>'+esc(x.desc)+'</small></div><button class="apiary-insight-link" onclick="showTab(\''+x.tab+'\')">'+esc(x.link)+' →</button></div>';}).join('')+'</div>':'<div class="apiary-insights-empty">✓ По заполненным данным срочных замечаний нет. Продолжай записывать осмотры, обработки и продажи — подсказки будут обновляться автоматически.</div>')+
+ (count>shown.length?'<p class="muted" style="font-size:11px;margin:9px 2px 0">Показаны первые '+shown.length+' из '+count+' замечаний.</p>':'');
+}
+
 function renderDashboard(){
  var active=(data.hives||[]).filter(function(h){return h.archived!==true;});
  var mine=active.filter(function(h){return h.owner==='mine';}).length;
@@ -2038,6 +2071,7 @@ function renderDashboard(){
   var sorted=openTasks.slice().sort(function(a,b){return String(a.due||'9999').localeCompare(String(b.due||'9999'));}).slice(0,3);
   list.innerHTML=sorted.length?sorted.map(function(t){var date=t.due?fd(t.due):'Без срока';return '<div class="premium-task-row"><i class="premium-task-dot"></i><span>'+esc(t.text||'Задача')+'</span><small class="premium-task-date">'+esc(date)+'</small></div>';}).join(''):'<div class="premium-task-row"><i class="premium-task-dot" style="background:#64804e"></i><span>Пока нет открытых задач</span></div>';
  }
+ renderApiaryInsights();
 }
 
 
