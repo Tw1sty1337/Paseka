@@ -1,5 +1,5 @@
 /* Пасека PWA — обновлённый безопасный кэш */
-var CACHE = 'paseka-pwa-honey-v2';
+var CACHE = 'paseka-pwa-honey-v3';
 var ASSETS = [
   './',
   './index.html',
