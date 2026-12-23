@@ -1615,7 +1615,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <div class="summary" id="harvestSummary"></div>
 <div class="card" style="margin-bottom:12px">
  <div style="font-weight:700;margin-bottom:5px">Учёт откачки</div>
- <div style="font-size:13px;color:var(--muted);line-height:1.55">Каждая откачка записывается отдельной партией. Указывай вес брутто и тару — чистый мёд рассчитается автоматически. Продажи можно связать с конкретной партией, чтобы видеть остаток.</div>
+ <div style="font-size:13px;color:var(--muted);line-height:1.55">Каждая откачка записывается отдельной партией. Указывай вес брутто и тару — чистый мёд рассчитается автоматически. Продажи и списания можно связать с партией, чтобы видеть реальный остаток.</div>
 </div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
  <button class="btn primary" onclick="openHarvestBatchModal()">+ Записать откачку</button>
@@ -1644,7 +1644,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 </div>
 <div class="card" style="margin-top:14px">
  <div style="font-weight:700;margin-bottom:5px">Связь с продажами</div>
- <div style="font-size:13px;color:var(--muted);line-height:1.55">При оформлении продажи мёда выбери партию. Если партия не выбрана, продажа остаётся в общем журнале и не уменьшает остаток конкретной партии.</div>
+ <div style="font-size:13px;color:var(--muted);line-height:1.55">При оформлении продажи мёда или списания выбери партию. Если привязки нет, запись остаётся в общем учёте и не уменьшает остаток конкретной партии.</div>
  <button class="btn small" style="margin-top:10px" onclick="showTab('sales')">Открыть продажи →</button>
 </div>
 </section>
@@ -4221,7 +4221,7 @@ function renderHoneyBalance(year){
   if(!outs.length){hl.innerHTML='';}
   else{
    hl.innerHTML='<div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:600">Списания за '+esc(b.year)+'</div>'+outs.map(function(o){
-    return '<div class="honey-out-item" data-honeyout="'+esc(o.id)+'"><div class="ho-main">📅 '+fd(o.date)+' · <b>'+fmtNum(o.kg)+' кг</b> · '+esc(o.reason||'Другое')+(o.notes?' · '+esc(o.notes):'')+'</div><button class="btn small danger" onclick="deleteHoneyOut(\''+esc(o.id)+'\')" title="Удалить списание">×</button></div>';
+    return '<div class="honey-out-item" data-honeyout="'+esc(o.id)+'"><div class="ho-main">📅 '+fd(o.date)+' · <b>'+fmtNum(o.kg)+' кг</b> · '+esc(o.reason||'Другое')+(o.harvestBatchId?' · '+esc(harvestSaleCode(o.harvestBatchId)):'')+(o.notes?' · '+esc(o.notes):'')+'</div><button class="btn small danger" onclick="deleteHoneyOut(\''+esc(o.id)+'\')" title="Удалить списание">×</button></div>';
    }).join('');
   }
  }
