@@ -1352,6 +1352,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <button onclick="showTab('inspections')" id="nav-inspections"><span class="ic">🔍</span><span class="lb">Осмотры</span></button>
 <button onclick="showTab('treatments')" id="nav-treatments"><span class="ic">🛡</span><span class="lb">Обработки</span></button>
 <button onclick="showTab('health')" id="nav-health"><span class="ic">🩺</span><span class="lb">Здоровье</span></button>
+<button onclick="showTab('harvest')" id="nav-harvest"><span class="ic">🍯</span><span class="lb">Медосбор</span></button>
 <button onclick="showTab('queens')" id="nav-queens"><span class="ic">👑</span><span class="lb">Матководство</span></button>
 <button onclick="showTab('stock')" id="nav-stock"><span class="ic">📦</span><span class="lb">Склад</span></button>
 <button onclick="showTab('compare')" id="nav-compare"><span class="ic">📊</span><span class="lb">Сравнение</span></button>
@@ -1403,6 +1404,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
   <button onclick="showTab('inspections')"><span>⌕</span><b>Осмотры</b><small>Журнал семей</small></button>
   <button onclick="showTab('treatments')"><span>✚</span><b>Обработки</b><small>Здоровье пчёл</small></button>
   <button onclick="showTab('health')"><span>🩺</span><b>Контроль здоровья</b><small>Проверки семей</small></button>
+  <button onclick="showTab('harvest')"><span>🍯</span><b>Медосбор</b><small>Партии мёда</small></button>
   <button onclick="showTab('queens')"><span>👑</span><b>Матководство</b><small>История маток</small></button>
   <button onclick="showTab('stock')"><span>📦</span><b>Склад</b><small>Остатки и расход</small></button>
   <button onclick="showTab('tasks')"><span>✓</span><b>Задачи</b><small>Список дел</small></button>
@@ -1608,6 +1610,45 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 </div>
 </section>
 
+<section id="page-harvest" class="tab">
+<h2 class="page-title">Медосбор и партии мёда</h2>
+<div class="summary" id="harvestSummary"></div>
+<div class="card" style="margin-bottom:12px">
+ <div style="font-weight:700;margin-bottom:5px">Учёт откачки</div>
+ <div style="font-size:13px;color:var(--muted);line-height:1.55">Каждая откачка записывается отдельной партией. Указывай вес брутто и тару — чистый мёд рассчитается автоматически. Продажи можно связать с конкретной партией, чтобы видеть остаток.</div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+ <button class="btn primary" onclick="openHarvestBatchModal()">+ Записать откачку</button>
+ <button class="btn" onclick="exportHarvestCSV()">Экспорт медосбора CSV</button>
+</div>
+<div id="harvestBatchForm" style="display:none;margin-bottom:14px">
+ <div class="form">
+  <div><label>Дата откачки</label><input type="date" id="hbDate"></div>
+  <div><label>Семья / источник</label><select id="hbHive"></select></div>
+  <div><label>Медонос / взяток</label><select id="hbSource"><option>Разнотравье</option><option>Акация</option><option>Липа</option><option>Гречиха</option><option>Подсолнечник</option><option>Садовые культуры</option><option>Другой источник</option></select></div>
+  <div><label>Количество рамок</label><input type="number" id="hbFrames" min="0" step="1" value="0"></div>
+  <div><label>Вес брутто, кг</label><input type="number" id="hbGross" min="0" step="0.01" value="0" oninput="updateHarvestNetPreview()"></div>
+  <div><label>Вес тары, кг</label><input type="number" id="hbTare" min="0" step="0.01" value="0" oninput="updateHarvestNetPreview()"></div>
+  <div><label>Влажность, % (если измерялась)</label><input type="number" id="hbMoisture" min="0" max="100" step="0.1" placeholder="Например, 17.5"></div>
+  <div><label>Цвет / качество</label><select id="hbQuality"><option>Не оценивалось</option><option>Светлый</option><option>Янтарный</option><option>Тёмный</option><option>Смешанный</option></select></div>
+  <div style="grid-column:1/-1;padding:12px;border:1px solid #75501b;border-radius:12px;background:#21180e;color:#f5d68a;font-weight:700">Чистый мёд: <span id="hbNetPreview">0,00 кг</span></div>
+  <div style="grid-column:1/-1"><label>Заметки</label><textarea id="hbNotes" rows="2" placeholder="Особенности партии, аромат, дата фасовки..."></textarea></div>
+  <div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+   <button class="btn" onclick="closeHarvestBatchModal()">Отмена</button>
+   <button class="btn primary" onclick="saveHarvestBatch()">Сохранить партию</button>
+  </div>
+ </div>
+</div>
+<div class="table-wrap">
+ <table id="harvestTable" style="min-width:1040px"><thead><tr><th>Дата</th><th>Партия</th><th>Улей</th><th>Медонос</th><th>Рамок</th><th>Чистый мёд, кг</th><th>Продано, кг</th><th>Остаток, кг</th><th>Влажность</th><th>Качество</th><th></th></tr></thead><tbody></tbody></table>
+</div>
+<div class="card" style="margin-top:14px">
+ <div style="font-weight:700;margin-bottom:5px">Связь с продажами</div>
+ <div style="font-size:13px;color:var(--muted);line-height:1.55">При оформлении продажи мёда выбери партию. Если партия не выбрана, продажа остаётся в общем журнале и не уменьшает остаток конкретной партии.</div>
+ <button class="btn small" style="margin-top:10px" onclick="showTab('sales')">Открыть продажи →</button>
+</div>
+</section>
+
 <section id="page-compare" class="tab">
 <h2 class="page-title">Сравнение</h2>
 <div class="controls">
@@ -1717,7 +1758,8 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <div class="form">
 <div><label>Дата</label><input type="date" id="saleDate"></div>
 <div><label>Покупатель</label><input type="text" id="saleBuyer" list="buyerList" placeholder="Имя или телефон" oninput="updateBuyerHint()" autocomplete="off"><datalist id="buyerList"></datalist><div class="form-hint" id="buyerHint"></div></div>
-<div><label>Продукт</label><select id="saleProduct"><option>Мёд</option><option>Пыльца</option><option>Прополис</option><option>Воск</option><option>Маточное молочко</option><option>Матки</option><option>Другое</option></select></div>
+<div><label>Продукт</label><select id="saleProduct" onchange="toggleSaleHarvestBatch()"><option>Мёд</option><option>Пыльца</option><option>Прополис</option><option>Воск</option><option>Маточное молочко</option><option>Матки</option><option>Другое</option></select></div>
+<div><label>Партия мёда (необязательно)</label><select id="saleHarvestBatch"><option value="">Без привязки к партии</option></select></div>
 <div><label>Количество, кг</label><input type="number" id="saleKg" min="0" step="0.1" value="0"></div>
 <div><label>Цена, ₽/кг</label><input type="number" id="salePrice" min="0" value="850"></div>
 <div style="grid-column:1/-1"><label>Заметки</label><input type="text" id="saleNotes"></div>
@@ -1732,7 +1774,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <div class="summary" id="salesSummary" style="margin-top:12px"></div>
 <div class="sales-chart-card"><div class="sales-chart-head"><b>Выручка по месяцам</b><span>Все продажи</span></div><canvas id="salesRevenueChart" role="img" aria-label="Столбчатый график выручки по месяцам"></canvas><div id="salesChartEmpty" class="sales-chart-empty" hidden>Добавь продажи — здесь появится график выручки.</div></div>
 <div class="table-wrap">
-<table id="salesTable"><thead><tr><th>Дата</th><th>Покупатель</th><th>Продукт</th><th>Кг</th><th>Цена, ₽/кг</th><th>Сумма, ₽</th><th>Заметки</th><th></th></tr></thead><tbody></tbody></table>
+<table id="salesTable"><thead><tr><th>Дата</th><th>Покупатель</th><th>Продукт</th><th>Партия</th><th>Кг</th><th>Цена, ₽/кг</th><th>Сумма, ₽</th><th>Заметки</th><th></th></tr></thead><tbody></tbody></table>
 </div>
 </section>
 
@@ -1857,7 +1899,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <script src="pro/sync-v1.js"></script>
 <script src="pro/yandex-sync-v1.js"></script>
 <script>
-var data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],queenEvents:[],stockItems:[],stockMoves:[],healthChecks:[],seeded:false};
+var data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],queenEvents:[],stockItems:[],stockMoves:[],healthChecks:[],harvestBatches:[],seeded:false};
 var savedChecked=[];var cmpType='line';var cmpMetric='honey';var editingInspectionId=null;var editingSaleId=null;
 var editingExpenseId=null;var editingTreatmentId=null;var editingTaskId=null;var editingWinterId=null;
 var archiveOpen=false;var INSPECT_DAYS=10;var WEIGH_DAYS=5;
@@ -1979,7 +2021,7 @@ function esc(t){if(t==null)return '';return String(t).replace(/&/g,'&amp;').repl
 function fd(iso){if(!iso)return '—';return new Date(iso).toLocaleDateString('ru-RU');}
 function normalize(){
  if(!Array.isArray(data.hives))data.hives=[];
- ['inspections','sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents','stockItems','stockMoves','healthChecks'].forEach(function(k){if(!Array.isArray(data[k]))data[k]=[];});
+ ['inspections','sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents','stockItems','stockMoves','healthChecks','harvestBatches'].forEach(function(k){if(!Array.isArray(data[k]))data[k]=[];});
  if(typeof data.seeded!=='boolean')data.seeded=true;
  data.hives.forEach(function(h){
   if(h.queenYear===undefined||h.queenYear===null)h.queenYear='';
@@ -2078,6 +2120,19 @@ function normalize(){
   if(!check.findings)check.findings='';
   if(!check.action)check.action='';
   if(!check.notes)check.notes='';
+ });
+ data.harvestBatches.forEach(function(batch){
+  if(!batch.id)batch.id='hb'+Math.random().toString(36).substr(2,9);
+  if(!batch.code)batch.code='HB-'+String((batch.date||todayISO()).slice(0,4))+'-'+batch.id.slice(-5).toUpperCase();
+  if(!batch.date)batch.date='';
+  if(!batch.hiveId)batch.hiveId='';
+  if(!batch.source)batch.source='Разнотравье';
+  if(batch.frames===undefined||batch.frames===null)batch.frames=0;else batch.frames=Number(batch.frames)||0;
+  if(batch.grossKg===undefined||batch.grossKg===null)batch.grossKg=0;else batch.grossKg=Number(batch.grossKg)||0;
+  if(batch.tareKg===undefined||batch.tareKg===null)batch.tareKg=0;else batch.tareKg=Number(batch.tareKg)||0;
+  if(batch.moisturePercent===undefined||batch.moisturePercent===null)batch.moisturePercent='';else if(batch.moisturePercent!=='')batch.moisturePercent=Number(batch.moisturePercent)||0;
+  if(!batch.quality)batch.quality='Не оценивалось';
+  if(!batch.notes)batch.notes='';
  });
  if(!data.updatedAt)data.updatedAt=new Date().toISOString();
 }
@@ -2200,13 +2255,14 @@ function mountPremiumWorkspaces(){
  var side=document.createElement('aside');side.className='app-sidebar';side.setAttribute('aria-label','Навигация по разделам');
  var main=document.createElement('main');main.className='app-main';
  box.insertBefore(shell,nav);shell.appendChild(side);shell.appendChild(main);side.appendChild(nav);
- var ids=['home','hives','work','inspections','treatments','health','queens','stock','compare','calendar','tasks','season','fin','sales','clients','expenses','dream','data'];
+ var ids=['home','hives','work','inspections','treatments','health','harvest','queens','stock','compare','calendar','tasks','season','fin','sales','clients','expenses','dream','data'];
  var meta={
  work:['▦','ПЛАНИРОВАНИЕ','Работа на пасеке','Календарь, осмотры, обработки и задачи в одном месте.'],
  hives:['🏡','ПАСЕКА / УПРАВЛЕНИЕ','Состав пасеки','Все семьи, владельцы и состояние каждого улья.'],
  inspections:['🔎','ПАСЕКА / НАБЛЮДЕНИЯ','История осмотров','Фиксируй состояние семей и отслеживай изменения со временем.'],
  treatments:['🛡️','ЗДОРОВЬЕ ПАСЕКИ','Профилактика и лечение','Журнал обработок и контроль результатов по каждому улью.'],
  health:['🩺','ЗДОРОВЬЕ ПАСЕКИ','Контроль состояния семей','История наблюдений, проб, состояния расплода и повторных проверок.'],
+ harvest:['🍯','ПРОИЗВОДСТВО','Медосбор и партии','Откачка, чистый вес, происхождение мёда и остатки по каждой партии.'],
  queens:['👑','МАТКОВОДСТВО','История маток','Подсадка, замена, вывод и происхождение маток по каждой семье.'],
  stock:['📦','УПРАВЛЕНИЕ ПАСЕКОЙ','Склад и материалы','Учёт кормов, препаратов, инвентаря, упаковки и движения остатков.'],
  compare:['📈','АНАЛИТИКА','Сравнение семей','Сопоставляй показатели ульев за выбранный период.'],
@@ -2221,13 +2277,13 @@ function mountPremiumWorkspaces(){
  data:['⚙️','СИСТЕМА','Настройки','Резервные копии, перенос данных и управление приложением.']
  };
  var groups={
- work:['work','calendar','tasks','inspections','treatments','health','queens','stock','season'],
- hives:['hives','inspections','treatments','queens'],inspections:['hives','inspections','treatments','queens'],treatments:['hives','inspections','treatments','health','queens'],health:['hives','health','inspections','treatments','queens'],queens:['hives','queens','inspections','treatments'],stock:['work','stock','hives','fin'],
+ work:['work','calendar','tasks','inspections','treatments','health','harvest','queens','stock','season'],
+ hives:['hives','inspections','treatments','queens'],inspections:['hives','inspections','treatments','queens'],treatments:['hives','inspections','treatments','health','queens'],health:['hives','health','inspections','treatments','queens'],harvest:['harvest','sales','season','stock'],queens:['hives','queens','inspections','treatments'],stock:['work','stock','hives','fin'],
  compare:['compare','season','fin'],calendar:['calendar','tasks','season'],tasks:['calendar','tasks','season'],season:['calendar','tasks','season'],
  fin:['fin','sales','expenses','clients'],sales:['fin','sales','expenses','clients'],expenses:['fin','sales','expenses','clients'],clients:['fin','sales','expenses','clients'],
  dream:['dream','hives','season'],data:['data','dream']
  };
- var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',health:'Здоровье',queens:'Матководство',stock:'Склад',compare:'Сравнение',calendar:'Календарь',tasks:'Задачи',season:'Сезон',fin:'Финансы',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
+ var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',health:'Здоровье',harvest:'Медосбор',queens:'Матководство',stock:'Склад',compare:'Сравнение',calendar:'Календарь',tasks:'Задачи',season:'Сезон',fin:'Финансы',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
  ids.forEach(function(id){
   var page=document.getElementById('page-'+id);if(!page)return;main.appendChild(page);
   if(id==='home')return;
@@ -2258,7 +2314,7 @@ document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('acti
 document.getElementById('page-'+tab).classList.add('active');
 document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active');});
 var navBtn=document.getElementById('nav-'+tab);if(navBtn)navBtn.classList.add('active');
-var dockTab=tab;if(['calendar','tasks','inspections','treatments','health','queens','stock','season'].indexOf(tab)>=0)dockTab='work';if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
+var dockTab=tab;if(['calendar','tasks','inspections','treatments','health','harvest','queens','stock','season'].indexOf(tab)>=0)dockTab='work';if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
 document.querySelectorAll('.workspace-subnav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===tab);});
 if(tab==='home')renderDashboard();
 if(tab==='work')renderWorkHub();
@@ -2268,6 +2324,7 @@ if(tab==='data'){renderBackupDate();renderPrevImport();renderStorageInfo();rende
 if(tab==='inspections')renderInspections();
 if(tab==='treatments')renderTreatments();
 if(tab==='health')renderHealth();
+if(tab==='harvest')renderHarvest();
 if(tab==='queens')renderQueens();
 if(tab==='stock')renderStock();
 if(tab==='compare'){initCompareDates();renderCompare();}
@@ -3014,19 +3071,21 @@ function openSaleModal(id,clientId){
  var f=document.getElementById('saleForm');
  var prodSel=document.getElementById('saleProduct');
  var dateEl=document.getElementById('saleDate'),buyerEl=document.getElementById('saleBuyer'),kgEl=document.getElementById('saleKg'),priceEl=document.getElementById('salePrice'),notesEl=document.getElementById('saleNotes');
- var product='Мёд';
+ var product='Мёд';var currentSale=null;
  if(id){
   var s=(data.sales||[]).find(function(x){return x.id===id;});
-  if(s){dateEl.value=s.date||'';buyerEl.value=s.buyer||'';kgEl.value=s.kg;priceEl.value=s.price;notesEl.value=s.notes||'';product=s.product||'Мёд';}
+  if(s){currentSale=s;dateEl.value=s.date||'';buyerEl.value=s.buyer||'';kgEl.value=s.kg;priceEl.value=s.price;notesEl.value=s.notes||'';product=s.product||'Мёд';}
  } else {
   dateEl.value=todayISO();buyerEl.value='';kgEl.value=0;priceEl.value=850;notesEl.value='';
   if(clientId){var c=(data.clients||[]).find(function(x){return x.id===clientId;});if(c)buyerEl.value=c.name;}
  }
  if(prodSel)prodSel.value=SALE_PRODUCTS.indexOf(product)>=0?product:'Мёд';
+ fillSaleHarvestOptions(currentSale?currentSale.harvestBatchId:'');
+ toggleSaleHarvestBatch();
  updateBuyerHint();
  f.style.display='block';
 }
-function closeSaleModal(){document.getElementById('saleForm').style.display='none';editingSaleId=null;}
+function closeSaleModal(){document.getElementById('saleForm').style.display='none';editingSaleId=null;var select=document.getElementById('saleHarvestBatch');if(select){select.disabled=false;select.value='';}}
 function saveSale(){
  var d=document.getElementById('saleDate').value;if(!d){toast('Укажите дату');return;}
  var kg=Number(document.getElementById('saleKg').value)||0;if(kg<=0){toast('Введите количество');return;}
@@ -3036,6 +3095,14 @@ function saveSale(){
  if(SALE_PRODUCTS.indexOf(product)<0)product='Мёд';
  if(!Array.isArray(data.clients))data.clients=[];
  var clientId='';var buyer=rawBuyer;
+ var batchSelect=document.getElementById('saleHarvestBatch');
+ var harvestBatchId=product==='Мёд'&&batchSelect?batchSelect.value:'';
+ if(harvestBatchId){
+  var batch=(data.harvestBatches||[]).find(function(x){return x.id===harvestBatchId;});
+  if(!batch){toast('Выбранная партия не найдена');return;}
+  var available=harvestAvailableKg(batch,editingSaleId);
+  if(kg>available+0.0001){toast('В партии осталось только '+fmtNum(available,2)+' кг');return;}
+ }
  if(rawBuyer){
   var c=findClientByName(rawBuyer);
   if(!c){
@@ -3044,7 +3111,7 @@ function saveSale(){
   }
   clientId=c.id;buyer=c.name;
  }
- var r={date:d,buyer:buyer,clientId:clientId,product:product,kg:kg,price:Number(document.getElementById('salePrice').value)||0,notes:document.getElementById('saleNotes').value.trim()};
+ var r={date:d,buyer:buyer,clientId:clientId,product:product,kg:kg,price:Number(document.getElementById('salePrice').value)||0,notes:document.getElementById('saleNotes').value.trim(),harvestBatchId:harvestBatchId};
  if(editingSaleId){var s=data.sales.find(function(x){return x.id===editingSaleId;});if(s)Object.assign(s,r);}
  else{r.id='s'+Math.random().toString(36).substr(2,9);data.sales.push(r);}
  if(!save())return;
@@ -3114,7 +3181,7 @@ var query=normName((document.getElementById('salesSearch')||{}).value||'');
 var month=(document.getElementById('salesMonth')||{}).value||'';
 var filtered=data.sales.slice().filter(function(x){var text=[x.buyer,x.product,x.notes,x.date].map(normName).join(' ');return (!query||text.indexOf(query)>=0)&&(!month||String(x.date||'').slice(0,7)===month);}).sort(function(a,b){return a.date<b.date?1:-1;});
 var count=document.getElementById('salesCount');if(count)count.textContent='Показано '+filtered.length+' из '+data.sales.length+' продаж';
-filtered.forEach(function(s){var tr=document.createElement('tr');tr.innerHTML='<td>'+fd(s.date)+'</td><td>'+esc(s.buyer||'—')+'</td><td>'+esc(s.product||'Мёд')+'</td><td>'+s.kg+'</td><td>'+s.price+'</td><td>'+((Number(s.kg)||0)*(Number(s.price)||0)).toFixed(0)+'</td><td>'+esc(s.notes||'')+'</td><td><button class="btn small" onclick="openSaleModal(\''+s.id+'\')">✎</button> <button class="btn small danger" onclick="deleteSale(\''+s.id+'\')">×</button></td>';t.appendChild(tr);});
+filtered.forEach(function(s){var tr=document.createElement('tr');tr.innerHTML='<td>'+fd(s.date)+'</td><td>'+esc(s.buyer||'—')+'</td><td>'+esc(s.product||'Мёд')+'</td><td>'+esc(s.harvestBatchId?harvestSaleCode(s.harvestBatchId):'—')+'</td><td>'+s.kg+'</td><td>'+s.price+'</td><td>'+((Number(s.kg)||0)*(Number(s.price)||0)).toFixed(0)+'</td><td>'+esc(s.notes||'')+'</td><td><button class="btn small" onclick="openSaleModal(\''+s.id+'\')">✎</button> <button class="btn small danger" onclick="deleteSale(\''+s.id+'\')">×</button></td>';t.appendChild(tr);});
 }
 
 /* Clients */
@@ -3871,6 +3938,128 @@ function exportStockCSV(){
  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-sklad.csv';a.click();
 }
 
+/* Honey harvest batches */
+var editingHarvestBatchId=null;
+function harvestNetKg(batch){return Math.max(0,Math.round(((Number(batch&&batch.grossKg)||0)-(Number(batch&&batch.tareKg)||0))*1000)/1000);}
+function harvestSoldKg(batchId,skipSaleId){
+ return (data.sales||[]).reduce(function(total,sale){
+  if(sale.id===skipSaleId||sale.product!=='Мёд'||sale.harvestBatchId!==batchId)return total;
+  return total+(Number(sale.kg)||0);
+ },0);
+}
+function harvestAvailableKg(batch,skipSaleId){return Math.max(0,harvestNetKg(batch)-harvestSoldKg(batch.id,skipSaleId));}
+function updateHarvestNetPreview(){
+ var gross=Number(String(document.getElementById('hbGross').value).replace(',','.'))||0;
+ var tare=Number(String(document.getElementById('hbTare').value).replace(',','.'))||0;
+ var el=document.getElementById('hbNetPreview');if(el)el.textContent=fmtNum(Math.max(0,gross-tare),2)+' кг';
+}
+function closeHarvestBatchModal(){
+ var f=document.getElementById('harvestBatchForm');if(f)f.style.display='none';
+ document.getElementById('hbHive').disabled=false;editingHarvestBatchId=null;
+}
+function openHarvestBatchModal(id){
+ editingHarvestBatchId=id||null;
+ var current=id?(data.harvestBatches||[]).find(function(x){return x.id===id;}):null;
+ var hiveSelect=document.getElementById('hbHive');hiveSelect.innerHTML='';
+ var all=document.createElement('option');all.value='';all.textContent='Вся пасека / общий сбор';hiveSelect.appendChild(all);
+ (current?data.hives:data.hives.filter(function(h){return h.archived!==true;})).forEach(function(h){
+  var option=document.createElement('option');option.value=h.id;option.textContent=h.name+(h.archived===true?' (архив)':'');hiveSelect.appendChild(option);
+ });
+ if(current){
+  document.getElementById('hbDate').value=current.date||todayISO();hiveSelect.value=current.hiveId||'';hiveSelect.disabled=true;
+  document.getElementById('hbSource').value=current.source||'Разнотравье';document.getElementById('hbFrames').value=current.frames||0;
+  document.getElementById('hbGross').value=current.grossKg||0;document.getElementById('hbTare').value=current.tareKg||0;
+  document.getElementById('hbMoisture').value=current.moisturePercent===undefined?'':current.moisturePercent;
+  document.getElementById('hbQuality').value=current.quality||'Не оценивалось';document.getElementById('hbNotes').value=current.notes||'';
+ }else{
+  document.getElementById('hbDate').value=todayISO();hiveSelect.disabled=false;hiveSelect.value='';
+  document.getElementById('hbSource').value='Разнотравье';document.getElementById('hbFrames').value=0;
+  document.getElementById('hbGross').value=0;document.getElementById('hbTare').value=0;document.getElementById('hbMoisture').value='';
+  document.getElementById('hbQuality').value='Не оценивалось';document.getElementById('hbNotes').value='';
+ }
+ updateHarvestNetPreview();document.getElementById('harvestBatchForm').style.display='block';
+}
+function saveHarvestBatch(){
+ var date=document.getElementById('hbDate').value,hiveId=document.getElementById('hbHive').value;
+ var frames=Number(document.getElementById('hbFrames').value);
+ var gross=Number(String(document.getElementById('hbGross').value).replace(',','.'));
+ var tare=Number(String(document.getElementById('hbTare').value).replace(',','.'));
+ var moistureRaw=document.getElementById('hbMoisture').value;
+ var moisture=moistureRaw===''?'':Number(String(moistureRaw).replace(',','.'));
+ if(!date){toast('Укажите дату откачки');return;}
+ if(!Number.isInteger(frames)||frames<0){toast('Количество рамок должно быть целым числом');return;}
+ if(!isFinite(gross)||!isFinite(tare)||gross<0||tare<0||gross<=tare){toast('Вес брутто должен быть больше веса тары');return;}
+ if(moisture!==''&&(!isFinite(moisture)||moisture<0||moisture>100)){toast('Проверьте влажность: значение должно быть от 0 до 100');return;}
+ var record={date:date,hiveId:hiveId,source:document.getElementById('hbSource').value,frames:frames,grossKg:gross,tareKg:tare,moisturePercent:moisture,quality:document.getElementById('hbQuality').value,notes:document.getElementById('hbNotes').value.trim()};
+ if(editingHarvestBatchId){
+  var existing=data.harvestBatches.find(function(x){return x.id===editingHarvestBatchId;});
+  if(existing){var sold=harvestSoldKg(existing.id);if(gross-tare<sold-0.0001){toast('Нельзя уменьшить партию ниже уже проданного количества: '+fmtNum(sold,2)+' кг');return;}Object.assign(existing,record);}
+ }else{
+  if(!Array.isArray(data.harvestBatches))data.harvestBatches=[];
+  record.id='hb'+Math.random().toString(36).substr(2,9);
+  record.code='HB-'+date.slice(0,4)+'-'+record.id.slice(-5).toUpperCase();
+  data.harvestBatches.push(record);
+ }
+ if(!save())return;closeHarvestBatchModal();renderHarvest();toast('Партия медосбора сохранена');
+}
+function deleteHarvestBatch(id){
+ var batch=(data.harvestBatches||[]).find(function(x){return x.id===id;});if(!batch)return;
+ if(harvestSoldKg(id)>0){toast('К партии привязаны продажи. Удаление запрещено — сначала исправь привязки продаж');return;}
+ if(!confirm('Удалить партию '+(batch.code||'')+'?'))return;
+ data.harvestBatches=data.harvestBatches.filter(function(x){return x.id!==id;});
+ if(!save())return;renderHarvest();toast('Партия удалена');
+}
+function renderHarvest(){
+ if(!Array.isArray(data.harvestBatches))data.harvestBatches=[];
+ if(!Array.isArray(data.sales))data.sales=[];
+ var names={};(data.hives||[]).forEach(function(h){names[h.id]=h.name;});
+ var total=0,sold=0,remaining=0;
+ data.harvestBatches.forEach(function(batch){var net=harvestNetKg(batch),s=harvestSoldKg(batch.id),left=Math.max(0,net-s);total+=net;sold+=s;remaining+=left;});
+ var summary=document.getElementById('harvestSummary');
+ if(summary)summary.innerHTML=
+  '<div class="sumcard"><span class="val">'+fmtNum(total,2)+'</span><span class="lab">Откачано, кг</span></div>'+
+  '<div class="sumcard"><span class="val">'+fmtNum(sold,2)+'</span><span class="lab">Продано из партий, кг</span></div>'+
+  '<div class="sumcard"><span class="val">'+fmtNum(remaining,2)+'</span><span class="lab">Остаток по партиям, кг</span></div>';
+ var body=document.querySelector('#harvestTable tbody');if(!body)return;body.innerHTML='';
+ var items=data.harvestBatches.slice().sort(function(a,b){return String(a.date||'')===String(b.date||'')?0:(String(a.date||'')<String(b.date||'')?1:-1);});
+ items.forEach(function(batch){
+  var net=harvestNetKg(batch),batchSold=harvestSoldKg(batch.id),left=Math.max(0,net-batchSold),tr=document.createElement('tr');
+  tr.innerHTML='<td>'+fd(batch.date)+'</td><td><b>'+esc(batch.code||'')+'</b></td>'+
+   '<td>'+esc(names[batch.hiveId]||(batch.hiveId?'Удалённый улей':'Вся пасека'))+'</td>'+
+   '<td>'+esc(batch.source||'')+'</td><td>'+Number(batch.frames||0)+'</td><td>'+fmtNum(net,2)+'</td>'+
+   '<td>'+fmtNum(batchSold,2)+'</td><td><b>'+fmtNum(left,2)+'</b></td>'+
+   '<td>'+(batch.moisturePercent===''||batch.moisturePercent===undefined?'—':fmtNum(batch.moisturePercent,1)+'%')+'</td>'+
+   '<td>'+esc(batch.quality||'—')+'</td>'+
+   '<td><button class="btn small" onclick="openHarvestBatchModal(\''+batch.id+'\')">✎</button> <button class="btn small danger" onclick="deleteHarvestBatch(\''+batch.id+'\')">×</button></td>';
+  body.appendChild(tr);
+ });
+ if(!items.length)body.innerHTML='<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:24px">Партии пока не записаны. Добавь первую откачку.</td></tr>';
+}
+function exportHarvestCSV(){
+ var names={};(data.hives||[]).forEach(function(h){names[h.id]=h.name;});
+ var csv=BOM+'Дата,Партия,Улей,Медонос,Рамок,Брутто кг,Тара кг,Чистый мёд кг,Продано из партии кг,Остаток кг,Влажность %,Качество,Заметки\n';
+ (data.harvestBatches||[]).slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));}).forEach(function(batch){
+  var sold=harvestSoldKg(batch.id),net=harvestNetKg(batch);
+  csv+=[csvCell(batch.date),csvCell(batch.code||''),csvCell(names[batch.hiveId]||(batch.hiveId?'Удалённый улей':'Вся пасека')),csvCell(batch.source||''),csvCell(batch.frames||0),csvCell(batch.grossKg||0),csvCell(batch.tareKg||0),csvCell(net),csvCell(sold),csvCell(Math.max(0,net-sold)),csvCell(batch.moisturePercent||''),csvCell(batch.quality||''),csvCell(batch.notes||'')].join(',')+'\n';
+ });
+ var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-medosbor.csv';a.click();
+}
+function harvestSaleCode(id){var batch=(data.harvestBatches||[]).find(function(x){return x.id===id;});return batch?batch.code||'Партия':'—';}
+function fillSaleHarvestOptions(selectedId){
+ var select=document.getElementById('saleHarvestBatch');if(!select)return;
+ select.innerHTML='';var none=document.createElement('option');none.value='';none.textContent='Без привязки к партии';select.appendChild(none);
+ (data.harvestBatches||[]).slice().sort(function(a,b){return String(a.date||'')<String(b.date||'')?1:-1;}).forEach(function(batch){
+  var available=harvestAvailableKg(batch,editingSaleId);if(available<=0.0001&&batch.id!==selectedId)return;
+  var option=document.createElement('option');option.value=batch.id;option.textContent=(batch.code||batch.date)+' · доступно '+fmtNum(available,2)+' кг';select.appendChild(option);
+ });
+ select.value=selectedId||'';
+}
+function toggleSaleHarvestBatch(){
+ var product=document.getElementById('saleProduct'),select=document.getElementById('saleHarvestBatch');if(!select||!product)return;
+ if(product.value!=='Мёд'){select.value='';select.disabled=true;return;}
+ select.disabled=false;fillSaleHarvestOptions(select.value);
+}
+
 /* Tasks */
 function openTaskModal(id){
 editingTaskId=id||null;var f=document.getElementById('taskForm');
@@ -4557,7 +4746,7 @@ reader.onload=function(e){
   imp=JSON.parse(e.target.result);
   if(!imp||!Array.isArray(imp.hives)||!Array.isArray(imp.inspections))throw new Error('bad-format');
   imp=JSON.parse(JSON.stringify(imp));
-  ['sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents','stockItems','stockMoves','healthChecks'].forEach(function(k){if(!Array.isArray(imp[k]))imp[k]=[];});
+  ['sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents','stockItems','stockMoves','healthChecks','harvestBatches'].forEach(function(k){if(!Array.isArray(imp[k]))imp[k]=[];});
  }catch(err){toast('Файл резервной копии повреждён или имеет неверный формат');input.value='';return;}
  var photoIns=imp.inspections.filter(function(ins){return ins&&ins.id&&Array.isArray(ins.photos)&&ins.photos.length;});
  function commitImport(){
@@ -4569,7 +4758,7 @@ reader.onload=function(e){
   updateLastInspections();
   if(!save()){restorePhotosAndAbort();toast('Не удалось сохранить импорт. Старые данные восстановлены');return;}
   if(idbDb){var keepPhotoIds=new Set(photoIns.map(function(ins){return ins.id;}));idbPrunePhotoRecords(keepPhotoIds).catch(function(){});}
-  closeModal();renderHives();renderInspections();renderTreatments();renderHealth();renderQueens();renderStock();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
+  closeModal();renderHives();renderInspections();renderTreatments();renderHealth();renderHarvest();renderQueens();renderStock();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
   toast('Импорт OK');input.value='';
  }
  function restorePhotosAndAbort(){
@@ -4730,10 +4919,10 @@ function renderDream(){
 function clearAll(){
  if(!confirm('Очистить ВСЕ данные?'))return;
  var previous=data;
- data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],queenEvents:[],stockItems:[],stockMoves:[],healthChecks:[],seeded:true};
+ data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],queenEvents:[],stockItems:[],stockMoves:[],healthChecks:[],harvestBatches:[],seeded:true};
  if(!save()){data=previous;toast('Не удалось очистить данные. Ничего не удалено');return;}
  archiveOpen=false;clientSheetId=null;closeModal();
- renderHives();renderInspections();renderTreatments();renderHealth();renderQueens();renderStock();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderClients();renderExpenses();renderSeasonTotals();renderDream();
+ renderHives();renderInspections();renderTreatments();renderHealth();renderHarvest();renderQueens();renderStock();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderClients();renderExpenses();renderSeasonTotals();renderDream();
  if(idbSupport){idbOpen().then(function(db){
   if(!db)return;
   try{var t=db.transaction('photos','readwrite');t.objectStore('photos').clear();
