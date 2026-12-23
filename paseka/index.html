@@ -1609,6 +1609,55 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(49,94,251,.12)!im
 }
 @media(max-width:380px){.field-card-metrics{gap:4px}.field-card-metrics span{font-size:7px}.field-card-metrics b{font-size:11px}.field-card-actions{gap:4px}.field-action{padding:0 7px;font-size:8px}}
 </style>
+<style id="paseka-v53-finance-command">
+#page-fin .section-hero-head{display:none!important}
+.finance-page-intro{display:flex;flex-direction:column;gap:17px;padding-bottom:19px;margin-bottom:18px;border-bottom:1px solid var(--p-line)}
+.finance-page-intro h2{margin:6px 0 4px;font-size:clamp(29px,3.5vw,42px);line-height:1.05;letter-spacing:-1.6px}
+.finance-page-intro p{margin:0;color:var(--p-muted);font-size:12px}
+.finance-page-intro .finance-tabs{display:flex;gap:5px;flex-wrap:wrap}
+.finance-page-intro .finance-tabs button{min-height:34px;padding:0 12px;border:1px solid #e1e5eb;border-radius:8px;background:#fff;color:#687284;font-size:10px;font-weight:800}
+.finance-page-intro .finance-tabs button.active{border-color:#dce3ff;background:#e9edff;color:var(--p-blue)}
+.finance-command-hero{display:flex;justify-content:space-between;align-items:center;min-height:172px;padding:27px 30px;border-radius:17px;background:#1b2333;color:#fff;overflow:hidden;position:relative}
+.finance-command-hero:after{content:"";position:absolute;right:90px;top:-150px;width:330px;height:330px;border:1px solid rgba(255,255,255,.1);border-radius:50%;box-shadow:0 0 0 30px rgba(255,255,255,.025),0 0 0 60px rgba(255,255,255,.02)}
+.finance-command-hero>div:first-child{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px}
+.finance-command-hero span{color:#9aabff;font-size:9px;font-weight:900;letter-spacing:1.6px}
+.finance-command-hero b{font-size:clamp(32px,5vw,49px);letter-spacing:-2px;line-height:1}
+.finance-command-hero small{color:#b8c1d1;font-size:11px}
+.finance-hero-mark{display:grid;place-items:center;width:94px;height:94px;border:1px solid rgba(255,255,255,.15);border-radius:25px;background:rgba(255,255,255,.06);color:#fff;font-size:49px;font-weight:300;transform:rotate(-8deg)}
+.finance-summary-heading{display:flex;align-items:end;justify-content:space-between;margin:24px 0 10px}
+.finance-summary-heading h3{margin:4px 0 0;font-size:17px;letter-spacing:-.4px}
+.finance-summary-new{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:9px!important;margin:0 0 14px!important}
+.finance-summary-new .sumcard{display:flex;flex-direction:column;gap:6px;min-width:0;padding:14px!important;border:1px solid var(--p-line)!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important}
+.finance-summary-new .sumcard .val{font-size:clamp(17px,2vw,24px)!important;font-weight:900!important;letter-spacing:-.8px;color:var(--p-ink)!important}
+.finance-summary-new .sumcard .lab{font-size:9px!important;line-height:1.4;color:#818a99!important}
+.finance-new-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.finance-new-panel{min-width:0;padding:19px;border:1px solid var(--p-line);border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(25,32,46,.035)}
+.finance-new-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.finance-new-panel-head h3,.finance-price-panel h3{margin:4px 0 0;font-size:16px;letter-spacing:-.4px}
+.finance-new-panel-head>span{color:#8a93a2;font-size:9px}
+.finance-bars{min-height:160px}
+.finance-lower-grid{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.2fr);gap:12px;margin-top:12px}
+.finance-price-panel{display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.finance-price-panel p{max-width:350px;margin:7px 0 0;color:#808a99;font-size:10px;line-height:1.6}
+.finance-price-panel .ctrl-group{max-width:200px}.finance-price-panel input{width:100%}
+#page-fin .finance-reminders{margin:0!important}
+#page-fin .finance-reminders h3{margin:0!important}
+#page-fin #reminders{font-size:11px;color:#687284}
+#page-fin #reminders .warn{margin-top:8px;padding:10px 12px;border-radius:8px;background:#fff7ee;border:1px solid #f3e4d1;color:#8b6139}
+#page-fin .finance-bar-track{background:#edf0f5!important;border-radius:5px!important}
+#page-fin .finance-bar-track i{background:linear-gradient(180deg,#6485ff,#315efb)!important;border-radius:5px 5px 0 0!important}
+#page-fin .finance-bar-track i.negative{background:linear-gradient(180deg,#ffb36f,#e27a46)!important}
+#page-fin .finance-bar-value{font-size:9px!important;color:#596477!important}
+#page-fin .finance-bar-col small{font-size:9px!important;color:#8d96a5!important}
+@media(max-width:900px){
+ .finance-command-hero{min-height:145px;padding:22px}.finance-hero-mark{width:67px;height:67px;font-size:35px;border-radius:18px}
+ .finance-summary-new{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .finance-new-charts,.finance-lower-grid{grid-template-columns:1fr}
+ .finance-page-intro .finance-tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}
+ .finance-page-intro .finance-tabs button{flex:0 0 auto}
+ .finance-new-panel{padding:15px}
+}
+</style>
 </head>
 <body>
 <div class="box">
@@ -1864,13 +1913,12 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(49,94,251,.12)!im
 </section>
 
 <section id="page-fin" class="tab">
- <div class="section-hero-head"><div><span>ЭКОНОМИКА ПАСЕКИ</span><h2>Финансы</h2><p>Выручка, расходы и динамика — только по твоим записям.</p></div><div class="section-head-emoji">📈</div></div>
- <div class="finance-tabs"><button class="active" onclick="showTab('fin')">Обзор</button><button onclick="showTab('sales')">Продажи</button><button onclick="showTab('expenses')">Расходы</button><button onclick="showTab('clients')">Покупатели</button></div>
- <div class="finance-total-card finance-total-redesign"><small>ОБЩАЯ ВЫРУЧКА</small><strong id="financeRevenueHero">0 ₽</strong><span id="financeProfitHero">Результат пасеки</span></div>
- <div class="finance-overview-grid"><div class="finance-chart-card"><div class="ref-panel-head"><h3>Доходы и расходы</h3><span>По записям</span></div><div id="financeBars" class="finance-bars"></div></div><div class="finance-chart-card"><div class="ref-panel-head"><h3>Динамика выручки</h3><span>По месяцам</span></div><div id="financeRevenueTrend" class="finance-bars"></div></div></div>
- <div class="finance-settings-panel"><div><b>Расчётная цена мёда</b><small>Используется для оценки запасов, а не как фактическая продажа.</small></div><div class="ctrl-group"><label>Цена, ₽/кг</label><input type="number" id="honeyPrice" min="0" value="850" onchange="renderFin()"></div></div>
- <div class="summary" id="finSummary"></div>
- <div class="finance-reminders"><h3>Напоминания</h3><div id="reminders"></div></div>
+ <div class="finance-page-intro"><div><span class="eyebrow">BUSINESS INTELLIGENCE / APIARY</span><h2>Экономика пасеки</h2><p>Фактические продажи, расходы и оценка запасов в одной картине.</p></div><div class="finance-tabs"><button class="active" onclick="showTab('fin')">Обзор</button><button onclick="showTab('sales')">Продажи ↗</button><button onclick="showTab('expenses')">Расходы ↗</button><button onclick="showTab('clients')">Покупатели ↗</button></div></div>
+ <div class="finance-command-hero"><div><span>NET RESULT / ALL TIME</span><b id="financeRevenueHero">0 ₽</b><small id="financeProfitHero">Результат пасеки</small></div><div class="finance-hero-mark">₽</div></div>
+ <div class="finance-summary-heading"><span class="eyebrow">KEY FIGURES</span><h3>Ключевые показатели</h3></div>
+ <div class="summary finance-summary-new" id="finSummary"></div>
+ <div class="finance-new-charts"><div class="finance-new-panel"><div class="finance-new-panel-head"><div><span class="eyebrow">CASH FLOW</span><h3>Доходы и расходы</h3></div><span>По месяцам</span></div><div id="financeBars" class="finance-bars"></div></div><div class="finance-new-panel"><div class="finance-new-panel-head"><div><span class="eyebrow">REVENUE TREND</span><h3>Динамика выручки</h3></div><span>История продаж</span></div><div id="financeRevenueTrend" class="finance-bars"></div></div></div>
+ <div class="finance-lower-grid"><div class="finance-new-panel finance-price-panel"><div><span class="eyebrow">VALUATION</span><h3>Оценка запасов</h3><p>Расчётная цена используется только для оценки мёда, а не считается фактической продажей.</p></div><div class="ctrl-group"><label>Цена, ₽ за кг</label><input type="number" id="honeyPrice" min="0" value="850" onchange="renderFin()"></div></div><div class="finance-new-panel finance-reminders"><div class="finance-new-panel-head"><div><span class="eyebrow">WATCHLIST</span><h3>Сигналы и напоминания</h3></div></div><div id="reminders"></div></div></div>
 </section>
 
 <section id="page-sales" class="tab">
