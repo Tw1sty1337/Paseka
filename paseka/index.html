@@ -5018,10 +5018,62 @@ function fillPackagingBatchOptions(select,selectedId,skipRunId){
 function fillPackagingFormatOptions(select,selectedId){
  if(!select)return;select.innerHTML='';(data.packagingFormats||[]).filter(function(f){return f.archived!==true||f.id===selectedId;}).slice().sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''),'ru');}).forEach(function(f){var o=document.createElement('option');o.value=f.id;o.textContent=f.name+' · '+fmtNum(f.fillKg,3)+' кг';select.appendChild(o);});select.value=selectedId||'';
 }
+function packageCostValue(value,itemId,optional){
+ if(value!==undefined&&value!==null&&value!==''){var n=Number(value);return isFinite(n)&&n>=0?n:null;}
+ if(itemId){
+  var item=(data.stockItems||[]).find(function(x){return x.id===itemId;});
+  if(item&&Number(item.unitCost)>0)return Number(item.unitCost);
+  return null;
+ }
+ return optional?0:null;
+}
+function packagingCostSnapshot(batch,format,fillKg){
+ var honeyPerKg=batch&&batch.honeyCostPerKg!==undefined&&batch.honeyCostPerKg!==null&&batch.honeyCostPerKg!==''?Number(batch.honeyCostPerKg):null;
+ if(honeyPerKg!==null&&(!isFinite(honeyPerKg)||honeyPerKg<0))honeyPerKg=null;
+ var parts={
+  honeyPerKg:honeyPerKg,
+  honeyPerUnit:honeyPerKg===null?null:Math.round(honeyPerKg*fillKg*100)/100,
+  containerPerUnit:packageCostValue(format.containerCostPerUnit,format.stockItemId||'',false),
+  lidPerUnit:packageCostValue(format.lidCostPerUnit,format.lidStockItemId||'',true),
+  labelPerUnit:packageCostValue(format.labelCostPerUnit,format.labelStockItemId||'',true),
+  laborPerUnit:format.laborCostPerUnit===undefined||format.laborCostPerUnit===null||format.laborCostPerUnit===''?null:Number(format.laborCostPerUnit),
+  otherPerUnit:format.otherCostPerUnit===undefined||format.otherCostPerUnit===null||format.otherCostPerUnit===''?null:Number(format.otherCostPerUnit)
+ };
+ var keys=['honeyPerUnit','containerPerUnit','lidPerUnit','labelPerUnit','laborPerUnit','otherPerUnit'];
+ var complete=keys.every(function(key){return parts[key]!==null&&isFinite(parts[key])&&parts[key]>=0;});
+ parts.totalPerUnit=complete?keys.reduce(function(total,key){return total+parts[key];},0):null;
+ parts.complete=complete;
+ return parts;
+}
+function packagingRunUnitCost(run){return run&&run.costSnapshot&&run.costSnapshot.complete&&isFinite(Number(run.costSnapshot.totalPerUnit))?Number(run.costSnapshot.totalPerUnit):null;}
+function packagingRunTotalCost(run){var unit=packagingRunUnitCost(run);return unit===null?null:unit*(Number(run.quantity)||0);}
+function packagingRunRevenue(runId){return (data.sales||[]).reduce(function(total,sale){return sale.packagingRunId===runId?total+(Number(sale.kg)||0)*(Number(sale.price)||0):total;},0);}
+function packagingRunSoldCost(run){var unit=packagingRunUnitCost(run);return unit===null?null:unit*packagingSoldUnits(run.id);}
+function packagingRunGrossProfit(run){var cogs=packagingRunSoldCost(run);return cogs===null?null:packagingRunRevenue(run.id)-cogs;}
+function packagingRunProfitability(run){var cogs=packagingRunSoldCost(run),profit=packagingRunGrossProfit(run);return cogs===null||cogs<=0||profit===null?null:profit/cogs*100;}
+function packageCostText(value){return value===null||value===undefined?'—':fmtNum(value,2)+' ₽';}
 function updatePackagingPreview(){
- var f=packageFormatById(document.getElementById('prFormat').value),qty=Number(document.getElementById('prQuantity').value)||0;
- var honey=document.getElementById('prHoneyPreview'),stock=document.getElementById('prStockPreview');if(honey)honey.textContent=fmtNum(f?qty*Number(f.fillKg||0):0,3)+' кг';
- if(stock){var item=f&&f.stockItemId?(data.stockItems||[]).find(function(x){return x.id===f.stockItemId;}):null,current=editingPackagingRunId?packagingRunById(editingPackagingRunId):null;stock.textContent=item?qty+' '+item.unit+' · доступно '+fmtNum(stockBalance(item.id,current&&current.stockMoveId),2):'не выбрана';}
+ var format=packageFormatById(document.getElementById('prFormat').value),batchId=document.getElementById('prBatch').value,batch=(data.harvestBatches||[]).find(function(x){return x.id===batchId;});
+ var qty=Number(document.getElementById('prQuantity').value)||0,current=editingPackagingRunId?packagingRunById(editingPackagingRunId):null;
+ var honey=document.getElementById('prHoneyPreview'),stock=document.getElementById('prStockPreview'),cost=document.getElementById('prCostPreview');
+ if(honey)honey.textContent=fmtNum(format?qty*Number(format.fillKg||0):0,3)+' кг';
+ if(stock){
+  var rows=[];
+  [{name:'Банка / тара',id:format&&format.stockItemId},{name:'Крышка',id:format&&format.lidStockItemId},{name:'Этикетка',id:format&&format.labelStockItemId}].forEach(function(row,index){
+   if(!row.id)return;var item=(data.stockItems||[]).find(function(x){return x.id===row.id;});
+   var moveIds=current&&(current.stockMoveIds||[current.stockMoveId||'']);
+   var balance=item?stockBalance(item.id,moveIds&&moveIds[index]||''):0;
+   rows.push(row.name+': '+(item?fmtNum(balance,2)+' '+item.unit+' → '+fmtNum(qty,0):'позиция не найдена'));
+  });
+  stock.textContent=rows.length?rows.join(' · '):'складская упаковка не привязана';
+ }
+ if(cost){
+  var snapshot=current&&current.costSnapshot?current.costSnapshot:(batch&&format?packagingCostSnapshot(batch,format,Number(format.fillKg)||0):null);
+  if(!snapshot){cost.textContent='Укажи исходную партию и формат — рассчитаю себестоимость.';return;}
+  var labels=[['мёд',snapshot.honeyPerUnit],['тара',snapshot.containerPerUnit],['крышка',snapshot.lidPerUnit],['этикетка',snapshot.labelPerUnit],['работа',snapshot.laborPerUnit],['прочее',snapshot.otherPerUnit]];
+  var breakdown=labels.map(function(x){return x[0]+': '+packageCostText(x[1]);}).join(' · ');
+  cost.textContent='На 1 шт.: '+packageCostText(snapshot.totalPerUnit)+' · на партию: '+packageCostText(snapshot.totalPerUnit===null?null:snapshot.totalPerUnit*qty)+' · '+(snapshot.complete?'полная себестоимость':'неполная себестоимость')+' ('+breakdown+')';
+ }
 }
 function openPackagingRunForm(id){
  editingPackagingRunId=id||null;var current=id?packagingRunById(id):null;if(id&&!current)return;
