@@ -107,8 +107,15 @@
             preservedValue: previousValue
           });
         }
-        if (index >= 0) list[index] = clone(item.value);
-        else list.push(clone(item.value));
+        if (index >= 0) {
+          list[index] = clone(item.value);
+        } else if (item.provisionalIdentity === true && String(item.entityId).indexOf('__legacy_index__') === 0) {
+          var wantedIndex = Number(String(item.entityId).slice('__legacy_index__'.length));
+          while (list.length < wantedIndex) list.push(null);
+          list[wantedIndex] = clone(item.value);
+        } else {
+          list.push(clone(item.value));
+        }
         lastWriters[key] = {
           operationId: operation.operationId,
           deviceId: operation.deviceId,
@@ -116,7 +123,16 @@
         };
       });
 
-      changes.deletions.forEach(function (item) {
+      var orderedDeletions = changes.deletions.slice().sort(function (a, b) {
+        var aProvisional = a && a.provisionalIdentity === true && String(a.entityId).indexOf('__legacy_index__') === 0;
+        var bProvisional = b && b.provisionalIdentity === true && String(b.entityId).indexOf('__legacy_index__') === 0;
+        if (aProvisional && bProvisional) {
+          return Number(String(b.entityId).slice('__legacy_index__'.length)) -
+            Number(String(a.entityId).slice('__legacy_index__'.length));
+        }
+        return 0;
+      });
+      orderedDeletions.forEach(function (item) {
         if (!item || typeof item.collection !== 'string' || typeof item.entityId !== 'string') {
           normalized.rejected.push({ operationId: operation.operationId, reason: 'invalid-deletion' });
           return;
