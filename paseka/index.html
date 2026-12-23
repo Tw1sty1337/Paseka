@@ -1643,7 +1643,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
  </div>
 </div>
 <div class="table-wrap">
- <table id="harvestTable" style="min-width:1100px"><thead><tr><th>Дата</th><th>Партия</th><th>Улей</th><th>Медонос</th><th>Рамок</th><th>Чистый мёд, кг</th><th>Себестоимость, ₽/кг</th><th>Продано напрямую, кг</th><th>Фасовано, кг</th><th>Списано, кг</th><th>Свободно, кг</th><th>Влажность</th><th>Качество</th><th></th></tr></thead><tbody></tbody></table>
+ <table id="harvestTable" style="min-width:1280px"><thead><tr><th>Дата</th><th>Партия</th><th>Улей</th><th>Медонос</th><th>Рамок</th><th>Чистый мёд, кг</th><th>Себестоимость, ₽/кг</th><th>Продано напрямую, кг</th><th>Фасовано, кг</th><th>Списано, кг</th><th>Свободно, кг</th><th>Влажность</th><th>Качество</th><th></th></tr></thead><tbody></tbody></table>
 </div>
 <div class="card" style="margin-top:14px">
  <div style="font-weight:700;margin-bottom:5px">Связь с продажами</div>
@@ -5047,7 +5047,7 @@ function packagingCostSnapshot(batch,format,fillKg){
  };
  var keys=['honeyPerUnit','containerPerUnit','lidPerUnit','labelPerUnit','laborPerUnit','otherPerUnit'];
  var complete=keys.every(function(key){return parts[key]!==null&&isFinite(parts[key])&&parts[key]>=0;});
- parts.totalPerUnit=complete?keys.reduce(function(total,key){return total+parts[key];},0):null;
+ parts.totalPerUnit=complete?Math.round(keys.reduce(function(total,key){return total+parts[key];},0)*100)/100:null;
  parts.complete=complete;
  return parts;
 }
@@ -5057,7 +5057,7 @@ function packagingRunCostBreakdown(run){
  return [['мёд',c.honeyPerUnit],['банка',c.containerPerUnit],['крышка',c.lidPerUnit],['этикетка',c.labelPerUnit],['работа',c.laborPerUnit],['прочее',c.otherPerUnit]].map(function(x){return x[0]+': '+(x[1]===null||x[1]===undefined?'—':fmtNum(x[1],2));}).join(' · ');
 }
 function packagingRunTotalCost(run){var unit=packagingRunUnitCost(run);return unit===null?null:unit*(Number(run.quantity)||0);}
-function packagingRunRevenue(runId){return (data.sales||[]).reduce(function(total,sale){return sale.packagingRunId===runId?total+(Number(sale.kg)||0)*(Number(sale.price)||0):total;},0);}
+function packagingRunRevenue(runId){return (data.sales||[]).reduce(function(total,sale){return sale.product==='Мёд'&&sale.packagingRunId===runId?total+(Number(sale.kg)||0)*(Number(sale.price)||0):total;},0);}
 function packagingRunSoldCost(run){var unit=packagingRunUnitCost(run);return unit===null?null:unit*packagingSoldUnits(run.id);}
 function packagingRunWrittenOffCost(run){var unit=packagingRunUnitCost(run);return unit===null?null:unit*packagingWrittenOffUnits(run.id);}
 function packagingRunGrossProfit(run){var cogs=packagingRunSoldCost(run);return cogs===null?null:packagingRunRevenue(run.id)-cogs;}
@@ -5217,6 +5217,7 @@ function renderPackaging(){
   if(left>0){if(unitCost===null)remainingCostComplete=false;else remainingCost+=unitCost*left;}
  });
  var grossProfit=soldCostComplete?revenueTotal-soldCost:null;
+ var productionCostLabel=incompleteRuns?(knownProductionCost>0?'Частично · '+fmtNum(knownProductionCost,2)+' ₽':'—'):fmtNum(knownProductionCost,2)+' ₽';
  if(runsBody){
   runsBody.innerHTML='';
   (data.packagingRuns||[]).slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''));}).forEach(function(r){
@@ -5246,7 +5247,7 @@ function renderPackaging(){
    '<div class="sumcard"><span class="val">'+written+'</span><span class="lab">Списано, шт.</span></div>'+
    '<div class="sumcard"><span class="val">'+ready+'</span><span class="lab">Готовый остаток, шт.</span></div>'+
    '<div class="sumcard"><span class="val">'+fmtNum(readyKg,2)+' кг</span><span class="lab">Мёд в готовой продукции</span></div>'+
-   '<div class="sumcard"><span class="val">'+(incompleteRuns?'Частично · ':'')+fmtNum(knownProductionCost,2)+' ₽</span><span class="lab">Известная себестоимость выпуска</span></div>'+
+   '<div class="sumcard"><span class="val">'+productionCostLabel+'</span><span class="lab">Учтённая себестоимость выпуска</span></div>'+
    '<div class="sumcard"><span class="val">'+fmtNum(revenueTotal,2)+' ₽</span><span class="lab">Выручка от фасованного мёда</span></div>'+
    '<div class="sumcard"><span class="val">'+packageCostText(grossProfit)+'</span><span class="lab">Валовая прибыль проданного</span></div>'+
    '<div class="sumcard"><span class="val">'+(writeOffCostComplete?fmtNum(writeOffCost,2)+' ₽':'—')+'</span><span class="lab">Себестоимость списанной продукции</span></div>'+
