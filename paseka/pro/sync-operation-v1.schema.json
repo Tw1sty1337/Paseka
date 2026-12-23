@@ -73,7 +73,8 @@
                   "winters",
                   "weighings",
                   "clients",
-                  "honeyOut"
+                  "honeyOut",
+        "queenEvents"
                 ]
               },
               "entityId": {
