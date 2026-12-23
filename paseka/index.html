@@ -1677,7 +1677,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <div style="grid-column:1/-1"><label>Заметки к фасовке</label><textarea id="prNotes" rows="2" placeholder="Номер смены, особенности упаковки..."></textarea></div>
 <div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" onclick="closePackagingRunForm()">Отмена</button><button class="btn primary" onclick="savePackagingRun()">Сохранить фасовку</button></div>
 </div></div>
-<div class="card" style="margin-bottom:14px"><div style="font-weight:750;margin-bottom:8px">Партии готовой продукции</div><div class="table-wrap"><table id="packagingRunsTable" style="min-width:1650px"><thead><tr><th>Дата</th><th>Партия фасовки</th><th>Исходный мёд</th><th>Формат</th><th>Выпущено, шт.</th><th>Продано, шт.</th><th>Списано, шт.</th><th>Остаток, шт.</th><th>Мёд, кг</th><th>Себест. шт., ₽</th><th>Себест. партии, ₽</th><th>Выручка, ₽</th><th>Валовая прибыль, ₽</th><th>Себест. списаний, ₽</th><th>Рентабельность</th><th>Полнота расчёта</th><th></th></tr></thead><tbody></tbody></table></div></div>
+<div class="card" style="margin-bottom:14px"><div style="font-weight:750;margin-bottom:8px">Партии готовой продукции</div><div class="table-wrap"><table id="packagingRunsTable" style="min-width:2100px"><thead><tr><th>Дата</th><th>Партия фасовки</th><th>Исходный мёд</th><th>Формат</th><th>Выпущено, шт.</th><th>Продано, шт.</th><th>Списано, шт.</th><th>Остаток, шт.</th><th>Мёд, кг</th><th>Себест. шт., ₽</th><th>Состав себестоимости, ₽/шт.</th><th>Себест. партии, ₽</th><th>Выручка, ₽</th><th>Валовая прибыль, ₽</th><th>Себест. списаний, ₽</th><th>Рентабельность</th><th>Полнота расчёта</th><th></th></tr></thead><tbody></tbody></table></div></div>
 <div id="packagingOutForm" style="display:none;margin-bottom:14px"><div class="form">
 <div><label>Дата</label><input id="poDate" type="date"></div><div><label>Партия готовой продукции</label><select id="poRun"></select></div><div><label>Количество единиц</label><input id="poQuantity" type="number" min="1" step="1" value="1"></div><div><label>Причина</label><select id="poReason"><option>Подарок / образец</option><option>Личное использование</option><option>Повреждение</option><option>Возврат / брак</option><option>Другое</option></select></div>
 <div style="grid-column:1/-1"><label>Заметки</label><input id="poNotes" type="text" placeholder="Необязательно"></div><div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" onclick="closePackagingOutForm()">Отмена</button><button class="btn primary" onclick="savePackagingOut()">Сохранить списание</button></div>
@@ -5052,6 +5052,10 @@ function packagingCostSnapshot(batch,format,fillKg){
  return parts;
 }
 function packagingRunUnitCost(run){return run&&run.costSnapshot&&run.costSnapshot.complete&&isFinite(Number(run.costSnapshot.totalPerUnit))?Number(run.costSnapshot.totalPerUnit):null;}
+function packagingRunCostBreakdown(run){
+ var c=run&&run.costSnapshot;if(!c)return 'Нет снимка себестоимости';
+ return [['мёд',c.honeyPerUnit],['банка',c.containerPerUnit],['крышка',c.lidPerUnit],['этикетка',c.labelPerUnit],['работа',c.laborPerUnit],['прочее',c.otherPerUnit]].map(function(x){return x[0]+': '+(x[1]===null||x[1]===undefined?'—':fmtNum(x[1],2));}).join(' · ');
+}
 function packagingRunTotalCost(run){var unit=packagingRunUnitCost(run);return unit===null?null:unit*(Number(run.quantity)||0);}
 function packagingRunRevenue(runId){return (data.sales||[]).reduce(function(total,sale){return sale.packagingRunId===runId?total+(Number(sale.kg)||0)*(Number(sale.price)||0):total;},0);}
 function packagingRunSoldCost(run){var unit=packagingRunUnitCost(run);return unit===null?null:unit*packagingSoldUnits(run.id);}
@@ -5220,10 +5224,10 @@ function renderPackaging(){
    var unit=packagingRunUnitCost(r),lot=packagingRunTotalCost(r),revenue=packagingRunRevenue(r.id),profit=packagingRunGrossProfit(r),writeOffCogs=packagingRunWrittenOffCost(r),roi=packagingRunProfitability(r);
    var status=unit===null?'Неполная':'Полная';
    var tr=document.createElement('tr');
-   tr.innerHTML='<td>'+fd(r.date)+'</td><td><b>'+esc(r.code||'')+'</b></td><td>'+esc(batch?batch.code||batch.date:'Партия не найдена')+'</td><td>'+esc(r.formatName||packagingFormatLabel(r.formatId))+'</td><td>'+Number(r.quantity||0)+'</td><td>'+s+'</td><td>'+w+'</td><td><b>'+left+'</b></td><td>'+fmtNum(packagingRunNetKg(r),3)+'</td><td>'+packageCostText(unit)+'</td><td>'+packageCostText(lot)+'</td><td>'+fmtNum(revenue,2)+'</td><td>'+packageCostText(profit)+'</td><td>'+packageCostText(writeOffCogs)+'</td><td>'+(roi===null?'—':fmtNum(roi,1)+'%')+'</td><td>'+status+'</td><td><button class="btn small" onclick="openPackagingRunForm(\''+r.id+'\')">✎</button> <button class="btn small danger" onclick="deletePackagingRun(\''+r.id+'\')">×</button></td>';
+   tr.innerHTML='<td>'+fd(r.date)+'</td><td><b>'+esc(r.code||'')+'</b></td><td>'+esc(batch?batch.code||batch.date:'Партия не найдена')+'</td><td>'+esc(r.formatName||packagingFormatLabel(r.formatId))+'</td><td>'+Number(r.quantity||0)+'</td><td>'+s+'</td><td>'+w+'</td><td><b>'+left+'</b></td><td>'+fmtNum(packagingRunNetKg(r),3)+'</td><td>'+packageCostText(unit)+'</td><td>'+esc(packagingRunCostBreakdown(r))+'</td><td>'+packageCostText(lot)+'</td><td>'+fmtNum(revenue,2)+'</td><td>'+packageCostText(profit)+'</td><td>'+packageCostText(writeOffCogs)+'</td><td>'+(roi===null?'—':fmtNum(roi,1)+'%')+'</td><td>'+status+'</td><td><button class="btn small" onclick="openPackagingRunForm(\''+r.id+'\')">✎</button> <button class="btn small danger" onclick="deletePackagingRun(\''+r.id+'\')">×</button></td>';
    runsBody.appendChild(tr);
   });
-  if(!data.packagingRuns.length)runsBody.innerHTML='<tr><td colspan="17" style="padding:18px;text-align:center;color:var(--muted)">Фасовок пока нет. Создай формат и запиши первую партию готовой продукции.</td></tr>';
+  if(!data.packagingRuns.length)runsBody.innerHTML='<tr><td colspan="18" style="padding:18px;text-align:center;color:var(--muted)">Фасовок пока нет. Создай формат и запиши первую партию готовой продукции.</td></tr>';
  }
  var outBody=document.querySelector('#packagingOutsTable tbody');
  if(outBody){
@@ -5252,11 +5256,13 @@ function renderPackaging(){
 }
 function exportPackagingCSV(){
  var formats={};(data.packagingFormats||[]).forEach(function(f){formats[f.id]=f;});
- var csv=BOM+'Дата,Партия фасовки,Исходная партия,Формат,Тип тары,Вес единицы кг,Выпущено шт.,Продано шт.,Списано шт.,Остаток шт.,Себестоимость единицы ₽,Себестоимость партии ₽,Выручка ₽,Себестоимость продаж ₽,Валовая прибыль ₽,Рентабельность %,Полнота расчёта,Остаток мёда кг,Заметки\n';
+ var csv=BOM+'Дата,Партия фасовки,Исходная партия,Формат,Тип тары,Вес единицы кг,Себестоимость мёда ₽/кг,Мёд ₽/шт.,Банка ₽/шт.,Крышка ₽/шт.,Этикетка ₽/шт.,Работа ₽/шт.,Прочее ₽/шт.,Выпущено шт.,Продано шт.,Списано шт.,Остаток шт.,Себестоимость единицы ₽,Себестоимость партии ₽,Выручка ₽,Себестоимость продаж ₽,Себестоимость списаний ₽,Валовая прибыль ₽,Рентабельность %,Полнота расчёта,Остаток мёда кг,Заметки\n';
  (data.packagingRuns||[]).slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));}).forEach(function(r){
   var f=formats[r.formatId],sold=packagingSoldUnits(r.id),written=packagingWrittenOffUnits(r.id),left=packagingAvailableUnits(r.id),batch=(data.harvestBatches||[]).find(function(x){return x.id===r.harvestBatchId;});
   var unit=packagingRunUnitCost(r),lot=packagingRunTotalCost(r),revenue=packagingRunRevenue(r.id),cogs=packagingRunSoldCost(r),profit=packagingRunGrossProfit(r),roi=packagingRunProfitability(r);
-  csv+=[csvCell(r.date),csvCell(r.code||''),csvCell(batch?batch.code||batch.date:''),csvCell(r.formatName||f&&f.name||''),csvCell(r.packageType||f&&f.packageType||''),csvCell(r.fillKg||0),csvCell(r.quantity||0),csvCell(sold),csvCell(written),csvCell(left),csvCell(unit===null?'':unit),csvCell(lot===null?'':lot),csvCell(revenue),csvCell(cogs===null?'':cogs),csvCell(profit===null?'':profit),csvCell(roi===null?'':roi),csvCell(unit===null?'Неполная':'Полная'),csvCell(left*(Number(r.fillKg)||0)),csvCell(r.notes||'')].join(',')+'\n';
+  var snap=r.costSnapshot||{};
+  var writeOffCogs=packagingRunWrittenOffCost(r);
+  csv+=[csvCell(r.date),csvCell(r.code||''),csvCell(batch?batch.code||batch.date:''),csvCell(r.formatName||f&&f.name||''),csvCell(r.packageType||f&&f.packageType||''),csvCell(r.fillKg||0),csvCell(snap.honeyPerKg===null||snap.honeyPerKg===undefined?'':snap.honeyPerKg),csvCell(snap.honeyPerUnit===null||snap.honeyPerUnit===undefined?'':snap.honeyPerUnit),csvCell(snap.containerPerUnit===null||snap.containerPerUnit===undefined?'':snap.containerPerUnit),csvCell(snap.lidPerUnit===null||snap.lidPerUnit===undefined?'':snap.lidPerUnit),csvCell(snap.labelPerUnit===null||snap.labelPerUnit===undefined?'':snap.labelPerUnit),csvCell(snap.laborPerUnit===null||snap.laborPerUnit===undefined?'':snap.laborPerUnit),csvCell(snap.otherPerUnit===null||snap.otherPerUnit===undefined?'':snap.otherPerUnit),csvCell(r.quantity||0),csvCell(sold),csvCell(written),csvCell(left),csvCell(unit===null?'':unit),csvCell(lot===null?'':lot),csvCell(revenue),csvCell(cogs===null?'':cogs),csvCell(writeOffCogs===null?'':writeOffCogs),csvCell(profit===null?'':profit),csvCell(roi===null?'':roi),csvCell(unit===null?'Неполная':'Полная'),csvCell(left*(Number(r.fillKg)||0)),csvCell(r.notes||'')].join(',')+'\n';
  });
  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-fasovka-sebestoimost.csv';a.click();URL.revokeObjectURL(a.href);
 }
