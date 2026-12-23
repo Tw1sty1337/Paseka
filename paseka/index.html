@@ -4065,6 +4065,7 @@ function stockLevelState(item,balance){
  return 'normal';
 }
 function stockReplenishmentQty(item,balance){
+ if(item&&item.archived===true)return 0;
  var minimum=Number(item&&item.minimumQty)||0;
  return minimum>0?Math.max(0,Math.round((minimum-balance)*1000)/1000):0;
 }
@@ -4131,7 +4132,7 @@ function renderStock(){
   filtered.forEach(function(item){
    var balance=stockBalance(item.id),state=stockLevelState(item,balance),minimum=Number(item.minimumQty)||0,restock=stockReplenishmentQty(item,balance);
    var stateText=state==='archived'?'Архив':state==='deficit'?'Дефицит':state==='minimum'?'На минимуме':'В норме';
-   var stateColor=state==='deficit'?'#f2a13b':state==='minimum'?'#f2bd48':'var(--muted)';
+   var stateColor=state==='deficit'?'#f2a13b':state==='minimum'?'#f2bd48':'var(--muted)',itemArg="'"+String(item.id).replace(/[^a-zA-Z0-9_-]/g,'')+"'";
    var tr=document.createElement('tr');
    tr.innerHTML='<td><b>'+esc(item.name)+'</b></td><td>'+esc(item.category||'')+'</td>'+
     '<td><b>'+fmtNum(balance,2)+' '+esc(item.unit||'')+'</b></td>'+
@@ -4139,10 +4140,10 @@ function renderStock(){
     '<td>'+(minimum>0?'<b>'+fmtNum(restock,2)+' '+esc(item.unit||'')+'</b>':'—')+'</td>'+
     '<td>'+fmtNum(item.unitCost,2)+'</td>'+
     '<td><span style="color:'+stateColor+';font-weight:700">'+stateText+'</span></td>'+
-    '<td><button class="btn small" onclick="openStockItemModal('+JSON.stringify(item.id)+')">✎</button> '+
-    (item.archived?'':'<button class="btn small" onclick="quickStockReceipt('+JSON.stringify(item.id)+')">Приход</button> ')+
-    '<button class="btn small" onclick="archiveStockItem('+JSON.stringify(item.id)+')">'+(item.archived?'Вернуть':'Архив')+'</button> '+
-    '<button class="btn small danger" onclick="deleteStockItem('+JSON.stringify(item.id)+')">×</button></td>';
+    '<td><button class="btn small" onclick="openStockItemModal('+itemArg+')">✎</button> '+
+    (item.archived?'':'<button class="btn small" onclick="quickStockReceipt('+itemArg+')">Приход</button> ')+
+    '<button class="btn small" onclick="archiveStockItem('+itemArg+')">'+(item.archived?'Вернуть':'Архив')+'</button> '+
+    '<button class="btn small danger" onclick="deleteStockItem('+itemArg+')">×</button></td>';
    itemsBody.appendChild(tr);
   });
   if(!filtered.length){
@@ -4161,7 +4162,7 @@ function renderStock(){
    tr.innerHTML='<td>'+fd(move.date)+'</td><td>'+esc(itemNames[move.itemId]||'Удалённая позиция')+'</td>'+
     '<td>'+esc(move.type||'')+'</td><td>'+fmtNum(move.quantity,2)+'</td><td>'+fmtNum(move.unitPrice,2)+'</td>'+
     '<td>'+esc(hiveNames[move.hiveId]||(move.hiveId?'Удалённый улей':'—'))+'</td><td>'+esc(move.notes||'')+'</td>'+
-    '<td><button class="btn small" onclick="openStockMoveModal('+JSON.stringify(move.id)+')">✎</button> <button class="btn small danger" onclick="deleteStockMove('+JSON.stringify(move.id)+')">×</button></td>';
+    '<td><button class="btn small" onclick="openStockMoveModal(\''+String(move.id).replace(/[^a-zA-Z0-9_-]/g,'')+'\')">✎</button> <button class="btn small danger" onclick="deleteStockMove(\''+String(move.id).replace(/[^a-zA-Z0-9_-]/g,'')+'\')">×</button></td>';
    moveBody.appendChild(tr);
   });
   if(!recent.length)moveBody.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:22px">История движений появится здесь.</td></tr>';
