@@ -3180,8 +3180,9 @@ function saveClient(id){
 function toggleClientArchive(id){
  var c=(data.clients||[]).find(function(x){return x.id===id;});if(!c)return;
  var wasSheet=(clientSheetId===id);
+ var previousData=JSON.parse(JSON.stringify(data));
  if(c.archived===true){c.archived=false;} else {c.archived=true;}
- if(!save())return;
+ if(!save()){data=previousData;return;}
  toast(c.archived===true?'Покупатель в архиве':'Покупатель возвращён из архива');
  renderClients();
  if(wasSheet)openClientDetails(id);
@@ -3273,7 +3274,7 @@ if(editingTaskId){var t=data.tasks.find(function(x){return x.id===editingTaskId;
 else{r.id='t'+Math.random().toString(36).substr(2,9);data.tasks.push(r);}
 if(!save()){data=previousData;return;}closeTaskModal();renderTasks();toast('Задача сохранена');
 }
-function toggleTask(id){var t=data.tasks.find(function(x){return x.id===id;});if(!t)return;t.done=!t.done;if(!save())return;renderTasks();}
+function toggleTask(id){var t=data.tasks.find(function(x){return x.id===id;});if(!t)return;var previousData=JSON.parse(JSON.stringify(data));t.done=!t.done;if(!save()){data=previousData;return;}renderTasks();}
 function deleteTask(id){if(!confirm('Удалить задачу?'))return;var previousData=JSON.parse(JSON.stringify(data));data.tasks=data.tasks.filter(function(t){return t.id!==id;});if(!save()){data=previousData;return;}renderTasks();toast('Удалено');}
 function taskHtml(t){
 var overdue=!t.done&&t.due&&t.due<todayISO();
@@ -3443,9 +3444,10 @@ function saveHoneyOut(){
  var reason=document.getElementById('hoReason').value||'Другое';
  if(HONEY_OUT_REASONS.indexOf(reason)<0)reason='Другое';
  var notes=document.getElementById('hoNotes').value.trim();
+ var previousData=JSON.parse(JSON.stringify(data));
  if(!Array.isArray(data.honeyOut))data.honeyOut=[];
  data.honeyOut.push({id:'ho'+Math.random().toString(36).substr(2,9),date:d,kg:kg,reason:reason,notes:notes});
- if(!save())return;
+ if(!save()){data=previousData;return;}
  closeModal();renderSeasonTotals();
  toast('Списание сохранено');
 }
@@ -3459,9 +3461,10 @@ function deleteHoneyOut(id){
 }
 function saveSeasonGoal(){
  var inp=document.getElementById('seasonGoal');if(!inp)return;
- var v=Number(inp.value);if(isNaN(v)||v<0)v=0;
+ var v=Number(String(inp.value).replace(',','.'));if(!isFinite(v)||v<0){toast('Цель должна быть числом не меньше нуля');return;}
+ var previousData=JSON.parse(JSON.stringify(data));
  data.goal=data.goal||{};data.goal.salesKg=v;
- if(!save())return;
+ if(!save()){data=previousData;return;}
  renderSeasonTotals();renderDream();renderDashboard();toast('Цель сохранена');
 }
 
