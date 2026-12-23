@@ -2318,7 +2318,7 @@ function mountPremiumWorkspaces(){
  data:['⚙️','СИСТЕМА','Настройки','Резервные копии, перенос данных и управление приложением.']
  };
  var groups={
- work:['work','calendar','tasks','inspections','treatments','health','harvest','queens','stock','season'],
+ work:['work','calendar','tasks','inspections','treatments','health','harvest','analytics','queens','stock','season'],
  hives:['hives','inspections','treatments','queens'],inspections:['hives','inspections','treatments','queens'],treatments:['hives','inspections','treatments','health','queens'],health:['hives','health','inspections','treatments','queens'],harvest:['harvest','analytics','sales','season','stock'],analytics:['analytics','harvest','compare','season'],queens:['hives','queens','inspections','treatments'],stock:['work','stock','hives','fin'],
  compare:['compare','season','fin'],calendar:['calendar','tasks','season'],tasks:['calendar','tasks','season'],season:['calendar','tasks','season'],
  fin:['fin','sales','expenses','clients'],sales:['fin','sales','expenses','clients'],expenses:['fin','sales','expenses','clients'],clients:['fin','sales','expenses','clients'],
@@ -4164,7 +4164,6 @@ function renderAnalytics(){
   return {key:key,name:name,kg:item.kg,count:item.count,avg:item.kg/item.count,share:total?item.kg/total*100:0};
  }).sort(function(a,b){return b.kg-a.kg;});
  var nectarRows=Object.keys(nectarMap).map(function(key){var item=nectarMap[key];return {name:key,kg:item.kg,count:item.count,share:total?item.kg/total*100:0};}).sort(function(a,b){return b.kg-a.kg;});
- var topHive=hiveRows.find(function(item){return item.key!=='__apiary__';});
  var summary=document.getElementById('analyticsSummary');
  if(summary)summary.innerHTML=
   '<div class="sumcard"><span class="val">'+fmtNum(total,1)+' кг</span><span class="lab">Откачано за сезон</span></div>'+
@@ -4339,7 +4338,7 @@ function renderSeasonTotals(){
   '<div class="sumcard"><span class="val">'+expTotal.toFixed(0)+' ₽</span><span class="lab">Расходы</span></div>'+
   '<div class="sumcard"><span class="val'+(profit<0?' neg':'')+'">'+profit.toFixed(0)+' ₽</span><span class="lab">Прибыль</span></div>'+
   '<div class="sumcard"><span class="val">'+extracted.toFixed(1)+' кг</span><span class="lab">Откачано</span></div>'+
-  '<div class="sumcard"><span class="val">'+esc(bestName)+'</span><span class="lab">Лучший улей'+(bestHoney>=0?' ('+bestHoney.toFixed(1)+' кг)':'')+'</span></div>';
+  '<div class="sumcard"><span class="val">'+esc(bestName)+'</span><span class="lab">Лучший улей'+(bestHarvest>=0?' ('+bestHarvest.toFixed(1)+' кг)':'')+'</span></div>';
  var goal=Number((data.goal||{}).salesKg)||0;
  var gi=document.getElementById('seasonGoal');if(gi&&document.activeElement!==gi)gi.value=goal;
  var pct=goal>0?Math.min(100,Math.round(salesKg/goal*100)):0;
