@@ -213,6 +213,35 @@
       device.deviceId
     );
     var ownBaseline = baselineUpload.existing;
+
+    // One-time import of the previous single-file Yandex sync format.
+    // The old file is never overwritten or deleted.
+    var legacyBaselinePath = BASELINES_FOLDER + '/baseline-legacy-yandex.json';
+    var legacyBaseline = await downloadJson(legacyBaselinePath);
+    if (!legacyBaseline) {
+      var legacyCloud = await downloadJson('app:/paseka-sync.json');
+      if (legacyCloud) {
+        if (!legacyCloud.data || !Array.isArray(legacyCloud.data.hives) ||
+            !Array.isArray(legacyCloud.data.inspections)) {
+          throw new Error('Старый файл синхронизации Яндекс.Диска повреждён. Он оставлен без изменений.');
+        }
+        legacyBaseline = {
+          type: 'baseline',
+          schemaVersion: 1,
+          deviceId: 'legacy-yandex-disk',
+          createdAt: legacyCloud.updatedAt || legacyCloud.data.updatedAt || startedAt,
+          sequenceAtCreation: 0,
+          payload: stripLocalPhotos(legacyCloud.data)
+        };
+        await uploadJsonUnique(
+          legacyBaselinePath,
+          legacyBaseline,
+          'baseline',
+          'legacy-yandex-disk'
+        );
+      }
+    }
+
     var baselineWatermark = Number(ownBaseline.sequenceAtCreation) || 0;
 
     var pendingToUpload = localPending.filter(function (operation) {
