@@ -4954,22 +4954,59 @@ function fillPackageMaterialOptions(select,selectedId){
  if(!select)return;select.innerHTML='';var none=document.createElement('option');none.value='';none.textContent='Не учитывать упаковку на складе';select.appendChild(none);
  (data.stockItems||[]).filter(function(x){return x.category==='Упаковка'&&(x.archived!==true||x.id===selectedId)&&['шт.','упак.'].indexOf(x.unit)>=0;}).forEach(function(item){var o=document.createElement('option');o.value=item.id;o.textContent=item.name+' · остаток '+fmtNum(stockBalance(item.id),2)+' '+item.unit;select.appendChild(o);});select.value=selectedId||'';
 }
+function packageMaterialCostFromStock(role){
+ var ids={container:['pfStockItem','pfContainerCost'],lid:['pfLidStockItem','pfLidCost'],label:['pfLabelStockItem','pfLabelCost']};
+ var pair=ids[role];if(!pair)return;
+ var select=document.getElementById(pair[0]),input=document.getElementById(pair[1]);if(!select||!input)return;
+ var item=(data.stockItems||[]).find(function(x){return x.id===select.value;});
+ if(String(input.value||'').trim()===''&&item&&Number(item.unitCost)>0)input.value=Number(item.unitCost).toFixed(2);
+}
+function optionalCostInput(id){
+ var raw=String((document.getElementById(id)||{}).value||'').trim().replace(',','.');
+ if(raw==='')return null;var value=Number(raw);return isFinite(value)&&value>=0?value:NaN;
+}
 function openPackageFormatForm(id){
  editingPackageFormatId=id||null;var f=id?packageFormatById(id):null;if(id&&!f)return;
- document.getElementById('pfName').value=f?f.name:'';document.getElementById('pfType').value=f?f.packageType:'Стеклянная банка';document.getElementById('pfFillKg').value=f?f.fillKg:'';
- document.getElementById('pfNotes').value=f?f.notes||'':'';var material=document.getElementById('pfStockItem');fillPackageMaterialOptions(material,f?f.stockItemId:'');
+ document.getElementById('pfName').value=f?f.name:'';
+ document.getElementById('pfType').value=f?f.packageType:'Стеклянная банка';
+ document.getElementById('pfFillKg').value=f?f.fillKg:'';
+ document.getElementById('pfNotes').value=f?f.notes||'':'';
+ fillPackageMaterialOptions(document.getElementById('pfStockItem'),f?f.stockItemId:'');
+ fillPackageMaterialOptions(document.getElementById('pfLidStockItem'),f?f.lidStockItemId:'');
+ fillPackageMaterialOptions(document.getElementById('pfLabelStockItem'),f?f.labelStockItemId:'');
+ document.getElementById('pfContainerCost').value=f&&f.containerCostPerUnit!==undefined&&f.containerCostPerUnit!==null?f.containerCostPerUnit:'';
+ document.getElementById('pfLidCost').value=f&&f.lidCostPerUnit!==undefined&&f.lidCostPerUnit!==null?f.lidCostPerUnit:'';
+ document.getElementById('pfLabelCost').value=f&&f.labelCostPerUnit!==undefined&&f.labelCostPerUnit!==null?f.labelCostPerUnit:'';
+ document.getElementById('pfLaborCost').value=f&&f.laborCostPerUnit!==undefined&&f.laborCostPerUnit!==null?f.laborCostPerUnit:'';
+ document.getElementById('pfOtherCost').value=f&&f.otherCostPerUnit!==undefined&&f.otherCostPerUnit!==null?f.otherCostPerUnit:'';
+ ['container','lid','label'].forEach(packageMaterialCostFromStock);
  var used=f&&(data.packagingRuns||[]).some(function(r){return r.formatId===f.id;});
- document.getElementById('pfFillKg').disabled=!!used;document.getElementById('pfType').disabled=!!used;material.disabled=!!used;document.getElementById('packageFormatForm').style.display='block';
+ ['pfFillKg','pfType','pfStockItem','pfLidStockItem','pfLabelStockItem'].forEach(function(id){document.getElementById(id).disabled=!!used;});
+ document.getElementById('packageFormatForm').style.display='block';
 }
 function savePackageFormat(){
  var name=document.getElementById('pfName').value.trim(),raw=String(document.getElementById('pfFillKg').value).replace(',','.'),fillKg=Number(raw);
- if(!name){toast('Укажите название формата');return;}if(raw===''||!isFinite(fillKg)||fillKg<=0||fillKg>50){toast('Вес одной ёмкости должен быть больше 0 и не больше 50 кг');return;}
- var stockItemId=document.getElementById('pfStockItem').value||'',item=stockItemId?(data.stockItems||[]).find(function(x){return x.id===stockItemId;}):null;
- if(stockItemId&&(!item||item.category!=='Упаковка'||['шт.','упак.'].indexOf(item.unit)<0)){toast('Выбери складскую позицию категории «Упаковка» с единицей «шт.» или «упак.»');return;}
- var current=editingPackageFormatId?packageFormatById(editingPackageFormatId):null,used=current&&(data.packagingRuns||[]).some(function(r){return r.formatId===current.id;});
- var rec={name:name,packageType:document.getElementById('pfType').value,fillKg:fillKg,stockItemId:stockItemId,notes:document.getElementById('pfNotes').value.trim()};
- if(used&&(current.fillKg!==fillKg||current.packageType!==rec.packageType||String(current.stockItemId||'')!==stockItemId)){toast('Формат уже использован. Вес и складскую упаковку менять нельзя — создай новый формат');return;}
- if(current)Object.assign(current,rec);else{rec.id='pf'+Math.random().toString(36).substr(2,9);rec.archived=false;(data.packagingFormats||(data.packagingFormats=[])).push(rec);}
+ if(!name){toast('Укажите название формата');return;}
+ if(raw===''||!isFinite(fillKg)||fillKg<=0||fillKg>50){toast('Вес одной ёмкости должен быть больше 0 и не больше 50 кг');return;}
+ var stockItemId=document.getElementById('pfStockItem').value||'';
+ var lidStockItemId=document.getElementById('pfLidStockItem').value||'';
+ var labelStockItemId=document.getElementById('pfLabelStockItem').value||'';
+ var materialIds=[stockItemId,lidStockItemId,labelStockItemId].filter(Boolean);
+ if(new Set(materialIds).size!==materialIds.length){toast('Для банки, крышки и этикетки выбери разные складские позиции');return;}
+ for(var i=0;i<materialIds.length;i++){
+  var item=(data.stockItems||[]).find(function(x){return x.id===materialIds[i];});
+  if(!item||item.category!=='Упаковка'||['шт.','упак.'].indexOf(item.unit)<0){toast('Для материалов выбери позиции категории «Упаковка» с единицами «шт.» или «упак.»');return;}
+ }
+ var costFields={containerCostPerUnit:'pfContainerCost',lidCostPerUnit:'pfLidCost',labelCostPerUnit:'pfLabelCost',laborCostPerUnit:'pfLaborCost',otherCostPerUnit:'pfOtherCost'};
+ var costs={};for(var key in costFields){var value=optionalCostInput(costFields[key]);if(value!==null&&(!isFinite(value)||value<0)){toast('Проверь стоимость материалов и работ: значения не могут быть отрицательными');return;}costs[key]=value;}
+ var current=editingPackageFormatId?packageFormatById(editingPackageFormatId):null;
+ var used=current&&(data.packagingRuns||[]).some(function(r){return r.formatId===current.id;});
+ var rec={name:name,packageType:document.getElementById('pfType').value,fillKg:fillKg,stockItemId:stockItemId,lidStockItemId:lidStockItemId,labelStockItemId:labelStockItemId,containerCostPerUnit:costs.containerCostPerUnit,lidCostPerUnit:costs.lidCostPerUnit,labelCostPerUnit:costs.labelCostPerUnit,laborCostPerUnit:costs.laborCostPerUnit,otherCostPerUnit:costs.otherCostPerUnit,notes:document.getElementById('pfNotes').value.trim()};
+ if(used&&(current.fillKg!==fillKg||current.packageType!==rec.packageType||String(current.stockItemId||'')!==stockItemId||String(current.lidStockItemId||'')!==lidStockItemId||String(current.labelStockItemId||'')!==labelStockItemId)){
+  toast('Формат уже использован. Вес и состав складской упаковки нельзя менять — создай новый формат');return;
+ }
+ if(current)Object.assign(current,rec);
+ else{rec.id='pf'+Math.random().toString(36).substr(2,9);rec.archived=false;(data.packagingFormats||(data.packagingFormats=[])).push(rec);}
  if(!save())return;closePackageFormatForm();renderPackaging();toast('Формат сохранён');
 }
 function archivePackageFormat(id){var f=packageFormatById(id);if(!f)return;f.archived=f.archived!==true;if(!save())return;renderPackaging();toast(f.archived?'Формат архивирован':'Формат возвращён');}
