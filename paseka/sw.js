@@ -1,10 +1,11 @@
 /* Пасека PWA — обновлённый безопасный кэш */
-var CACHE = 'paseka-pwa-pro-v4';
+var CACHE = 'paseka-pwa-pro-v5';
 var ASSETS = [
   './',
   './index.html',
   './pro/storage-v1.js',
   './pro/sync-v1.js',
+  './pro/yandex-sync-v1.js',
   './manifest-v22.webmanifest',
   './paseka-apple-touch-icon-v22.png',
   './apple-touch-icon.png',
