@@ -3569,7 +3569,7 @@ function syncRenderAll(){
 function syncAsk(title,text,buttons){
  return new Promise(function(resolve){
   var m=document.createElement('div');m.className='modal';
-  var inner='<div class="inner"><h3>'+esc(title)+'</h3><p style="font-size:14px;color:#5c4a30;margin:0 0 6px;line-height:1.4">'+esc(text)+'</p><div class="sync-ask-btns">';
+  var inner='<div class="inner"><h3>'+esc(title)+'</h3><p style="font-size:14px;color:#e8d3aa;margin:0 0 6px;line-height:1.5">'+esc(text)+'</p><div class="sync-ask-btns">';
   buttons.forEach(function(b,i){inner+='<button class="btn'+(b.p?' primary':'')+'" data-sync-i="'+i+'">'+esc(b.t)+'</button>';});
   inner+='<button class="btn small" data-sync-i="-1">Отмена</button></div></div>';
   m.innerHTML=inner;
