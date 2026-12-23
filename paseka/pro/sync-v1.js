@@ -85,6 +85,7 @@
     var conflicts = [];
     var data = {};
     var writers = Object.create(null);
+    var baselineConflictedKeys = Object.create(null);
     var baselines = Array.isArray(input) ? input.slice() : [];
 
     baselines.forEach(function (baseline) {
@@ -137,6 +138,7 @@
           var currentValue = currentIndex >= 0 ? clone(list[currentIndex]) : null;
           var writer = writers[key];
           if (writer && JSON.stringify(currentValue) !== JSON.stringify(record)) {
+            baselineConflictedKeys[key] = true;
             conflicts.push({
               key: key,
               kind: 'baseline-conflict',
@@ -162,7 +164,7 @@
               deviceId: baseline.deviceId,
               sequence: Number(baseline.sequenceAtCreation) || 0
             };
-          } else if (writer.deviceId && writer.deviceId !== baseline.deviceId) {
+          } else if (!baselineConflictedKeys[key] && writer.deviceId && writer.deviceId !== baseline.deviceId) {
             writers[key] = {
               operationId: 'baseline:shared',
               deviceId: null,
@@ -179,6 +181,7 @@
         var writerKey = 'root::' + key;
         var previousWriter = writers[writerKey];
         if (previousWriter && JSON.stringify(data[key]) !== JSON.stringify(payload[key])) {
+          baselineConflictedKeys[writerKey] = true;
           conflicts.push({
             key: writerKey,
             kind: 'baseline-root-conflict',
@@ -194,7 +197,7 @@
         } else if (!previousWriter) {
           data[key] = clone(payload[key]);
           writers[writerKey] = { operationId: 'baseline:' + baseline.deviceId, deviceId: baseline.deviceId };
-        } else if (previousWriter.deviceId && previousWriter.deviceId !== baseline.deviceId) {
+        } else if (!baselineConflictedKeys[writerKey] && previousWriter.deviceId && previousWriter.deviceId !== baseline.deviceId) {
           writers[writerKey] = { operationId: 'baseline:shared', deviceId: null, shared: true };
         }
       });
