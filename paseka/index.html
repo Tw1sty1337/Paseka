@@ -2634,7 +2634,7 @@ if(id){var h=data.hives.find(function(x){return x.id===id;});if(h)Object.assign(
 if(!save())return;closeModal();renderHives();renderDream();toast('Улей сохранён');
 }
 async function deleteHive(id){
- if(!confirm('Удалить улей и все его осмотры, обработки и фото? Это нельзя отменить.'))return;
+ if(!confirm('Удалить улей и все связанные осмотры, проверки здоровья, обработки, историю матки и фото? Это нельзя отменить.'))return;
  var removedIds=data.inspections.filter(function(i){return i.hiveId===id;}).map(function(i){return i.id;});
  data.hives=data.hives.filter(function(x){return x.id!==id;});
  data.inspections=data.inspections.filter(function(i){return i.hiveId!==id;});
@@ -3115,7 +3115,7 @@ function saveSale(){
  if(editingSaleId){var s=data.sales.find(function(x){return x.id===editingSaleId;});if(s)Object.assign(s,r);}
  else{r.id='s'+Math.random().toString(36).substr(2,9);data.sales.push(r);}
  if(!save())return;
- closeSaleModal();renderSales();renderFin();renderSeasonTotals();renderDream();
+ closeSaleModal();renderSales();renderHarvest();renderFin();renderSeasonTotals();renderDream();
  refreshClientsViews();
  toast('Продажа сохранена');
 }
@@ -3123,7 +3123,7 @@ function deleteSale(id){
  if(!confirm('Удалить продажу?'))return;
  data.sales=data.sales.filter(function(s){return s.id!==id;});
  if(!save())return;
- renderSales();renderFin();renderSeasonTotals();renderDream();
+ renderSales();renderHarvest();renderFin();renderSeasonTotals();renderDream();
  refreshClientsViews();
  toast('Удалено');
 }
@@ -4048,7 +4048,7 @@ function harvestSaleCode(id){var batch=(data.harvestBatches||[]).find(function(x
 function fillSaleHarvestOptions(selectedId){
  var select=document.getElementById('saleHarvestBatch');if(!select)return;
  select.innerHTML='';var none=document.createElement('option');none.value='';none.textContent='Без привязки к партии';select.appendChild(none);
- (data.harvestBatches||[]).slice().sort(function(a,b){return String(a.date||'')<String(b.date||'')?1:-1;}).forEach(function(batch){
+ (data.harvestBatches||[]).slice().sort(function(a,b){return String(a.date||'')===String(b.date||'')?0:(String(a.date||'')<String(b.date||'')?1:-1);}).forEach(function(batch){
   var available=harvestAvailableKg(batch,editingSaleId);if(available<=0.0001&&batch.id!==selectedId)return;
   var option=document.createElement('option');option.value=batch.id;option.textContent=(batch.code||batch.date)+' · доступно '+fmtNum(available,2)+' кг';select.appendChild(option);
  });
@@ -4691,10 +4691,10 @@ data.inspections.forEach(function(i){var h=data.hives.find(function(x){return x.
 var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-osmotry.csv';a.click();
 }
 function exportSalesCSV(){
-var csv=BOM+'Дата,Покупатель,Количество кг,Цена руб за кг,Сумма,Заметки,Продукт,Телефон клиента,Канал\n';
+var csv=BOM+'Дата,Покупатель,Количество кг,Цена руб за кг,Сумма,Заметки,Продукт,Партия мёда,Телефон клиента,Канал\n';
 (data.sales||[]).forEach(function(s){
  var cl=s.clientId?(data.clients||[]).find(function(c){return c.id===s.clientId;}):null;
- csv+=[csvCell(s.date),csvCell(s.buyer||''),csvCell(s.kg||0),csvCell(s.price||0),csvCell(((Number(s.kg)||0)*(Number(s.price)||0)).toFixed(0)),csvCell(s.notes||''),csvCell(s.product||'Мёд'),csvCell(cl?cl.phone||'':''),csvCell(cl?cl.channel||'':'')].join(',')+'\n';
+ csv+=[csvCell(s.date),csvCell(s.buyer||''),csvCell(s.kg||0),csvCell(s.price||0),csvCell(((Number(s.kg)||0)*(Number(s.price)||0)).toFixed(0)),csvCell(s.notes||''),csvCell(s.product||'Мёд'),csvCell(s.harvestBatchId?harvestSaleCode(s.harvestBatchId):''),csvCell(cl?cl.phone||'':''),csvCell(cl?cl.channel||'':'')].join(',')+'\n';
 });
 var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-prodazhi.csv';a.click();
 }
