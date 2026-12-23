@@ -1902,7 +1902,20 @@ function load(){
 function save(){
  if(!syncApplying)data.updatedAt=new Date().toISOString();
  var ok=false;
- try{localStorage.setItem('paseka5',JSON.stringify(data));ok=true;}catch(e){toast('Не хватает места. Сделайте экспорт и очистите данные');}
+ try{
+  localStorage.setItem('paseka5',JSON.stringify(data));
+  ok=true;
+ }catch(e){
+  /* Restore the last persisted state so a failed save cannot leave unsaved changes on screen. */
+  try{
+   var lastSaved=localStorage.getItem('paseka5');
+   if(lastSaved){
+    var restored=JSON.parse(lastSaved);
+    if(restored&&typeof restored==='object'&&!Array.isArray(restored))data=restored;
+   }
+  }catch(restoreError){}
+  toast('Не хватает места. Сделайте экспорт и очистите данные');
+ }
  if(ok&&!syncApplying)scheduleSync();
  return ok;
 }
@@ -2317,8 +2330,10 @@ async function deleteHive(id){
  data.inspections=data.inspections.filter(function(i){return i.hiveId!==id;});
  data.treatments=data.treatments.filter(function(t){return t.hiveId!==id;});
  updateLastInspections();
+ if(!save())return;
+ /* Photos are removed only after the hive deletion is safely stored. */
  for(var k=0;k<removedIds.length;k++){try{await idbDelPhotos(removedIds[k]);}catch(e){}}
- if(!save())return;renderHives();renderInspections();renderFin();renderSeasonTotals();renderDream();toast('Удалено');
+ renderHives();renderInspections();renderFin();renderSeasonTotals();renderDream();toast('Удалено');
 }
 
 /* Inspections */
@@ -2536,7 +2551,14 @@ function renderInspections(){
  t.appendChild(tr);
  });
 }
-async function deleteInspection(id){if(!confirm('Удалить запись?'))return;data.inspections=data.inspections.filter(function(i){return i.id!==id;});try{await idbDelPhotos(id);}catch(e){}updateLastInspections();if(!save())return;renderInspections();toast('Удалено');}
+async async function deleteInspection(id){
+ if(!confirm('Удалить запись?'))return;
+ data.inspections=data.inspections.filter(function(i){return i.id!==id;});
+ updateLastInspections();
+ if(!save())return;
+ try{await idbDelPhotos(id);}catch(e){}
+ renderInspections();renderFin();renderSeasonTotals();renderCompare();toast('Удалено');
+}
 
 /* Compare/Fin/Data: reuse simplified logic from previous file (same functions names) */
 function initCompareDates(){var f=document.getElementById('cmpFrom');var t=document.getElementById('cmpTo');if(!f.value)f.value=monthsAgoISO(6);if(!t.value)t.value=todayISO();}
