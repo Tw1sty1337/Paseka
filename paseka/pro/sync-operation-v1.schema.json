@@ -74,8 +74,10 @@
                   "weighings",
                   "clients",
                   "honeyOut",
-          "queenEvents",
-        "queenEvents"
+                  "queenEvents",
+                  "queenEvents",
+                  "stockItems",
+                  "stockMoves"
                 ]
               },
               "entityId": {
