@@ -2531,11 +2531,16 @@ async function openPhotosModal(id){
 }
 async function deletePhoto(id,idx){
  var ins=data.inspections.find(function(i){return i.id===id;});if(!ins)return;
- var photos=await idbGetPhotos(id);
+ var originalPhotos=await idbGetPhotos(id);
+ var photos=originalPhotos.slice();
+ if(idx<0||idx>=photos.length)return;
  photos.splice(idx,1);
  try{await idbSetPhotos(id,photos);}catch(e){toast('Не удалось удалить фото');return;}
  ins.photoCount=photos.length;
- if(!save())return;
+ if(!save()){
+  try{await idbSetPhotos(id,originalPhotos);}catch(restoreError){}
+  return;
+ }
  closeModal();renderInspections();openPhotosModal(id);toast('Фото удалено');
 }
 function renderInspections(){
