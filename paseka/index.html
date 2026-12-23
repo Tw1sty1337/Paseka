@@ -883,6 +883,17 @@ table{background:#1b241d!important;color:#f2eddf!important}th{background:#2d392d
  .hive-actions .btn{min-height:40px;font-size:10px!important;padding:8px 9px!important}
 }
 @media(max-width:420px){.modal-actions .btn,#insForm .form-actions .btn{flex:1 1 100%;min-height:46px}}
+
+
+/* Original-style workflow helpers: fast search and compact filters. */
+.hive-search-wrap{margin:8px 0 10px}
+.hive-search-wrap input,.sales-filters input{width:100%;min-width:0;min-height:44px;padding:10px 13px;border:1.5px solid #e3d6bc;border-radius:12px;background:rgba(255,253,248,.96);color:var(--ink);font:inherit;box-shadow:var(--shadow-sm)}
+.hive-search-wrap input:focus,.sales-filters input:focus{outline:3px solid rgba(217,154,43,.2);border-color:var(--gold)}
+.sales-filters{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(150px,1fr) auto;gap:8px;align-items:center;margin:12px 0 8px;padding:10px;border:1px solid rgba(210,190,150,.55);border-radius:15px;background:rgba(255,252,244,.72)}
+.sales-filters .btn{min-height:44px;white-space:nowrap}
+#salesCount{padding-left:3px}
+@media(max-width:560px){.sales-filters{grid-template-columns:1fr 1fr}.sales-filters input[type=search]{grid-column:1/-1}.sales-filters .btn{grid-column:1/-1;width:100%}}
+@media(max-width:360px){.sales-filters{grid-template-columns:1fr}.sales-filters input[type=search]{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -962,6 +973,7 @@ table{background:#1b241d!important;color:#f2eddf!important}th{background:#2d392d
 <section id="page-hives" class="tab">
 <h2 class="page-title">Ульи</h2>
 <div class="hive-owner-tabs" id="hiveOwnerTabs"><button class="active" data-owner="all" onclick="setHiveOwnerFilter('all')">Все</button><button data-owner="mine" onclick="setHiveOwnerFilter('mine')">Мои</button><button data-owner="grandpa" onclick="setHiveOwnerFilter('grandpa')">Деда</button></div>
+<div class="hive-search-wrap"><input id="hiveSearch" type="search" placeholder="Найти улей по названию, месту или матке" oninput="renderHives()" autocomplete="off" aria-label="Поиск ульев"></div>
 <div class="hive-count-line" id="hiveCountLine"></div>
 <div id="backupBanner"></div>
 <button class="btn primary" onclick="openHiveModal()">+ Добавить улей</button>
@@ -1148,6 +1160,8 @@ table{background:#1b241d!important;color:#f2eddf!important}th{background:#2d392d
 </div>
 </div>
 </div>
+<div class="sales-filters"><input id="salesSearch" type="search" placeholder="Покупатель, продукт или заметка" oninput="renderSales()" aria-label="Поиск продаж"><input id="salesMonth" type="month" onchange="renderSales()" aria-label="Фильтр продаж по месяцу"><button class="btn small" type="button" onclick="clearSalesFilters()">Сбросить</button></div>
+<div id="salesCount" class="muted" style="font-size:12px;margin:0 2px 8px"></div>
 <div class="summary" id="salesSummary" style="margin-top:12px"></div>
 <div class="table-wrap">
 <table id="salesTable"><thead><tr><th>Дата</th><th>Покупатель</th><th>Продукт</th><th>Кг</th><th>Цена, ₽/кг</th><th>Сумма, ₽</th><th>Заметки</th><th></th></tr></thead><tbody></tbody></table>
@@ -1679,6 +1693,8 @@ function renderHives(){
  var totalActive=active.length;var mineCount=active.filter(function(h){return h.owner==='mine';}).length;var grandpaCount=totalActive-mineCount;
  var countLine=document.getElementById('hiveCountLine');if(countLine)countLine.textContent='Всего '+totalActive+' · Мои '+mineCount+' · Деда '+grandpaCount;
  if(hiveOwnerFilter==='mine')active=active.filter(function(h){return h.owner==='mine';});else if(hiveOwnerFilter==='grandpa')active=active.filter(function(h){return h.owner!=='mine';});
+ var hiveQuery=normName((document.getElementById('hiveSearch')||{}).value||'');
+ if(hiveQuery)active=active.filter(function(h){return [h.name,h.location,h.type,h.queenBreed,h.queenOrigin].some(function(v){return normName(v).indexOf(hiveQuery)>=0;});});
  var archived=data.hives.filter(function(h){return h.archived===true;});
  function card(h,isArch){
   var insp=data.inspections.filter(function(i){return i.hiveId===h.id;}).sort(function(a,c){return a.date<c.date?1:-1;});
@@ -2360,13 +2376,18 @@ function refreshClientsViews(){
  if(cp&&cp.classList.contains('active'))renderClients();
  if(clientSheetId&&(data.clients||[]).some(function(c){return c.id===clientSheetId;}))openClientDetails(clientSheetId);
 }
+function clearSalesFilters(){var q=document.getElementById('salesSearch'),m=document.getElementById('salesMonth');if(q)q.value='';if(m)m.value='';renderSales();}
 function renderSales(){
 if(!data.sales)data.sales=[];
 var totalKg=0,revenue=0;
 data.sales.forEach(function(s){var kg=Number(s.kg)||0,p=Number(s.price)||0;totalKg+=kg;revenue+=kg*p;});
 document.getElementById('salesSummary').innerHTML='<div class="sumcard"><span class="val">'+totalKg.toFixed(1)+'</span><span class="lab">Продано, кг</span></div><div class="sumcard"><span class="val">'+revenue.toFixed(0)+' ₽</span><span class="lab">Выручка, ₽</span></div><div class="sumcard"><span class="val">'+(totalKg?(revenue/totalKg).toFixed(0):'0')+' ₽</span><span class="lab">Средняя цена, ₽/кг</span></div>';
 var t=document.querySelector('#salesTable tbody');t.innerHTML='';
-data.sales.slice().sort(function(a,b){return a.date<b.date?1:-1;}).forEach(function(s){var tr=document.createElement('tr');tr.innerHTML='<td>'+fd(s.date)+'</td><td>'+esc(s.buyer||'—')+'</td><td>'+esc(s.product||'Мёд')+'</td><td>'+s.kg+'</td><td>'+s.price+'</td><td>'+((Number(s.kg)||0)*(Number(s.price)||0)).toFixed(0)+'</td><td>'+esc(s.notes||'')+'</td><td><button class="btn small" onclick="openSaleModal(\''+s.id+'\')">✎</button> <button class="btn small danger" onclick="deleteSale(\''+s.id+'\')">×</button></td>';t.appendChild(tr);});
+var query=normName((document.getElementById('salesSearch')||{}).value||'');
+var month=(document.getElementById('salesMonth')||{}).value||'';
+var filtered=data.sales.slice().filter(function(x){var text=[x.buyer,x.product,x.notes,x.date].map(normName).join(' ');return (!query||text.indexOf(query)>=0)&&(!month||String(x.date||'').slice(0,7)===month);}).sort(function(a,b){return a.date<b.date?1:-1;});
+var count=document.getElementById('salesCount');if(count)count.textContent='Показано '+filtered.length+' из '+data.sales.length+' продаж';
+filtered.forEach(function(s){var tr=document.createElement('tr');tr.innerHTML='<td>'+fd(s.date)+'</td><td>'+esc(s.buyer||'—')+'</td><td>'+esc(s.product||'Мёд')+'</td><td>'+s.kg+'</td><td>'+s.price+'</td><td>'+((Number(s.kg)||0)*(Number(s.price)||0)).toFixed(0)+'</td><td>'+esc(s.notes||'')+'</td><td><button class="btn small" onclick="openSaleModal(\''+s.id+'\')">✎</button> <button class="btn small danger" onclick="deleteSale(\''+s.id+'\')">×</button></td>';t.appendChild(tr);});
 }
 
 /* Clients */
