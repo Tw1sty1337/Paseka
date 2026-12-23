@@ -2288,6 +2288,7 @@ function mountPremiumWorkspaces(){
   group.pages.forEach(function(p){var b=document.createElement('button');b.type='button';b.textContent=p[1];b.className=p[0]===tab?'active':'';b.onclick=function(){showTab(p[0])};secondary.appendChild(b)});
  };
  window.__radicalRenderNav('home');
+ var today=document.getElementById('radicalToday');if(today)today.textContent=new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'long',year:'numeric'}).format(new Date());
 }
 mountPremiumWorkspaces();
 
@@ -2296,6 +2297,7 @@ document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('acti
 document.getElementById('page-'+tab).classList.add('active');
 document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active');});
 var navBtn=document.getElementById('nav-'+tab);if(navBtn)navBtn.classList.add('active');
+if(window.__radicalRenderNav)window.__radicalRenderNav(tab);
 var dockTab=tab;if(['calendar','tasks','inspections','treatments','season'].indexOf(tab)>=0)dockTab='work';if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
 document.querySelectorAll('.workspace-subnav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===tab);});
 if(tab==='home')renderDashboard();
