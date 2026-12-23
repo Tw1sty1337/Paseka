@@ -1331,6 +1331,15 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .hive-sub a,.hist-passport a,.client-buy a{color:#ffd36a!important}
 .cal-section h3,.form label,.ctrl-group label{color:#e5c98e!important}
 
+
+/* Compact analytics navigation */
+.analytics-switcher{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.analytics-switcher .analytics-tab-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:48px;padding:10px 8px;border:1px solid #79521d!important;border-radius:13px!important;background:linear-gradient(145deg,#292015,#17110a)!important;color:#f3dfb6!important;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.analytics-switcher .analytics-tab-btn span{font-size:16px}
+.analytics-switcher .analytics-tab-btn.active{background:linear-gradient(135deg,#ffd84d,#ef941b)!important;color:#241607!important;border-color:#ffc629!important;box-shadow:0 5px 14px rgba(219,145,24,.2)}
+.analytics-switcher .analytics-tab-btn:focus-visible{outline:2px solid #ffd45a;outline-offset:2px}
+.analytics-panel-hidden{display:none!important}
+@media(max-width:420px){.analytics-switcher{gap:6px}.analytics-switcher .analytics-tab-btn{flex-direction:column;gap:2px;min-height:54px;padding:7px 4px;font-size:11px}.analytics-switcher .analytics-tab-btn span{font-size:17px}}
 </style>
 </head>
 <body>
@@ -1698,17 +1707,18 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
  </div>
  <div id="analyticsSourceNote" style="font-size:12px;color:var(--muted);margin-top:10px"></div>
 </div>
-<div class="summary" id="analyticsSummary"></div>
-<div class="card" style="margin-bottom:12px">
+<div class="analytics-switcher" id="analyticsSectionTabs" role="group" aria-label="Разделы аналитики"><button type="button" class="analytics-tab-btn active" data-analytics-tab="harvest" aria-pressed="true" onclick="setAnalyticsSection('harvest')"><span>🍯</span> Медосбор</button><button type="button" class="analytics-tab-btn" data-analytics-tab="finance" aria-pressed="false" onclick="setAnalyticsSection('finance')"><span>💰</span> Финансы</button><button type="button" class="analytics-tab-btn" data-analytics-tab="sales" aria-pressed="false" onclick="setAnalyticsSection('sales')"><span>🛒</span> Продажи</button></div>
+<div class="summary" id="analyticsSummary" data-analytics-panel="harvest"></div>
+<div class="card analytics-panel" data-analytics-panel="harvest" style="margin-bottom:12px">
  <div style="font-weight:750;margin-bottom:4px">Динамика откачки по месяцам</div>
  <div style="font-size:12px;color:var(--muted)">Чистый вес мёда, выбранный сезон</div>
  <div class="chart-box" style="margin-top:8px"><canvas id="analyticsMonthlyChart" style="height:220px"></canvas><div id="analyticsChartEmpty" hidden style="padding:28px 8px;text-align:center;color:var(--muted);font-size:13px">В этом сезоне пока нет записей об откачке.</div></div>
 </div>
-<div class="card" style="margin-bottom:12px">
+<div class="card analytics-panel" data-analytics-panel="harvest" style="margin-bottom:12px">
  <div style="font-weight:750;margin-bottom:4px">Ориентир на следующий сезон</div>
  <div id="analyticsForecast" style="font-size:13px;color:var(--muted);line-height:1.6"></div>
 </div>
-<div class="card" style="margin-bottom:12px">
+<div class="card analytics-panel" data-analytics-panel="sales" style="margin-bottom:12px">
  <div style="font-weight:750;margin-bottom:4px">Структура продаж и покупатели</div>
  <div style="font-size:12px;color:var(--muted);line-height:1.5">Показывает продажи всех продуктов за выбранный год. Покупатели объединяются по карточке клиента, а если карточка не привязана — по имени в журнале продаж.</div>
  <div class="summary" id="analyticsSalesSummary" style="margin-top:12px"></div>
@@ -1720,7 +1730,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
  <div class="table-wrap"><table id="analyticsCustomersTable" style="min-width:580px"><thead><tr><th>Покупатель</th><th>Покупок</th><th>Объём, кг</th><th>Средний чек, ₽</th><th>Всего, ₽</th><th>Последняя покупка</th></tr></thead><tbody></tbody></table></div>
  <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" onclick="exportSalesAnalyticsCSV()">Экспорт продаж и покупателей CSV</button></div>
 </div>
-<div class="card" style="margin-bottom:12px">
+<div class="card analytics-panel" data-analytics-panel="finance" style="margin-bottom:12px">
  <div style="font-weight:750;margin-bottom:4px">Денежный поток пасеки</div>
  <div style="font-size:12px;color:var(--muted);line-height:1.5">Сумма всех записанных продаж минус расходы из журнала. Это денежный результат по внесённым операциям, а не бухгалтерская прибыль: неоплаченные счета, личные изъятия и стоимость собственного труда здесь отдельно не учитываются.</div>
  <div class="summary" id="analyticsCashSummary" style="margin-top:12px"></div>
@@ -1733,7 +1743,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
  <div class="table-wrap"><table id="analyticsExpenseCategoryTable" style="min-width:360px"><thead><tr><th>Категория</th><th>Операций</th><th>Сумма, ₽</th><th>Доля расходов</th></tr></thead><tbody></tbody></table></div>
  <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" onclick="exportCashflowAnalyticsCSV()">Экспорт денежного потока CSV</button></div>
 </div>
-<div class="card" style="margin-bottom:12px">
+<div class="card analytics-panel" data-analytics-panel="finance" style="margin-bottom:12px">
  <div style="font-weight:750;margin-bottom:4px">Экономика фасованной продукции</div>
  <div style="font-size:12px;color:var(--muted);line-height:1.5">Продажи готовых банок учитываются по дате продажи, выпуск — по дате фасовки. Себестоимость и валовая прибыль показываются только там, где сохранён полный снимок затрат.</div>
  <div class="summary" id="analyticsPackagingSummary" style="margin-top:12px"></div>
@@ -1744,16 +1754,16 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
  <div class="table-wrap"><table id="analyticsPackagingTable" style="min-width:760px"><thead><tr><th>Формат</th><th>Выпущено, шт.</th><th>Продано, шт.</th><th>Списано, шт.</th><th>Выручка, ₽</th><th>Себестоимость продаж, ₽</th><th>Валовая прибыль, ₽</th></tr></thead><tbody></tbody></table></div>
  <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" onclick="exportPackagingAnalyticsCSV()">Экспорт экономики фасовки CSV</button></div>
 </div>
-<div class="card" style="margin-bottom:12px">
+<div class="card analytics-panel" data-analytics-panel="harvest" style="margin-bottom:12px">
  <div style="font-weight:750;margin-bottom:8px">Продуктивность по ульям</div>
  <div class="table-wrap"><table id="analyticsHiveTable" style="min-width:560px"><thead><tr><th>Улей / источник</th><th>Записей</th><th>Мёд, кг</th><th>Среднее, кг</th><th>Доля</th></tr></thead><tbody></tbody></table></div>
 </div>
-<div class="card" style="margin-bottom:12px">
+<div class="card analytics-panel" data-analytics-panel="harvest" style="margin-bottom:12px">
  <div style="font-weight:750;margin-bottom:8px">Результат по медоносам</div>
  <div id="analyticsSourceEmpty" hidden style="font-size:13px;color:var(--muted)">В старых осмотрах медонос отдельно не фиксировался. Для этой разбивки используй партии медосбора.</div>
  <div class="table-wrap"><table id="analyticsNectarTable" style="min-width:420px"><thead><tr><th>Медонос / взяток</th><th>Записей</th><th>Мёд, кг</th><th>Доля</th></tr></thead><tbody></tbody></table></div>
 </div>
-<div style="display:flex;gap:8px;flex-wrap:wrap">
+<div class="analytics-panel" data-analytics-panel="harvest" style="display:flex;gap:8px;flex-wrap:wrap">
  <button class="btn" onclick="exportHarvestAnalyticsCSV()">Экспорт аналитики CSV</button>
  <button class="btn" onclick="showTab('harvest')">Открыть партии медосбора →</button>
 </div>
@@ -4444,6 +4454,29 @@ function exportPackagingAnalyticsCSV(){
  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-ekonomika-fasovki-'+year+'.csv';a.click();URL.revokeObjectURL(a.href);
 }
 
+var analyticsActiveSection='harvest';
+function setAnalyticsSection(section){
+ var allowed=['harvest','finance','sales'];
+ if(allowed.indexOf(section)<0)section='harvest';
+ analyticsActiveSection=section;
+ document.querySelectorAll('#page-analytics [data-analytics-panel]').forEach(function(panel){
+  panel.classList.toggle('analytics-panel-hidden',panel.getAttribute('data-analytics-panel')!==section);
+ });
+ document.querySelectorAll('#analyticsSectionTabs [data-analytics-tab]').forEach(function(button){
+  var active=button.getAttribute('data-analytics-tab')===section;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-pressed',active?'true':'false');
+ });
+ var year=(document.getElementById('analyticsYear')||{}).value||String(new Date().getFullYear());
+ if(section==='harvest'){
+  var source=(document.getElementById('analyticsSource')||{}).value||'batches';
+  var records=harvestAnalyticsRecords(source).filter(function(record){return record.year===year;});
+  drawHarvestAnalyticsChart(analyticsMonthlySeries(records,year));
+ }else if(section==='finance'){
+  drawCashflowAnalyticsChart(analyticsCashflowRows(year).months);
+  drawPackagingAnalyticsRevenueChart(analyticsPackagingRows(year).sales);
+ }
+}
 function renderAnalytics(){
  var sourceEl=document.getElementById('analyticsSource'),yearEl=document.getElementById('analyticsYear');
  if(!sourceEl||!yearEl)return;
@@ -4505,6 +4538,7 @@ function renderAnalytics(){
    forecast.innerHTML='<b style="font-size:20px;color:var(--gold)">'+fmtNum(avg,1)+' кг</b><div>Среднее по '+history.length+' предыдущим сезонам ('+history.map(function(item){return item.year+': '+fmtNum(item.kg,1)+' кг';}).join(' · ')+'). Исторический диапазон: '+fmtNum(low,1)+'–'+fmtNum(high,1)+' кг.</div><div style="margin-top:5px">Это ориентир по твоим записям, а не обещание урожая: фактический результат зависит от погоды, силы семей, медоносов и условий взятка.</div>';
   }
  }
+ setAnalyticsSection(analyticsActiveSection);
 }
 function exportHarvestAnalyticsCSV(){
  var source=(document.getElementById('analyticsSource')||{}).value||'batches';
