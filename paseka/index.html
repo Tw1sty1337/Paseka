@@ -1555,6 +1555,60 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(49,94,251,.12)!im
 @media(min-width:900px) and (max-width:1150px){.app-shell{grid-template-columns:195px minmax(0,1fr)!important;gap:22px!important}.box{padding-left:22px!important;padding-right:22px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
+<style id="paseka-v52-field-workspace">
+/* v52 — new operational screens */
+#page-hives .section-hero-head,#page-work .reference-page-head{display:none!important}
+#page-hives .hive-toolbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;padding:13px 0!important;margin:0 0 14px!important;border-bottom:1px solid var(--p-line)!important}
+#page-hives .hive-owner-tabs{display:flex!important;gap:5px!important;padding:4px!important;border-radius:10px!important;background:#e8ebf0!important}
+#page-hives .hive-owner-tabs button{min-height:34px!important;padding:0 13px!important;border:0!important;border-radius:7px!important;background:transparent!important;color:#667083!important;font-size:10px!important;font-weight:800!important}
+#page-hives .hive-owner-tabs button.active{background:#fff!important;color:var(--p-blue)!important;box-shadow:0 2px 5px rgba(20,27,40,.08)!important}
+#page-hives .hive-add-action,.field-add-button{min-height:40px!important;padding:0 15px!important;border:0!important;border-radius:9px!important;background:var(--p-blue)!important;color:white!important;font-size:11px!important;font-weight:850!important}
+#page-hives .hive-count-line{display:flex!important;align-items:center!important;gap:8px!important;margin:0 0 14px!important;color:#747d8c!important;font-size:11px!important}
+.hive-total-number{font-size:22px;font-weight:900;color:var(--p-ink);letter-spacing:-1px}
+.hive-count-split{display:flex;align-items:center;gap:6px;margin-left:auto;color:#7d8593;font-size:10px}
+.hive-count-split b{color:var(--p-ink);font-size:12px}.hive-count-split i{width:1px;height:13px;background:#d6dae1;margin:0 5px}
+.apiary-command{display:grid;grid-template-columns:minmax(180px,1fr) auto;gap:15px 24px;align-items:center;margin:0 0 22px;padding:23px 25px;border:1px solid #293247;border-radius:17px;background:#1b2333;color:#fff;box-shadow:0 12px 26px rgba(20,29,48,.1)}
+.apiary-command-copy .eyebrow,.eyebrow{display:block;color:#718aff;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.apiary-command-copy h3{margin:7px 0 3px;color:#fff;font-size:20px;letter-spacing:-.6px}.apiary-command-copy p{margin:0;color:#aeb8cb;font-size:11px}
+.apiary-command-stats{display:flex;gap:28px}.apiary-command-stats>div{display:flex;flex-direction:column;gap:3px;min-width:68px}.apiary-command-stats b{font-size:27px;line-height:1;color:#fff;letter-spacing:-1px}.apiary-command-stats span{font-size:9px;color:#aeb8cb}.apiary-command-stats .attention b{color:#ffb16c}
+.apiary-command-foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding-top:13px;border-top:1px solid rgba(255,255,255,.12);color:#aeb8cb;font-size:9px}.apiary-command-foot span{display:flex;align-items:center;gap:8px}.apiary-command-foot i{width:7px;height:7px;border-radius:50%;background:#42c88b}.apiary-command-foot button{min-height:30px;padding:0 11px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(255,255,255,.08);color:#fff;font-size:10px;font-weight:800}
+.field-hive-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important}
+.field-hive-card{min-width:0;padding:17px!important;border:1px solid var(--p-line)!important;border-radius:15px!important;background:#fff!important;box-shadow:0 4px 14px rgba(25,32,46,.035)!important;transition:transform .16s,border-color .16s,box-shadow .16s}
+.field-hive-card:hover{transform:translateY(-2px);border-color:#cbd4f5!important;box-shadow:0 10px 24px rgba(25,32,46,.07)!important}
+.field-card-top{display:flex;align-items:center;gap:11px;min-width:0}
+.field-hive-index{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:11px;background:#e9edff;color:var(--p-blue);font-size:13px;font-weight:900}
+.field-card-heading{min-width:0;flex:1}.field-card-heading>span{display:block;color:#8c94a2;font-size:8px;font-weight:900;letter-spacing:1.2px}.field-card-heading h3{margin:3px 0 0;color:var(--p-ink);font-size:17px;letter-spacing:-.5px;overflow-wrap:anywhere}
+.field-card-tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.field-tag{padding:4px 7px;border-radius:5px;background:#eef1ff;color:#526ce0;font-size:8px;font-weight:850}.field-tag.muted{background:#f0f1f3;color:#747d8b}
+.field-card-status{display:flex;align-items:center;gap:7px;margin:14px 0 12px;color:#667182;font-size:10px;font-weight:750}.field-card-status i{width:7px;height:7px;border-radius:50%;background:#9ba3b0}.field-card-status.good i{background:#28a875;box-shadow:0 0 0 3px #e5f5ed}.field-card-status.warn i{background:#e68b3e;box-shadow:0 0 0 3px #fff0e3}
+.field-card-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:13px 0;border-top:1px solid #edf0f3;border-bottom:1px solid #edf0f3}
+.field-card-metrics>div{min-width:0;display:flex;flex-direction:column;gap:5px}.field-card-metrics span{font-size:8px;font-weight:850;letter-spacing:.5px;color:#929aa8}.field-card-metrics b{font-size:12px;color:#202736;overflow-wrap:anywhere}
+.field-card-meta{min-height:26px;padding-top:10px;color:#858d9b;font-size:9px;line-height:1.5}.field-weight-line{margin-top:8px;padding:8px 10px;border-radius:7px;background:#f4f6fa;color:#687386;font-size:9px}.field-weight-line b{color:var(--p-ink)}
+.field-card-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}.field-action{min-height:30px;padding:0 9px;border:1px solid #e2e6ec;border-radius:7px;background:#f8f9fb;color:#596476;font-size:9px;font-weight:800}.field-action:first-child{color:var(--p-blue);border-color:#dce3ff;background:#f1f4ff}.field-action.danger{color:#b56a59;background:#fff8f6;border-color:#f2e3df}
+.field-empty{grid-column:1/-1;padding:42px 20px;text-align:center;border:1px dashed #cfd5df;border-radius:16px;background:#fafbfc}.field-empty>span{font-size:9px;letter-spacing:1.4px;color:#8b95a6;font-weight:900}.field-empty h3{margin:10px 0 4px;font-size:20px}.field-empty p{color:#788292;font-size:11px}
+#archiveWrap{margin-top:18px}#archiveGrid{margin-top:12px}
+.ops-page-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:0 0 22px;padding-bottom:20px;border-bottom:1px solid var(--p-line)}
+.ops-page-intro h2{margin:6px 0 5px;font-size:clamp(29px,3.5vw,42px);line-height:1.05;letter-spacing:-1.6px}.ops-page-intro p{margin:0;color:var(--p-muted);font-size:12px}
+.ops-date-card{display:flex;flex-direction:column;gap:5px;padding:12px 15px;border:1px solid var(--p-line);border-radius:10px;background:#fff}.ops-date-card small{color:#9299a6;font-size:8px;font-weight:900;letter-spacing:1px}.ops-date-card b{font-size:12px;text-transform:capitalize}
+.ops-action-grid{display:grid;grid-template-columns:1.25fr repeat(3,minmax(0,1fr));gap:11px;margin-bottom:17px}
+.ops-action-grid button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:145px;padding:17px;border:1px solid var(--p-line);border-radius:14px;background:#fff;text-align:left;color:var(--p-ink);box-shadow:0 4px 14px rgba(25,32,46,.035)}
+.ops-action-grid button>span{margin-bottom:14px;color:var(--p-blue);font-size:11px;font-weight:900;letter-spacing:.8px}.ops-action-grid button>b{font-size:13px}.ops-action-grid button>small{margin-top:4px;color:#858d9b;font-size:9px}.ops-action-grid button>i{margin-top:12px;color:var(--p-blue);font-size:9px;font-style:normal;font-weight:850}
+.ops-action-grid button.ops-action-main{background:var(--p-blue);border-color:var(--p-blue);color:#fff;box-shadow:0 10px 22px rgba(49,94,251,.17)}.ops-action-grid button.ops-action-main>span,.ops-action-grid button.ops-action-main>i{color:#dce4ff}.ops-action-grid button.ops-action-main>small{color:#d0d9ff}.ops-action-symbol{font-size:23px!important}
+.ops-work-columns{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(230px,.65fr);gap:13px}
+.ops-panel{padding:20px;border:1px solid var(--p-line);border-radius:15px;background:#fff;box-shadow:0 4px 14px rgba(25,32,46,.035)}
+.ops-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.ops-panel-head h3,.ops-season-panel h3{margin:5px 0 0;font-size:18px;letter-spacing:-.5px}.ops-panel-head button{border:0;background:transparent;color:var(--p-blue);font-size:10px;font-weight:850}
+.work-task-summary{display:flex;align-items:baseline;gap:8px;padding:10px 12px;margin-bottom:8px;border-radius:9px;background:#f3f5f9}.work-task-summary b{font-size:24px;letter-spacing:-1px}.work-task-summary span{font-size:10px;color:#6e7889}.work-task-summary em{margin-left:auto;font-size:9px;font-style:normal;color:#8b94a2}
+.work-task-row{display:flex;align-items:center;gap:10px;padding:12px 3px;border-bottom:1px solid #edf0f3;font-size:11px}.work-task-row:last-child{border-bottom:0}.work-task-row>span:nth-child(2){flex:1}.work-task-row small{color:#8d96a4;font-size:9px}.work-task-check{color:#98a4bb;font-size:16px}
+.ops-season-panel{background:#1b2333;color:#fff;border-color:#1b2333}.ops-season-panel .eyebrow{color:#91a4ff}.ops-season-panel h3{color:#fff}.ops-season-panel>p{min-height:50px;margin:9px 0 15px;color:#b7c0d0;font-size:11px;line-height:1.6}.ops-season-links{display:flex;flex-direction:column}.ops-season-links button{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border:0;border-top:1px solid rgba(255,255,255,.12);background:transparent;color:#e3e8f2;text-align:left;font-size:10px}.ops-season-links b{color:#8fa3ff}
+@media(max-width:900px){
+ #page-hives .hive-toolbar{align-items:stretch;flex-direction:column}.hive-add-action{width:100%}
+ .apiary-command{grid-template-columns:1fr;padding:18px;gap:15px}.apiary-command-stats{justify-content:space-between;gap:10px}.apiary-command-stats b{font-size:23px}.apiary-command-foot{gap:10px;flex-wrap:wrap}
+ .field-hive-grid{grid-template-columns:1fr!important}.field-hive-card{padding:14px!important}
+ .ops-page-intro{align-items:flex-start;flex-direction:column}.ops-date-card{width:100%}
+ .ops-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ops-action-grid button{min-height:125px;padding:14px}.ops-action-grid button.ops-action-main{grid-column:1/-1;min-height:120px}
+ .ops-work-columns{grid-template-columns:1fr}.ops-panel{padding:16px}
+}
+@media(max-width:380px){.field-card-metrics{gap:4px}.field-card-metrics span{font-size:7px}.field-card-metrics b{font-size:11px}.field-card-actions{gap:4px}.field-action{padding:0 7px;font-size:8px}}
+</style>
 </head>
 <body>
 <div class="box">
@@ -1637,21 +1691,22 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(49,94,251,.12)!im
 </section>
 
 <section id="page-work" class="tab">
- <div class="reference-page-head"><div><small>ПЛАНИРОВАНИЕ ПАСЕКИ</small><h2>Работа</h2><p>Календарь, осмотры и задачи — всё, что нужно сделать на пасеке.</p></div><span class="ref-head-icon">▦</span></div>
- <div class="work-month-card"><div><small>ТЕКУЩИЙ МЕСЯЦ</small><h3 id="workMonthTitle">План работ</h3></div><button class="ref-arrow-btn" onclick="showTab('calendar')">Открыть календарь ↗</button></div>
- <div class="work-shortcuts">
-  <button onclick="showTab('inspections')"><span>⌕</span><b>Осмотры</b><small>Журнал семей</small></button>
-  <button onclick="showTab('treatments')"><span>✚</span><b>Обработки</b><small>Здоровье пчёл</small></button>
-  <button onclick="showTab('tasks')"><span>✓</span><b>Задачи</b><small>Список дел</small></button>
-  <button onclick="showTab('season')"><span>❄</span><b>Зимовка</b><small>Итоги сезона</small></button>
+ <div class="ops-page-intro"><div><span class="eyebrow">FIELD OPERATIONS / TODAY</span><h2>Рабочий день</h2><p>Все текущие дела пасеки — в одном рабочем пространстве.</p></div><div class="ops-date-card"><small>ТЕКУЩИЙ ПЕРИОД</small><b id="workMonthTitle">План работ</b></div></div>
+ <div class="ops-action-grid">
+  <button class="ops-action-main" onclick="openQuickInspect()"><span class="ops-action-symbol">＋</span><b>Быстрый осмотр</b><small>Зафиксировать состояние семьи</small><i>Открыть →</i></button>
+  <button onclick="openInspectionModal()"><span>01</span><b>Полный осмотр</b><small>Все параметры и заметки</small></button>
+  <button onclick="openTreatmentModal()"><span>02</span><b>Обработка</b><small>Профилактика и контроль</small></button>
+  <button onclick="openTaskModal()"><span>03</span><b>Новая задача</b><small>Добавить дело в план</small></button>
  </div>
- <div class="reference-panel"><div class="ref-panel-head"><h3>Задачи на сегодня</h3><button onclick="showTab('tasks')">Все задачи →</button></div><div id="workTaskPreview"></div></div>
- <div class="work-tip"><span>🐝</span><div><b>Совет для пасеки</b><p id="workTipText">Регулярно осматривай семьи и записывай изменения сразу после работы.</p></div></div>
- <div class="reference-panel"><div class="ref-panel-head"><h3>Быстрые действия</h3></div><div class="work-actions"><button onclick="openQuickInspect()">⚡ Быстрый осмотр</button><button onclick="openInspectionModal()">＋ Новый осмотр</button><button onclick="openTreatmentModal()">＋ Обработка</button><button onclick="showTab('calendar')">▦ Календарь сезона</button></div></div>
+ <div class="ops-work-columns">
+  <div class="ops-panel ops-tasks-panel"><div class="ops-panel-head"><div><span class="eyebrow">TASK CONTROL</span><h3>Очередь работ</h3></div><button onclick="showTab('tasks')">Все задачи ↗</button></div><div id="workTaskPreview"></div></div>
+  <div class="ops-panel ops-season-panel"><span class="eyebrow">SEASON GUIDE</span><h3>Ритм сезона</h3><p id="workTipText">Регулярно осматривай семьи и записывай изменения сразу после работы.</p><div class="ops-season-links"><button onclick="showTab('calendar')">Календарь сезона <b>↗</b></button><button onclick="showTab('season')">Итоги зимовки <b>↗</b></button><button onclick="showTab('inspections')">Журнал осмотров <b>↗</b></button></div></div>
+ </div>
 </section>
 
 <section id="page-hives" class="tab">
  <div class="section-hero-head"><div><span>УПРАВЛЕНИЕ ПАСЕКОЙ</span><h2>Мои ульи</h2><p>Семьи, состояние и история каждой семьи в одном месте.</p></div><div class="section-head-emoji">🏡</div></div>
+ <div id="apiaryCommand" class="apiary-command"></div>
  <div class="hive-toolbar"><div class="hive-owner-tabs" id="hiveOwnerTabs"><button class="active" data-owner="all" onclick="setHiveOwnerFilter('all')">Все</button><button data-owner="mine" onclick="setHiveOwnerFilter('mine')">Мои</button><button data-owner="grandpa" onclick="setHiveOwnerFilter('grandpa')">Деда</button></div><button class="hive-add-action" onclick="openHiveModal()">＋ Добавить улей</button></div>
  <div class="hive-count-line" id="hiveCountLine"></div>
  <div id="backupBanner"></div>
@@ -2382,9 +2437,15 @@ var hiveOwnerFilter='all';
 function setHiveOwnerFilter(owner){hiveOwnerFilter=owner;document.querySelectorAll('#hiveOwnerTabs button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-owner')===owner)});renderHives();}
 function renderWorkHub(){
  var m=document.getElementById('workMonthTitle');if(m){var now=new Date();m.textContent=now.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});}
- var list=document.getElementById('workTaskPreview');if(list){var ts=(data.tasks||[]).filter(function(t){return !t.done;}).slice().sort(function(a,b){return String(a.due||'9999').localeCompare(String(b.due||'9999'));}).slice(0,3);list.innerHTML=ts.length?ts.map(function(t){return '<div class="work-task-row"><span class="work-task-check">○</span><span>'+esc(t.text||'Задача')+'</span><small>'+(t.due?fd(t.due):'Без срока')+'</small></div>';}).join(''):'<div class="work-task-row"><span class="work-task-check">✓</span><span>Открытых задач пока нет</span></div>';}
+ var list=document.getElementById('workTaskPreview');
+ if(list){
+  var today=todayISO(),tasks=(data.tasks||[]).filter(function(t){return !t.done;}).slice().sort(function(a,b){return String(a.due||'9999').localeCompare(String(b.due||'9999'));});
+  var overdue=tasks.filter(function(t){return t.due&&t.due<today;}).length;
+  list.innerHTML='<div class="work-task-summary"><b>'+tasks.length+'</b><span>открытых задач</span><em>'+(overdue?overdue+' просрочено':'Сроки под контролем')+'</em></div>'+(tasks.length?tasks.slice(0,5).map(function(t){return '<div class="work-task-row"><span class="work-task-check">○</span><span>'+esc(t.text||'Задача')+'</span><small>'+(t.due?fd(t.due):'Без срока')+'</small></div>';}).join(''):'<div class="work-task-row"><span class="work-task-check">✓</span><span>Все задачи выполнены. Можно выдохнуть.</span></div>');
+ }
  var tip=document.getElementById('workTipText');if(tip){var tips=['Проверяй силу семей и наличие матки во время осмотра.','После каждой работы записывай результаты — так история пасеки будет точной.','Следи за кормовыми запасами и состоянием семей перед похолоданием.'];tip.textContent=tips[new Date().getMonth()%tips.length];}
 }
+
 function renderFinanceVisual(){
  var rev=(data.sales||[]).reduce(function(a,x){return a+(Number(x.kg)||0)*(Number(x.price)||0);},0),exp=(data.expenses||[]).reduce(function(a,x){return a+(Number(x.amount)||0);},0);
  var a=document.getElementById('financeRevenueHero'),b=document.getElementById('financeProfitHero');if(a)a.textContent=Math.round(rev).toLocaleString('ru-RU')+' ₽';if(b)b.textContent='Расходы '+Math.round(exp).toLocaleString('ru-RU')+' ₽ · Остаток '+Math.round(rev-exp).toLocaleString('ru-RU')+' ₽';
@@ -2413,88 +2474,45 @@ function renderRevenueTrend(){
 
 function renderHives(){
  renderBackupBanner();
- var b=document.getElementById('hivesGrid');var aw=document.getElementById('archiveWrap');
- var active=data.hives.filter(function(h){return h.archived!==true;});
- var totalActive=active.length;var mineCount=active.filter(function(h){return h.owner==='mine';}).length;var grandpaCount=totalActive-mineCount;
- var countLine=document.getElementById('hiveCountLine');if(countLine)countLine.textContent='Всего '+totalActive+' · Мои '+mineCount+' · Деда '+grandpaCount;
- if(hiveOwnerFilter==='mine')active=active.filter(function(h){return h.owner==='mine';});else if(hiveOwnerFilter==='grandpa')active=active.filter(function(h){return h.owner!=='mine';});
- var archived=data.hives.filter(function(h){return h.archived===true;});
+ var b=document.getElementById('hivesGrid'),aw=document.getElementById('archiveWrap');
+ if(!b)return;
+ var all=(data.hives||[]).filter(function(h){return h.archived!==true;});
+ var mine=all.filter(function(h){return h.owner==='mine';}),grandpa=all.filter(function(h){return h.owner!=='mine';});
+ var countLine=document.getElementById('hiveCountLine');
+ if(countLine)countLine.innerHTML='<span class="hive-total-number">'+all.length+'</span><span>семей в работе</span><span class="hive-count-split"><b>'+mine.length+'</b> мои <i></i><b>'+grandpa.length+'</b> деда</span>';
+ var panel=document.getElementById('apiaryCommand');
+ if(panel){
+  var needs=0,unknown=0,healthy=0;
+  all.forEach(function(h){var last=(data.inspections||[]).filter(function(i){return i.hiveId===h.id;}).sort(function(a,c){return a.date<c.date?1:-1;})[0];if(!last)unknown++;else if(last.health==='Хорошо')healthy++;else needs++;});
+  panel.innerHTML='<div class="apiary-command-copy"><span class="eyebrow">FIELD STATUS / LIVE OVERVIEW</span><h3>Состояние хозяйства</h3><p>Обзор семей по последним записям осмотров.</p></div><div class="apiary-command-stats"><div><b>'+healthy+'</b><span>В норме</span></div><div class="'+(needs?'attention':'')+'"><b>'+needs+'</b><span>Требуют внимания</span></div><div><b>'+unknown+'</b><span>Без осмотра</span></div></div><div class="apiary-command-foot"><span><i></i> Данные обновлены по журналу осмотров</span><button onclick="openQuickInspect()">＋ Быстрый осмотр</button></div>';
+ }
+ var active=all;
+ if(hiveOwnerFilter==='mine')active=mine;else if(hiveOwnerFilter==='grandpa')active=grandpa;
+ var archived=(data.hives||[]).filter(function(h){return h.archived===true;});
  function card(h,isArch){
-  var insp=data.inspections.filter(function(i){return i.hiveId===h.id;}).sort(function(a,c){return a.date<c.date?1:-1;});
-  var last=insp[0];
-  var mp=[];if(h.queenYear)mp.push(h.queenYear);if(h.queenMarked==='Да')mp.push('меченая');if(h.queenOrigin&&h.queenOrigin!=='Неизвестно')mp.push(h.queenOrigin);
-  var queenLine=mp.length?mp.join(' · '):'не указана';
-  var badges=h.control?'<span class="hive-badge">⚖ Контрольный</span>':'';
-  var wl=h.control?weightList(h.id):[];
-  var lastW=wl.length?wl[0]:null;
-  var lastWeight=lastW?(String(lastW.weightKg).replace('.',',')+' кг'):null;
-  var honeyVal=last?(String(last.honeyKg).replace('.',',')+' кг'):'—';
-  var thirdK=h.control?'Вес':'Осмотр';
-  var thirdV=h.control?(lastWeight||'—'):(last?fd(last.date):'—');
-  var meta=[];
-  if(h.location)meta.push('📍 '+esc(h.location));
-  if(h.type)meta.push('🏠 '+esc(h.type));
-  if(h.queenBreed)meta.push('🐝 '+esc(h.queenBreed));
-  var actions='';var extra='';
+  var ins=(data.inspections||[]).filter(function(i){return i.hiveId===h.id;}).sort(function(a,c){return a.date<c.date?1:-1;}),last=ins[0];
+  var queen=[];if(h.queenYear)queen.push('Матка '+h.queenYear);if(h.queenMarked==='Да')queen.push('меченая');if(h.queenOrigin&&h.queenOrigin!=='Неизвестно')queen.push(h.queenOrigin);
+  var wl=h.control?weightList(h.id):[],lastW=wl[0]||null,weight=lastW?fmtNum(lastW.weightKg,1)+' кг':'—';
+  var honey=last?fmtNum(last.honeyKg,1)+' кг':'—';
+  var status=!last?'Нет данных':last.health==='Хорошо'?'Состояние хорошее':last.health||'Не указано';
+  var statusClass=!last?'unknown':last.health==='Хорошо'?'good':'warn';
+  var tags=(h.control?'<span class="field-tag">Контрольный</span>':'')+(isArch?'<span class="field-tag muted">Архив</span>':'');
+  var actions='';
   if(isArch){
-   var reason=h.archiveReason||'Другое';var ad=h.archiveDate?fd(h.archiveDate):'—';
-   badges+='<span class="hive-badge arch">🗂 В архиве · '+esc(reason)+' · '+esc(ad)+'</span>';
-   actions='<button class="btn small" onclick="openHiveHistory(\''+h.id+'\')">📜 История</button>'
-    +'<button class="btn small" onclick="unarchiveHive(\''+h.id+'\')">↩ Вернуть</button>'
-    +'<button class="btn small danger" onclick="deleteHive(\''+h.id+'\')">Удалить навсегда</button>';
-   if(h.archiveNote)extra='<div class="hive-note">📝 '+esc(h.archiveNote)+'</div>';
-  } else {
-   actions=(h.control?'<button class="btn small primary" onclick="openWeighModal(\''+h.id+'\')">⚖ Взвесить</button>':'')
-    +'<button class="btn small" onclick="openHiveHistory(\''+h.id+'\')">📜 История</button>'
-    +'<button class="btn small" onclick="openHiveModal(\''+h.id+'\')">✏️ Редактировать</button>'
-    +'<button class="btn small" onclick="openArchiveModal(\''+h.id+'\')">🗂 В архив</button>';
+   actions='<button class="field-action" onclick="openHiveHistory(\''+h.id+'\')">История</button><button class="field-action" onclick="unarchiveHive(\''+h.id+'\')">Вернуть</button><button class="field-action danger" onclick="deleteHive(\''+h.id+'\')">Удалить</button>';
+  }else{
+   actions=(h.control?'<button class="field-action" onclick="openWeighModal(\''+h.id+'\')">Взвесить</button>':'')+'<button class="field-action" onclick="openHiveHistory(\''+h.id+'\')">История</button><button class="field-action" onclick="openHiveModal(\''+h.id+'\')">Изменить</button><button class="field-action danger" onclick="openArchiveModal(\''+h.id+'\')">В архив</button>';
   }
-  var weightBlock='';
-  if(h.control){
-   var wlines=[];var wg=weightGain(h.id);var tw=Number(h.targetWeight)||0;
-   if(wg)wlines.push('<div'+(wg.gain<0?' class="neg"':'')+'>📈 '+fmtSigned(wg.gain)+' кг за '+wg.days+' дн. · '+fmtSigned(wg.perDay)+' кг/сутки</div>');
-   else if(wl.length===1)wlines.push('<div>📈 Пока одно взвешивание</div>');
-   if(tw>0){
-    var twTxt=String(tw).replace('.',',');
-    if(wl.length){var curW=wl[0].weightKg;if(curW>=tw)wlines.push('<div>🎯 ✅ Цель по весу к зиме достигнута ('+fmtNum(curW)+' кг)</div>');else wlines.push('<div>🎯 К зиме: '+fmtNum(curW)+' из '+twTxt+' кг · осталось '+fmtNum(tw-curW)+' кг</div>');}
-    else wlines.push('<div>🎯 Цель к зиме: '+twTxt+' кг</div>');
-   }
-   if(wlines.length)weightBlock='<div class="hive-weight">'+wlines.join('')+'</div>';
-  }
-  return '<article class="hive-card'+(isArch?' archived':'')+'">'
-   +'<div class="hive-photo"><div class="hive-photo-overlay"><span>🐝 '+(h.owner==='mine'?'Моя семья':'Пасека деда')+'</span></div></div><div class="hive-top"><div class="hive-info">'
-   +'<h3 class="hive-name">'+esc(h.name)+badges+'</h3>'
-   +'<div class="hive-sub">'+(meta.length?meta.join(' · '):'Место и тип не указаны')+'</div>'
-   +'</div></div>'
-   +'<div class="hive-grid">'
-   +'<div class="hive-stat"><span class="k">Мёд</span><span class="v">'+honeyVal+'</span></div>'
-   +'<div class="hive-stat"><span class="k">Матка</span><span class="v">'+esc(h.queenYear||'—')+'</span></div>'
-   +'<div class="hive-stat"><span class="k">'+thirdK+'</span><span class="v">'+thirdV+'</span></div>'
-   +'</div>'
-   +'<div class="hive-meta"><span>👑 '+esc(queenLine)+'</span>'
-   +(last?'<span>🗓 '+fd(last.date)+'</span>':'<span>🗓 Осмотров нет</span>')
-   +(h.control&&lastW?'<span>⚖ Взвешивание: '+fd(lastW.date)+'</span>':'')
-   +'</div>'
-   +weightBlock
-   +'<div class="hive-actions">'+actions+'</div>'
-   +extra
-   +'</article>';
+  var location=[h.location,h.type,h.queenBreed].filter(Boolean).map(esc).join(' · ');
+  var weightNote='';
+  if(h.control&&h.targetWeight){var target=Number(h.targetWeight)||0;weightNote='<div class="field-weight-line">Цель к зиме <b>'+fmtNum(target,1)+' кг</b>'+(lastW?' · сейчас '+fmtNum(lastW.weightKg,1)+' кг':'')+'</div>';}
+  return '<article class="field-hive-card'+(isArch?' archived':'')+'"><div class="field-card-top"><div class="field-hive-index">'+(h.owner==='mine'?'M':'D')+'</div><div class="field-card-heading"><span>'+(h.owner==='mine'?'МОЯ СЕМЬЯ':'СЕМЬЯ ДЕДА')+'</span><h3>'+esc(h.name)+'</h3></div><div class="field-card-tags">'+tags+'</div></div><div class="field-card-status '+statusClass+'"><i></i>'+esc(status)+'</div><div class="field-card-metrics"><div><span>МЁД В УЛЬЕ</span><b>'+honey+'</b></div><div><span>ПОСЛЕДНИЙ ОСМОТР</span><b>'+(last?fd(last.date):'Нет записей')+'</b></div><div><span>'+(h.control?'ПОСЛЕДНИЙ ВЕС':'МАТКА')+'</span><b>'+(h.control?weight:esc(h.queenYear||'—'))+'</b></div></div><div class="field-card-meta">'+(location||'Место и тип не указаны')+(queen.length?' · '+esc(queen.join(' · ')):'')+'</div>'+weightNote+'<div class="field-card-actions">'+actions+'</div></article>';
  }
- var activeHtml=active.map(function(h){return card(h,false);}).join('');
- if(!active.length){
-  activeHtml=archived.length?'<div class="empty"><span class="big">🗂</span><b>Активных ульев нет — все в архиве</b><span>Верните улей из архива или добавьте новый.</span><button class="btn primary" onclick="openHiveModal()">+ Добавить улей</button></div>'
-   :'<div class="empty"><span class="big">🏡</span><b>Пока нет ульев</b><span>Добавьте первый улей, чтобы начать вести пасеку.</span><button class="btn primary" onclick="openHiveModal()">+ Добавить улей</button></div>';
- }
- b.innerHTML=activeHtml;
- if(aw){
-  var ahtml='';
-  if(archived.length){
-   ahtml+='<button type="button" class="archive-toggle" onclick="toggleArchive()" aria-expanded="'+(archiveOpen?'true':'false')+'"><span>🗂 Архив ('+archived.length+')</span><span>'+(archiveOpen?'▴':'▾')+'</span></button>';
-   if(archiveOpen)ahtml+='<div id="archiveGrid">'+archived.map(function(h){return card(h,true);}).join('')+'</div>';
-  }
-  aw.innerHTML=ahtml;
- }
+ b.innerHTML=active.length?active.map(function(h){return card(h,false);}).join(''):'<div class="field-empty"><span>01 / EMPTY APIARY</span><h3>Здесь пока нет семей</h3><p>Добавь улей или выбери другую группу.</p><button class="field-add-button" onclick="openHiveModal()">＋ Добавить первый улей</button></div>';
+ if(aw){var html='';if(archived.length){html+='<button type="button" class="archive-toggle" onclick="toggleArchive()" aria-expanded="'+(archiveOpen?'true':'false')+'"><span>Архивированные семьи · '+archived.length+'</span><span>'+(archiveOpen?'−':'+')+'</span></button>';if(archiveOpen)html+='<div id="archiveGrid" class="field-hive-grid">'+archived.map(function(h){return card(h,true);}).join('')+'</div>';}aw.innerHTML=html;}
+ b.classList.add('field-hive-grid');
 }
+
 function toggleArchive(){archiveOpen=!archiveOpen;renderHives();}
 function openArchiveModal(id){
  var h=data.hives.find(function(x){return x.id===id;});if(!h)return;
