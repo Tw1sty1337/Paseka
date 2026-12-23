@@ -78,7 +78,8 @@
                   "queenEvents",
                   "stockItems",
                   "stockMoves",
-                  "healthChecks"
+                  "healthChecks",
+                  "harvestBatches"
                 ]
               },
               "entityId": {
