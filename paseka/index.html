@@ -1439,6 +1439,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
 
 /* v47 — consistent page architecture */
 .section-hero-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:5px 0 19px;padding:20px 22px;border-radius:20px;background:linear-gradient(120deg,#173a29,#244c34);border:1px solid rgba(219,184,101,.2);color:#f5f1e5}.section-hero-head>div>span{font-size:10px;font-weight:900;letter-spacing:1.7px;color:#dfbf6b}.section-hero-head h2{font-size:clamp(25px,4vw,32px);margin:5px 0}.section-hero-head p{margin:0;color:#c5d2c4;font-size:12px}.section-head-emoji{width:60px;height:60px;flex:0 0 60px;border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.09);font-size:29px}.hive-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}.hive-add-action{min-height:46px;padding:0 17px;border:0;border-radius:13px;background:linear-gradient(135deg,#f1d37e,#c99a3f);color:#29351f;font-weight:900;cursor:pointer}.hives-grid-redesign{margin-top:14px}.finance-overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.finance-total-redesign{border-radius:22px;padding:24px}.finance-settings-panel{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px;border-radius:16px;background:var(--card,#183426);border:1px solid var(--border,rgba(255,255,255,.08));margin-top:14px}.finance-settings-panel>div:first-child{display:flex;flex-direction:column;gap:4px}.finance-settings-panel small{color:var(--muted,#9aa99d);font-size:11px}.finance-settings-panel .ctrl-group{max-width:150px}.finance-settings-panel input{width:100%;padding:10px;border-radius:10px}.finance-reminders{margin-top:18px}.finance-reminders h3{margin-bottom:10px}.dream-overview-grid{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.4fr);gap:14px}.dream-overview-grid .dream-ring-card,.dream-overview-grid .dream-hero{margin:0;min-width:0}.dream-season-label{font-size:10px;letter-spacing:1.6px;font-weight:900;color:#e6c36d}.dream-results-panel,.dream-steps-panel,.dream-big-panel,.dream-future-panel{padding:19px;border-radius:18px;background:var(--card,#183426);border:1px solid var(--border,rgba(255,255,255,.08));margin-top:14px}.dream-results-panel h3,.dream-steps-panel h3,.dream-big-panel h3,.dream-future-panel h3{margin:0 0 12px;font-size:17px}.dream-steps-panel .dream-note,.dream-big-panel .dream-note,.dream-future-panel .dream-note{margin:0 0 12px}.dream-results-panel .dream-auto-stats{margin-top:4px}.dream-steps-panel .dream-list{margin-top:10px}.dream-future-panel .dream-future{margin-top:10px}.finance-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}@media(max-width:700px){.section-hero-head{padding:17px;border-radius:17px}.section-head-emoji{width:48px;height:48px;flex-basis:48px;font-size:23px}.hive-toolbar{align-items:stretch}.hive-toolbar .hive-owner-tabs{flex:1}.hive-add-action{width:100%}.finance-overview-grid,.dream-overview-grid{grid-template-columns:1fr}.finance-settings-panel{align-items:flex-start;flex-direction:column}.finance-settings-panel .ctrl-group{width:100%;max-width:none}.dream-overview-grid .dream-ring-card{min-height:150px}}
+
+/* v48 — editorial headers for all working sections */
+#page-inspections>div[style*="display:flex"]:first-of-type,#page-tasks>button.btn.primary:first-of-type,#page-sales>button.btn.primary:first-of-type,#page-expenses>button.btn.primary:first-of-type,#page-clients>button.btn.primary:first-of-type,#page-treatments>button.btn.primary:first-of-type{margin-bottom:13px}#page-inspections .section-hero-head,#page-treatments .section-hero-head,#page-calendar .section-hero-head,#page-tasks .section-hero-head,#page-season .section-hero-head,#page-sales .section-hero-head,#page-clients .section-hero-head,#page-expenses .section-hero-head,#page-data .section-hero-head{margin-bottom:17px}#page-data>p{padding:14px 16px;border-radius:13px;background:var(--card,#183426);color:var(--muted,#9aa99d)!important;border:1px solid var(--border,rgba(255,255,255,.08))}#page-data>div[style*="display:flex"]{padding:16px;border-radius:17px;background:var(--card,#183426);border:1px solid var(--border,rgba(255,255,255,.08))}#page-inspections .table-wrap,#page-sales .table-wrap,#page-expenses .table-wrap{margin-top:14px}
 </style>
 </head>
 <body>
@@ -1545,7 +1548,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
 </section>
 
 <section id="page-inspections" class="tab">
-<h2 class="page-title">Осмотры</h2>
+<div class="section-hero-head"><div><span>ЗАПИСИ ПО СЕМЬЯМ</span><h2>Журнал осмотров</h2><p>История проверок, состояние пчёл и результаты каждого осмотра.</p></div><div class="section-head-emoji">🔍</div></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
 <button class="btn primary" onclick="openInspectionModal()">+ Новый осмотр</button>
 <button class="btn" id="btnQuickInspect" onclick="openQuickInspect()">⚡ Быстрый осмотр</button>
@@ -1582,7 +1585,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
 </section>
 
 <section id="page-treatments" class="tab">
-<h2 class="page-title">Обработки от варроа</h2>
+<div class="section-hero-head"><div><span>ЗДОРОВЬЕ ПАСЕКИ</span><h2>Обработки</h2><p>Контролируй обработки и наблюдай за состоянием семей.</p></div><div class="section-head-emoji">🛡️</div></div>
 <button class="btn primary" onclick="openTreatmentModal()">+ Новая обработка</button>
 <div id="treatmentForm" style="display:none;margin-top:10px">
 <div class="form">
@@ -1621,7 +1624,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
 </section>
 
 <section id="page-calendar" class="tab">
-<h2 class="page-title">Календарь сезона</h2>
+<div class="section-hero-head"><div><span>ПЛАН ПО МЕСЯЦАМ</span><h2>Календарь сезона</h2><p>Подсказки и сезонные работы с учётом погоды и региона.</p></div><div class="section-head-emoji">🗓️</div></div>
 <p style="color:#666;font-size:13px;margin:0 0 12px">Что происходит в улье и какие работы характерны для каждого месяца. Текст — общие рекомендации, сроки зависят от региона и погоды.</p>
 <select id="calendarMonth" onchange="renderCalendar()" style="display:none">
 <option value="1">Январь</option><option value="2">Февраль</option><option value="3">Март</option><option value="4">Апрель</option><option value="5">Май</option><option value="6">Июнь</option><option value="7">Июль</option><option value="8">Август</option><option value="9">Сентябрь</option><option value="10">Октябрь</option><option value="11">Ноябрь</option><option value="12">Декабрь</option>
@@ -1630,7 +1633,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
 </section>
 
 <section id="page-tasks" class="tab">
-<h2 class="page-title">Сезонные задачи</h2>
+<div class="section-hero-head"><div><span>ПЛАН РАБОТ</span><h2>Задачи пасеки</h2><p>Собирай дела в одном списке и отмечай выполненное.</p></div><div class="section-head-emoji">✓</div></div>
 <button class="btn primary" onclick="openTaskModal()">+ Добавить задачу</button>
 <div id="taskForm" style="display:none;margin-top:10px">
 <div class="form">
@@ -1650,7 +1653,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
 </section>
 
 <section id="page-season" class="tab">
-<h2 class="page-title">Итоги сезона</h2>
+<div class="section-hero-head"><div><span>РЕЗУЛЬТАТЫ И СТАТИСТИКА</span><h2>Итоги сезона</h2><p>Сводка по мёду, семьям, зимовке и результатам года.</p></div><div class="section-head-emoji">🌼</div></div>
 <div class="controls" style="margin-bottom:15px">
 <div class="ctrl-group"><label>Год</label><select id="seasonYear" onchange="renderSeasonTotals()" style="width:100%;padding:10px;font-size:16px"></select></div>
 </div>
@@ -1704,7 +1707,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
 </section>
 
 <section id="page-sales" class="tab">
-<h2 class="page-title">Продажи</h2>
+<div class="section-hero-head"><div><span>УЧЁТ ПРОДАЖ</span><h2>Продажи мёда и продукции</h2><p>Записывай продажи, покупателей и реальную выручку.</p></div><div class="section-head-emoji">🍯</div></div>
 <button class="btn primary" onclick="openSaleModal()">+ Новая продажа</button>
 <div id="saleForm" style="display:none;margin-top:10px">
 <div class="form">
@@ -1727,7 +1730,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
 </section>
 
 <section id="page-clients" class="tab">
-<h2 class="page-title">Покупатели</h2>
+<div class="section-hero-head"><div><span>КЛИЕНТСКАЯ БАЗА</span><h2>Покупатели</h2><p>Контакты, история покупок и постоянные клиенты.</p></div><div class="section-head-emoji">👥</div></div>
 <button class="btn primary" onclick="openClientModal()">+ Добавить покупателя</button>
 <div class="summary" id="clientsSummary" style="margin-top:12px"></div>
 <div class="controls" style="margin-bottom:12px">
@@ -1739,7 +1742,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
 </section>
 
 <section id="page-expenses" class="tab">
-<h2 class="page-title">Расходы</h2>
+<div class="section-hero-head"><div><span>УЧЁТ ЗАТРАТ</span><h2>Расходы пасеки</h2><p>Фиксируй расходы, чтобы видеть реальную экономику пасеки.</p></div><div class="section-head-emoji">🧾</div></div>
 <button class="btn primary" onclick="openExpenseModal()">+ Новый расход</button>
 <div id="expenseForm" style="display:none;margin-top:10px">
 <div class="form">
@@ -1784,7 +1787,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
 </section>
 
 <section id="page-data" class="tab">
-<h2 class="page-title">Настройки</h2>
+<div class="section-hero-head"><div><span>РЕЗЕРВНЫЕ КОПИИ</span><h2>Данные и настройки</h2><p>Экспорт, импорт, синхронизация и управление данными.</p></div><div class="section-head-emoji">⚙️</div></div>
 <p style="color:#666;font-size:13px">Данные только в этом браузере. Экспортируйте JSON для переноса на другое устройство.</p>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
 <button class="btn primary" onclick="exportJSON()">Экспорт JSON</button>
