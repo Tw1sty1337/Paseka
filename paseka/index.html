@@ -3328,7 +3328,7 @@ function deleteQueenEvent(id){
 }
 function renderQueens(){
  if(!Array.isArray(data.queenEvents))data.queenEvents=[];
- var events=data.queenEvents.slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''))?-1:1;});
+ var events=data.queenEvents.slice().sort(function(a,b){return String(a.date||'')<String(b.date||'')?1:-1;});
  var hives=(data.hives||[]).filter(function(h){return h.archived!==true;});
  var withProfile=hives.filter(function(h){return !!(h.queenYear||h.queenBreed||h.queenOrigin&&h.queenOrigin!=='Неизвестно');}).length;
  var latest=events.length?events[0]:null;
@@ -4070,7 +4070,7 @@ reader.onload=function(e){
   updateLastInspections();
   if(!save()){restorePhotosAndAbort();toast('Не удалось сохранить импорт. Старые данные восстановлены');return;}
   if(idbDb){var keepPhotoIds=new Set(photoIns.map(function(ins){return ins.id;}));idbPrunePhotoRecords(keepPhotoIds).catch(function(){});}
-  closeModal();renderHives();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
+  closeModal();renderHives();renderInspections();renderTreatments();renderQueens();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
   toast('Импорт OK');input.value='';
  }
  function restorePhotosAndAbort(){
