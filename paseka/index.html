@@ -988,6 +988,21 @@ input:focus,select:focus,textarea:focus{outline-color:rgba(255,194,45,.4)!import
 
 
 /* Final green-free enforcement: all status, task and navigation accents stay honey/amber. */
+
+/* Main section navigation and inner section tabs: black + honey, no green. */
+.app-sidebar nav,.app-sidebar nav:before{background:#100d09!important;border-color:#75501b!important;color:#ffc629!important}
+.app-sidebar nav button{background:#21190f!important;border-color:#62451e!important;color:#e8cf9e!important}
+.app-sidebar nav button.active{background:linear-gradient(135deg,#ffd84d,#ef941b)!important;border-color:#ffc629!important;color:#211407!important;box-shadow:inset 3px 0 #fff0a6,0 4px 12px rgba(239,148,27,.22)!important}
+.app-sidebar nav button:hover{background:#38240d!important;color:#ffe7a5!important}
+.workspace-subnav{background:#100d09!important;border-color:#75501b!important}
+.workspace-subnav button{background:#21190f!important;border-color:#62451e!important;color:#c0aa82!important}
+.workspace-subnav button.active{background:linear-gradient(135deg,#ffd84d,#ef941b)!important;border-color:#ffc629!important;color:#211407!important}
+.workspace-subnav button:hover{background:#38240d!important;color:#ffe7a5!important}
+nav button.active{background:linear-gradient(135deg,#ffd84d,#ef941b)!important;border-color:#ffc629!important;color:#211407!important}
+.premium-bottom-nav{background:rgba(16,13,9,.97)!important;border-color:#75501b!important}
+.premium-bottom-nav button{color:#c0aa82!important}
+.premium-bottom-nav button.active{background:rgba(255,198,41,.16)!important;color:#ffc629!important}
+
 :root{--success:#ffc629;--positive:#ffc629;--leaf:#ef8618}
 .header-badge .dot,.cal-month.now:after,.cal-list li:before,.work-task-check,.premium-task-dot{background:#ffc629!important;color:#ffc629!important;box-shadow:0 0 0 3px rgba(255,198,41,.16)!important}
 .premium-bottom-nav,.premium-tasks,.premium-season,.premium-metric,.premium-dream,.premium-goal,.dream-hero,.dream-ring-card,.finance-total-card,.finance-chart-card,.work-month-card,.reference-panel,.hive-card{background-color:#17110a!important;border-color:#75501b!important}
