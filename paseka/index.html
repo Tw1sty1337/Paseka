@@ -2417,6 +2417,18 @@ function drawSalesRevenueChart(){
  months.forEach(function(m,index){var x=left+index*(plotW/12)+(plotW/12-bw)/2;var bh=m.value/cap*plotH;if(m.value>0){var grad=c.createLinearGradient(0,top+plotH-bh,0,top+plotH);grad.addColorStop(0,'#f5c65a');grad.addColorStop(1,'#c9871d');c.fillStyle=grad;c.beginPath();var radius=Math.min(5,bw/2);c.roundRect?c.roundRect(x,top+plotH-bh,bw,bh,[radius,radius,0,0]):c.rect(x,top+plotH-bh,bw,bh);c.fill();}c.fillStyle='#75664f';c.font='10px system-ui,sans-serif';c.textAlign='center';c.textBaseline='top';c.fillText(m.label,left+index*(plotW/12)+plotW/24,top+plotH+8);});
 }
 
+/* Redraw the monthly revenue chart after viewport changes (rotation / desktop resize). */
+var salesRevenueChartResizeTimer=null;
+function salesRevenueChartResizeHandler(){
+ if(salesRevenueChartResizeTimer)window.clearTimeout(salesRevenueChartResizeTimer);
+ salesRevenueChartResizeTimer=window.setTimeout(function(){
+  var page=document.getElementById('page-sales');
+  if(page&&page.classList.contains('active'))drawSalesRevenueChart();
+ },120);
+}
+window.addEventListener('resize',salesRevenueChartResizeHandler,{passive:true});
+window.addEventListener('orientationchange',salesRevenueChartResizeHandler,{passive:true});
+
 function renderSales(){
 if(!data.sales)data.sales=[];
 var totalKg=0,revenue=0;
