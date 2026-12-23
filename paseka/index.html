@@ -2388,14 +2388,16 @@ function saveArchive(id){
  var reason=document.getElementById('archReason').value||'Другое';
  var ad=document.getElementById('archDate').value||todayISO();
  var note=document.getElementById('archNote').value.trim();
+ var previousData=JSON.parse(JSON.stringify(data));
  h.archived=true;h.archiveReason=reason;h.archiveDate=ad;h.archiveNote=note;
- if(!save())return;
+ if(!save()){data=previousData;return;}
  closeModal();renderHives();renderDream();toast('Улей в архиве');
 }
 function unarchiveHive(id){
  var h=data.hives.find(function(x){return x.id===id;});if(!h)return;
+ var previousData=JSON.parse(JSON.stringify(data));
  h.archived=false;h.archiveReason='';h.archiveDate='';h.archiveNote='';
- if(!save())return;
+ if(!save()){data=previousData;return;}
  renderHives();renderDream();toast('Улей возвращён');
 }
 function openHiveInspections(id){
@@ -3290,8 +3292,9 @@ document.getElementById('tasksDone').innerHTML=done.length?done.map(taskHtml).jo
 }
 function addTaskFromCalendar(btn){
 var text=btn.parentNode.childNodes[0].textContent.trim();if(!text)return;
+var previousData=JSON.parse(JSON.stringify(data));
 data.tasks.push({id:'t'+Math.random().toString(36).substr(2,9),text:text,due:todayISO(),done:false});
-if(!save())return;toast('Задача добавлена: '+text.slice(0,30));
+if(!save()){data=previousData;return;}toast('Задача добавлена: '+text.slice(0,30));
 }
 
 /* Winters */
