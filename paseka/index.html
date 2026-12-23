@@ -1594,6 +1594,12 @@ body{background:#dfe1d8!important;color:var(--radical-ink)!important}
  .dossier-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
  .dossier-footer{padding:12px 14px;align-items:flex-start;flex-direction:column}
 }
+
+.hive-search-wrap{display:flex;flex:1;min-width:180px;max-width:340px;flex-direction:column;gap:4px}
+.hive-search-wrap span{font-size:9px;font-weight:900;letter-spacing:.12em;color:#777e70}
+.hive-search-wrap input{width:100%;min-height:40px;padding:9px 11px;border:1px solid #c5c9b9;background:#f6f5ed;color:#202821;font-size:13px;outline:none}
+.hive-search-wrap input:focus{border-color:#738d43;box-shadow:0 0 0 2px rgba(115,141,67,.15)}
+@media(max-width:700px){.hive-search-wrap{order:3;max-width:none;flex-basis:100%}}
 </style>
 <style id="paseka-v51-new-product-system">
 :root{--p-bg:#f1f2f4;--p-surface:#fff;--p-ink:#171b25;--p-muted:#707786;--p-line:#e1e4e9;--p-blue:#315efb;--p-blue-dark:#2447c7;--p-orange:#ff8a3d;--p-navy:#171d2b;--p-radius:18px}
@@ -1919,7 +1925,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(49,94,251,.12)!im
 <section id="page-hives" class="tab">
  <div class="section-hero-head"><div><span>УПРАВЛЕНИЕ ПАСЕКОЙ</span><h2>Мои ульи</h2><p>Семьи, состояние и история каждой семьи в одном месте.</p></div><div class="section-head-emoji">🏡</div></div>
  <div id="apiaryCommand" class="apiary-command"></div>
- <div class="hive-toolbar"><div class="hive-owner-tabs" id="hiveOwnerTabs"><button class="active" data-owner="all" onclick="setHiveOwnerFilter('all')">Все</button><button data-owner="mine" onclick="setHiveOwnerFilter('mine')">Мои</button><button data-owner="grandpa" onclick="setHiveOwnerFilter('grandpa')">Деда</button></div><button class="hive-add-action" onclick="openHiveModal()">＋ Добавить улей</button></div>
+ <div class="hive-toolbar"><div class="hive-owner-tabs" id="hiveOwnerTabs"><button class="active" data-owner="all" onclick="setHiveOwnerFilter('all')">Все</button><button data-owner="mine" onclick="setHiveOwnerFilter('mine')">Мои</button><button data-owner="grandpa" onclick="setHiveOwnerFilter('grandpa')">Деда</button></div><label class="hive-search-wrap"><span>ПОИСК СЕМЬИ</span><input id="hiveSearch" type="search" placeholder="Название, место, матка…" oninput="filterHiveCards(this.value)"></label><button class="hive-add-action" onclick="openHiveModal()">＋ Добавить улей</button></div>
  <div class="hive-count-line" id="hiveCountLine"></div>
  <div id="backupBanner"></div>
  <div id="hivesGrid" class="hives-grid-redesign"></div>
@@ -2592,13 +2598,21 @@ function renderHives(){
   var location=[h.location,h.type,h.queenBreed].filter(Boolean).map(esc).join(' · ');
   var weightNote='';
   if(h.control&&h.targetWeight){var target=Number(h.targetWeight)||0;weightNote='<div class="field-weight-line">Цель к зиме <b>'+fmtNum(target,1)+' кг</b>'+(lastW?' · сейчас '+fmtNum(lastW.weightKg,1)+' кг':'')+'</div>';}
-  return '<article class="field-hive-card'+(isArch?' archived':'')+'"><div class="field-card-top"><div class="field-hive-index">'+(h.owner==='mine'?'M':'D')+'</div><div class="field-card-heading"><span>'+(h.owner==='mine'?'МОЯ СЕМЬЯ':'СЕМЬЯ ДЕДА')+'</span><h3>'+esc(h.name)+'</h3></div><div class="field-card-tags">'+tags+'</div></div><div class="field-card-status '+statusClass+'"><i></i>'+esc(status)+'</div><div class="field-card-metrics"><div><span>МЁД В УЛЬЕ</span><b>'+honey+'</b></div><div><span>ПОСЛЕДНИЙ ОСМОТР</span><b>'+(last?fd(last.date):'Нет записей')+'</b></div><div><span>'+(h.control?'ПОСЛЕДНИЙ ВЕС':'МАТКА')+'</span><b>'+(h.control?weight:esc(h.queenYear||'—'))+'</b></div></div><div class="field-card-meta">'+(location||'Место и тип не указаны')+(queen.length?' · '+esc(queen.join(' · ')):'')+'</div>'+weightNote+'<div class="field-card-actions">'+actions+'</div></article>';
+  return '<article data-search="'+esc([h.name,h.location,h.type,h.queenBreed].filter(Boolean).join(' '))+'" class="field-hive-card'+(isArch?' archived':'')+'"><div class="field-card-top"><div class="field-hive-index">'+(h.owner==='mine'?'M':'D')+'</div><div class="field-card-heading"><span>'+(h.owner==='mine'?'МОЯ СЕМЬЯ':'СЕМЬЯ ДЕДА')+'</span><h3>'+esc(h.name)+'</h3></div><div class="field-card-tags">'+tags+'</div></div><div class="field-card-status '+statusClass+'"><i></i>'+esc(status)+'</div><div class="field-card-metrics"><div><span>МЁД В УЛЬЕ</span><b>'+honey+'</b></div><div><span>ПОСЛЕДНИЙ ОСМОТР</span><b>'+(last?fd(last.date):'Нет записей')+'</b></div><div><span>'+(h.control?'ПОСЛЕДНИЙ ВЕС':'МАТКА')+'</span><b>'+(h.control?weight:esc(h.queenYear||'—'))+'</b></div></div><div class="field-card-meta">'+(location||'Место и тип не указаны')+(queen.length?' · '+esc(queen.join(' · ')):'')+'</div>'+weightNote+'<div class="field-card-actions">'+actions+'</div></article>';
  }
  b.innerHTML=active.length?active.map(function(h){return card(h,false);}).join(''):'<div class="field-empty"><span>01 / EMPTY APIARY</span><h3>Здесь пока нет семей</h3><p>Добавь улей или выбери другую группу.</p><button class="field-add-button" onclick="openHiveModal()">＋ Добавить первый улей</button></div>';
  if(aw){var html='';if(archived.length){html+='<button type="button" class="archive-toggle" onclick="toggleArchive()" aria-expanded="'+(archiveOpen?'true':'false')+'"><span>Архивированные семьи · '+archived.length+'</span><span>'+(archiveOpen?'−':'+')+'</span></button>';if(archiveOpen)html+='<div id="archiveGrid" class="field-hive-grid">'+archived.map(function(h){return card(h,true);}).join('')+'</div>';}aw.innerHTML=html;}
  b.classList.add('field-hive-grid');
+ var search=document.getElementById('hiveSearch');if(search)filterHiveCards(search.value);
 }
 
+function filterHiveCards(value){
+ var q=String(value||'').trim().toLowerCase();
+ document.querySelectorAll('#hivesGrid .field-hive-card,#archiveGrid .field-hive-card').forEach(function(card){
+  var hay=String(card.getAttribute('data-search')||'').toLowerCase();
+  card.style.display=!q||hay.indexOf(q)>=0?'':'none';
+ });
+}
 function toggleArchive(){archiveOpen=!archiveOpen;renderHives();}
 function openArchiveModal(id){
  var h=data.hives.find(function(x){return x.id===id;});if(!h)return;
