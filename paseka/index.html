@@ -4986,7 +4986,7 @@ function openPackageFormatForm(id){
  document.getElementById('pfLabelCost').value=f&&f.labelCostPerUnit!==undefined&&f.labelCostPerUnit!==null?f.labelCostPerUnit:'';
  document.getElementById('pfLaborCost').value=f&&f.laborCostPerUnit!==undefined&&f.laborCostPerUnit!==null?f.laborCostPerUnit:'';
  document.getElementById('pfOtherCost').value=f&&f.otherCostPerUnit!==undefined&&f.otherCostPerUnit!==null?f.otherCostPerUnit:'';
- ['container','lid','label'].forEach(packageMaterialCostFromStock);
+ ['container','lid','label'].forEach(function(role){packageMaterialCostFromStock(role,false);});
  var used=f&&(data.packagingRuns||[]).some(function(r){return r.formatId===f.id;});
  ['pfFillKg','pfType','pfStockItem','pfLidStockItem','pfLabelStockItem'].forEach(function(id){document.getElementById(id).disabled=!!used;});
  document.getElementById('packageFormatForm').style.display='block';
