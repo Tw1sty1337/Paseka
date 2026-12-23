@@ -1382,7 +1382,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 </div>
 <div class="premium-metrics">
  <button class="premium-metric" onclick="showTab('hives')"><span class="premium-metric-icon">🏡</span><span class="premium-metric-value" id="dashHives">—</span><span class="premium-metric-label">Активных ульев</span><span class="premium-metric-note" id="dashOwners">Мои и деда</span></button>
- <button class="premium-metric" onclick="showTab('season')"><span class="premium-metric-icon">🍯</span><span class="premium-metric-value" id="dashHoney">—</span><span class="premium-metric-label">Откачано мёда</span><span class="premium-metric-note">По журналу осмотров</span></button>
+ <button class="premium-metric" onclick="showTab('season')"><span class="premium-metric-icon">🍯</span><span class="premium-metric-value" id="dashHoney">—</span><span class="premium-metric-label">Откачано мёда</span><span class="premium-metric-note" id="dashHoneySource">По журналу осмотров</span></button>
  <button class="premium-metric" onclick="showTab('sales')"><span class="premium-metric-icon">₽</span><span class="premium-metric-value" id="dashRevenue">—</span><span class="premium-metric-label">Выручка</span><span class="premium-metric-note">По журналу продаж</span></button>
  <button class="premium-metric" onclick="showTab('tasks')"><span class="premium-metric-icon">✓</span><span class="premium-metric-value" id="dashTasks">—</span><span class="premium-metric-label">Открытых задач</span><span class="premium-metric-note">Нажми, чтобы открыть</span></button>
 </div>
@@ -1742,7 +1742,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <div class="summary" id="seasonSummary" style="margin-bottom:15px"></div>
 <div class="summary" id="honeySummary" style="margin-bottom:8px"></div>
 <div id="honeyStart" style="font-size:12px;color:var(--muted);margin:0 0 4px"></div>
-<div style="font-size:12px;color:var(--muted);margin:0 0 10px">Откачано — по полю «Откачано, кг» в осмотрах</div>
+<div id="seasonHarvestSourceNote" style="font-size:12px;color:var(--muted);margin:0 0 10px">Источник откачки будет выбран по данным сезона.</div>
 <div id="honeyWarn"></div>
 <div style="margin-bottom:10px"><button class="btn small" onclick="openHoneyOutModal()">− Списать мёд</button></div>
 <div id="honeyOutList"></div>
@@ -2267,13 +2267,15 @@ function renderDashboard(){
  var active=(data.hives||[]).filter(function(h){return h.archived!==true;});
  var mine=active.filter(function(h){return h.owner==='mine';}).length;
  var grandpa=active.filter(function(h){return h.owner!=='mine';}).length;
- var extracted=(data.inspections||[]).reduce(function(sum,i){return sum+(Number(i.extractedKg)||0);},0);
+ var dashboardBatches=(data.harvestBatches||[]).filter(function(batch){return harvestNetKg(batch)>0;});
+ var extracted=dashboardBatches.length?dashboardBatches.reduce(function(sum,batch){return sum+harvestNetKg(batch);},0):(data.inspections||[]).reduce(function(sum,i){return sum+(Number(i.extractedKg)||0);},0);
  var sales=getDreamSales();
  var revenue=(data.sales||[]).reduce(function(sum,s){return sum+(Number(s.kg)||0)*(Number(s.price)||0);},0);
  var openTasks=(data.tasks||[]).filter(function(t){return !t.done;});
  function put(id,value){var el=document.getElementById(id);if(el)el.textContent=value;}
  put('dashHives',active.length);put('dashOwners','Мои: '+mine+' · Деда: '+grandpa);
- put('dashHoney',fmtNum(extracted,1)+' кг');put('dashRevenue',Math.round(revenue).toLocaleString('ru-RU')+' ₽');put('dashTasks',openTasks.length);
+ put('dashHoney',fmtNum(extracted,1)+' кг');put('dashHoneySource',dashboardBatches.length?'По партиям медосбора':'По журналу осмотров');
+ put('dashRevenue',Math.round(revenue).toLocaleString('ru-RU')+' ₽');put('dashTasks',openTasks.length);
  var own=getOwnApiaryProgress(),dreamPct=Math.min(100,Math.round(own.hives/50*100));
  var dreamFill=document.getElementById('dashDreamFill');if(dreamFill)dreamFill.style.width=dreamPct+'%';
  put('dashDreamText',own.hives+' / 50 собственных ульев · '+own.winterings+' успешных зимовок');
@@ -4316,12 +4318,22 @@ function renderSeasonTotals(){
  var salesKg=0,revenue=0;
  (data.sales||[]).forEach(function(s){if(String(s.date||'').slice(0,4)!==y)return;var kg=Number(s.kg)||0;var p=Number(s.price)||0;salesKg+=kg;revenue+=kg*p;});
  var extracted=0,bestName='—',bestHarvest=-1,bestByHive={};
- (data.inspections||[]).forEach(function(i){
-  if(String(i.date||'').slice(0,4)!==y)return;
-  var kg=Math.max(0,Number(i.extractedKg)||0);
-  extracted+=kg;
-  bestByHive[i.hiveId]=(bestByHive[i.hiveId]||0)+kg;
- });
+ var seasonBatches=(data.harvestBatches||[]).filter(function(batch){return String(batch.date||'').slice(0,4)===y&&harvestNetKg(batch)>0;});
+ var useSeasonBatches=seasonBatches.length>0;
+ if(useSeasonBatches){
+  seasonBatches.forEach(function(batch){
+   var kg=harvestNetKg(batch);extracted+=kg;
+   if(batch.hiveId)bestByHive[batch.hiveId]=(bestByHive[batch.hiveId]||0)+kg;
+  });
+ }else{
+  (data.inspections||[]).forEach(function(i){
+   if(String(i.date||'').slice(0,4)!==y)return;
+   var kg=Math.max(0,Number(i.extractedKg)||0);extracted+=kg;
+   if(i.hiveId)bestByHive[i.hiveId]=(bestByHive[i.hiveId]||0)+kg;
+  });
+ }
+ var harvestSourceNote=document.getElementById('seasonHarvestSourceNote');
+ if(harvestSourceNote)harvestSourceNote.textContent=useSeasonBatches?'Откачка за '+y+' год: по партиям медосбора. Старые значения из осмотров не добавляются.':'Откачка за '+y+' год: по журналу осмотров. Партий за этот год нет.';
  Object.keys(bestByHive).forEach(function(hiveId){
   if(bestByHive[hiveId]>bestHarvest){
    bestHarvest=bestByHive[hiveId];
