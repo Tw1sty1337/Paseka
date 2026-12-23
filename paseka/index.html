@@ -1352,6 +1352,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <button onclick="showTab('inspections')" id="nav-inspections"><span class="ic">🔍</span><span class="lb">Осмотры</span></button>
 <button onclick="showTab('treatments')" id="nav-treatments"><span class="ic">🛡</span><span class="lb">Обработки</span></button>
 <button onclick="showTab('queens')" id="nav-queens"><span class="ic">👑</span><span class="lb">Матководство</span></button>
+<button onclick="showTab('stock')" id="nav-stock"><span class="ic">📦</span><span class="lb">Склад</span></button>
 <button onclick="showTab('compare')" id="nav-compare"><span class="ic">📊</span><span class="lb">Сравнение</span></button>
 <button onclick="showTab('calendar')" id="nav-calendar"><span class="ic">🗓</span><span class="lb">Календарь</span></button>
 <button onclick="showTab('tasks')" id="nav-tasks"><span class="ic">✓</span><span class="lb">Задачи</span></button>
@@ -1401,6 +1402,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
   <button onclick="showTab('inspections')"><span>⌕</span><b>Осмотры</b><small>Журнал семей</small></button>
   <button onclick="showTab('treatments')"><span>✚</span><b>Обработки</b><small>Здоровье пчёл</small></button>
   <button onclick="showTab('queens')"><span>👑</span><b>Матководство</b><small>История маток</small></button>
+  <button onclick="showTab('stock')"><span>📦</span><b>Склад</b><small>Остатки и расход</small></button>
   <button onclick="showTab('tasks')"><span>✓</span><b>Задачи</b><small>Список дел</small></button>
   <button onclick="showTab('season')"><span>❄</span><b>Зимовка</b><small>Итоги сезона</small></button>
  </div>
@@ -1511,6 +1513,56 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
   <thead><tr><th>Дата</th><th>Улей</th><th>Событие</th><th>Год матки</th><th>Порода</th><th>Линия</th><th>Происхождение</th><th>Материнская семья</th><th>Метка</th><th>Заметки</th><th></th></tr></thead>
   <tbody></tbody>
  </table>
+</div>
+</section>
+
+<section id="page-stock" class="tab">
+<h2 class="page-title">Склад пасеки</h2>
+<div class="summary" id="stockSummary"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+ <button class="btn primary" onclick="openStockItemModal()">+ Новая позиция</button>
+ <button class="btn" onclick="openStockMoveModal()">+ Движение склада</button>
+</div>
+<div id="stockItemForm" style="display:none;margin-bottom:14px">
+ <div class="form">
+  <div><label>Название позиции</label><input type="text" id="stName" placeholder="Например, вощина"></div>
+  <div><label>Категория</label><select id="stCategory"><option>Корм</option><option>Препараты</option><option>Рамки и вощина</option><option>Инвентарь</option><option>Упаковка</option><option>Прочее</option></select></div>
+  <div><label>Единица учёта</label><select id="stUnit"><option>шт.</option><option>кг</option><option>г</option><option>л</option><option>мл</option><option>упак.</option><option>рулон</option></select></div>
+  <div><label>Начальный остаток</label><input type="number" id="stOpening" min="0" step="0.01" value="0"></div>
+  <div><label>Минимальный остаток</label><input type="number" id="stMinimum" min="0" step="0.01" value="0"></div>
+  <div><label>Ориентир цены за единицу, ₽</label><input type="number" id="stCost" min="0" step="0.01" value="0"></div>
+  <div style="grid-column:1/-1"><label>Заметки</label><textarea id="stNotes" rows="2"></textarea></div>
+  <div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+   <button class="btn" onclick="closeStockItemModal()">Отмена</button>
+   <button class="btn primary" onclick="saveStockItem()">Сохранить позицию</button>
+  </div>
+ </div>
+</div>
+<div id="stockMoveForm" style="display:none;margin-bottom:14px">
+ <div class="form">
+  <div><label>Дата</label><input type="date" id="smDate"></div>
+  <div><label>Позиция</label><select id="smItem"></select></div>
+  <div><label>Операция</label><select id="smType"><option>Приход</option><option>Расход</option><option>Списание</option></select></div>
+  <div><label>Количество</label><input type="number" id="smQty" min="0.01" step="0.01" placeholder="Например, 10"></div>
+  <div><label>Цена за единицу, ₽</label><input type="number" id="smPrice" min="0" step="0.01" value="0"></div>
+  <div><label>Связанный улей</label><select id="smHive"><option value="">Не привязан</option></select></div>
+  <div style="grid-column:1/-1"><label>Заметки</label><textarea id="smNotes" rows="2"></textarea></div>
+  <div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+   <button class="btn" onclick="closeStockMoveModal()">Отмена</button>
+   <button class="btn primary" onclick="saveStockMove()">Сохранить движение</button>
+  </div>
+ </div>
+</div>
+<div class="card" style="margin-bottom:12px">
+ <div style="font-weight:700;margin-bottom:5px">Остатки</div>
+ <div style="font-size:13px;color:var(--muted)">Количество рассчитывается автоматически: начальный остаток + приход − расход − списание. Для исправления остатков добавь корректирующее движение.</div>
+</div>
+<div class="table-wrap">
+ <table id="stockItemsTable" style="min-width:760px"><thead><tr><th>Позиция</th><th>Категория</th><th>Остаток</th><th>Минимум</th><th>Цена, ₽</th><th>Статус</th><th></th></tr></thead><tbody></tbody></table>
+</div>
+<h3 style="margin-top:18px">Последние движения</h3>
+<div class="table-wrap">
+ <table id="stockMovesTable" style="min-width:900px"><thead><tr><th>Дата</th><th>Позиция</th><th>Операция</th><th>Количество</th><th>Цена, ₽</th><th>Улей</th><th>Заметки</th><th></th></tr></thead><tbody></tbody></table>
 </div>
 </section>
 
@@ -1724,6 +1776,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <button class="btn" onclick="exportExpensesCSV()">Экспорт расходов CSV</button>
 <button class="btn" onclick="exportTreatmentsCSV()">Экспорт обработок CSV</button>
 <button class="btn" onclick="exportQueenEventsCSV()">Экспорт матководства CSV</button>
+<button class="btn" onclick="exportStockCSV()">Экспорт склада CSV</button>
 <button class="btn" onclick="exportWeighingsCSV()">Экспорт взвешиваний CSV</button>
 <button class="btn" onclick="document.getElementById('fimp').click()">Импорт JSON</button>
 <input type="file" id="fimp" style="display:none" accept=".json" onchange="importJSON(this)">
@@ -1762,7 +1815,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <script src="pro/sync-v1.js"></script>
 <script src="pro/yandex-sync-v1.js"></script>
 <script>
-var data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],queenEvents:[],seeded:false};
+var data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],queenEvents:[],stockItems:[],stockMoves:[],seeded:false};
 var savedChecked=[];var cmpType='line';var cmpMetric='honey';var editingInspectionId=null;var editingSaleId=null;
 var editingExpenseId=null;var editingTreatmentId=null;var editingTaskId=null;var editingWinterId=null;
 var archiveOpen=false;var INSPECT_DAYS=10;var WEIGH_DAYS=5;
@@ -1884,7 +1937,7 @@ function esc(t){if(t==null)return '';return String(t).replace(/&/g,'&amp;').repl
 function fd(iso){if(!iso)return '—';return new Date(iso).toLocaleDateString('ru-RU');}
 function normalize(){
  if(!Array.isArray(data.hives))data.hives=[];
- ['inspections','sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents'].forEach(function(k){if(!Array.isArray(data[k]))data[k]=[];});
+ ['inspections','sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents','stockItems','stockMoves'].forEach(function(k){if(!Array.isArray(data[k]))data[k]=[];});
  if(typeof data.seeded!=='boolean')data.seeded=true;
  data.hives.forEach(function(h){
   if(h.queenYear===undefined||h.queenYear===null)h.queenYear='';
@@ -1947,6 +2000,27 @@ function normalize(){
   if(!q.lineage)q.lineage='';
   if(!q.marked)q.marked='Нет';
   if(!q.notes)q.notes='';
+ });
+ data.stockItems.forEach(function(item){
+  if(!item.id)item.id='st'+Math.random().toString(36).substr(2,9);
+  if(!item.name)item.name='';
+  if(!item.category)item.category='Прочее';
+  if(!item.unit)item.unit='шт.';
+  if(item.openingQty===undefined||item.openingQty===null)item.openingQty=0;else item.openingQty=Number(item.openingQty)||0;
+  if(item.minimumQty===undefined||item.minimumQty===null)item.minimumQty=0;else item.minimumQty=Number(item.minimumQty)||0;
+  if(item.unitCost===undefined||item.unitCost===null)item.unitCost=0;else item.unitCost=Number(item.unitCost)||0;
+  if(item.archived===undefined)item.archived=false;else item.archived=!!item.archived;
+  if(item.notes===undefined||item.notes===null)item.notes='';
+ });
+ data.stockMoves.forEach(function(move){
+  if(!move.id)move.id='sm'+Math.random().toString(36).substr(2,9);
+  if(!move.date)move.date='';
+  if(!move.itemId)move.itemId='';
+  if(!move.type)move.type='Приход';
+  if(move.quantity===undefined||move.quantity===null)move.quantity=0;else move.quantity=Number(move.quantity)||0;
+  if(move.unitPrice===undefined||move.unitPrice===null)move.unitPrice=0;else move.unitPrice=Number(move.unitPrice)||0;
+  if(!move.hiveId)move.hiveId='';
+  if(move.notes===undefined||move.notes===null)move.notes='';
  });
  if(!data.updatedAt)data.updatedAt=new Date().toISOString();
 }
@@ -2069,13 +2143,14 @@ function mountPremiumWorkspaces(){
  var side=document.createElement('aside');side.className='app-sidebar';side.setAttribute('aria-label','Навигация по разделам');
  var main=document.createElement('main');main.className='app-main';
  box.insertBefore(shell,nav);shell.appendChild(side);shell.appendChild(main);side.appendChild(nav);
- var ids=['home','hives','work','inspections','treatments','queens','compare','calendar','tasks','season','fin','sales','clients','expenses','dream','data'];
+ var ids=['home','hives','work','inspections','treatments','queens','stock','compare','calendar','tasks','season','fin','sales','clients','expenses','dream','data'];
  var meta={
  work:['▦','ПЛАНИРОВАНИЕ','Работа на пасеке','Календарь, осмотры, обработки и задачи в одном месте.'],
  hives:['🏡','ПАСЕКА / УПРАВЛЕНИЕ','Состав пасеки','Все семьи, владельцы и состояние каждого улья.'],
  inspections:['🔎','ПАСЕКА / НАБЛЮДЕНИЯ','История осмотров','Фиксируй состояние семей и отслеживай изменения со временем.'],
  treatments:['🛡️','ЗДОРОВЬЕ ПАСЕКИ','Профилактика и лечение','Журнал обработок и контроль результатов по каждому улью.'],
  queens:['👑','МАТКОВОДСТВО','История маток','Подсадка, замена, вывод и происхождение маток по каждой семье.'],
+ stock:['📦','УПРАВЛЕНИЕ ПАСЕКОЙ','Склад и материалы','Учёт кормов, препаратов, инвентаря, упаковки и движения остатков.'],
  compare:['📈','АНАЛИТИКА','Сравнение семей','Сопоставляй показатели ульев за выбранный период.'],
  calendar:['🗓️','ПЛАНИРОВАНИЕ','Календарь сезона','Сезонные этапы, рекомендации и работы по месяцам.'],
  tasks:['☑️','ПЛАНИРОВАНИЕ','Задачи пасеки','Список дел, сроки и контроль выполненной работы.'],
@@ -2088,13 +2163,13 @@ function mountPremiumWorkspaces(){
  data:['⚙️','СИСТЕМА','Настройки','Резервные копии, перенос данных и управление приложением.']
  };
  var groups={
- work:['work','calendar','tasks','inspections','treatments','queens','season'],
- hives:['hives','inspections','treatments','queens'],inspections:['hives','inspections','treatments','queens'],treatments:['hives','inspections','treatments','queens'],queens:['hives','queens','inspections','treatments'],
+ work:['work','calendar','tasks','inspections','treatments','queens','stock','season'],
+ hives:['hives','inspections','treatments','queens'],inspections:['hives','inspections','treatments','queens'],treatments:['hives','inspections','treatments','queens'],queens:['hives','queens','inspections','treatments'],stock:['work','stock','hives','fin'],
  compare:['compare','season','fin'],calendar:['calendar','tasks','season'],tasks:['calendar','tasks','season'],season:['calendar','tasks','season'],
  fin:['fin','sales','expenses','clients'],sales:['fin','sales','expenses','clients'],expenses:['fin','sales','expenses','clients'],clients:['fin','sales','expenses','clients'],
  dream:['dream','hives','season'],data:['data','dream']
  };
- var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',queens:'Матководство',compare:'Сравнение',calendar:'Календарь',tasks:'Задачи',season:'Сезон',fin:'Финансы',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
+ var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',queens:'Матководство',stock:'Склад',compare:'Сравнение',calendar:'Календарь',tasks:'Задачи',season:'Сезон',fin:'Финансы',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
  ids.forEach(function(id){
   var page=document.getElementById('page-'+id);if(!page)return;main.appendChild(page);
   if(id==='home')return;
@@ -2125,7 +2200,7 @@ document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('acti
 document.getElementById('page-'+tab).classList.add('active');
 document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active');});
 var navBtn=document.getElementById('nav-'+tab);if(navBtn)navBtn.classList.add('active');
-var dockTab=tab;if(['calendar','tasks','inspections','treatments','queens','season'].indexOf(tab)>=0)dockTab='work';if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
+var dockTab=tab;if(['calendar','tasks','inspections','treatments','queens','stock','season'].indexOf(tab)>=0)dockTab='work';if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
 document.querySelectorAll('.workspace-subnav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===tab);});
 if(tab==='home')renderDashboard();
 if(tab==='work')renderWorkHub();
@@ -2135,6 +2210,7 @@ if(tab==='data'){renderBackupDate();renderPrevImport();renderStorageInfo();rende
 if(tab==='inspections')renderInspections();
 if(tab==='treatments')renderTreatments();
 if(tab==='queens')renderQueens();
+if(tab==='stock')renderStock();
 if(tab==='compare'){initCompareDates();renderCompare();}
 if(tab==='calendar')renderCalendar();
 if(tab==='tasks')renderTasks();
@@ -3382,6 +3458,202 @@ function exportQueenEventsCSV(){
  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-matkovodstvo.csv';a.click();
 }
 
+/* Stock ledger */
+var editingStockItemId=null;
+var editingStockMoveId=null;
+function stockBalance(itemId,skipMoveId){
+ var item=(data.stockItems||[]).find(function(x){return x.id===itemId;});
+ if(!item)return 0;
+ var balance=Number(item.openingQty)||0;
+ (data.stockMoves||[]).forEach(function(move){
+  if(move.itemId!==itemId||move.id===skipMoveId)return;
+  var quantity=Number(move.quantity)||0;
+  balance+=move.type==='Приход'?quantity:-quantity;
+ });
+ return Math.round(balance*1000)/1000;
+}
+function closeStockItemModal(){var f=document.getElementById('stockItemForm');if(f)f.style.display='none';editingStockItemId=null;document.getElementById('stOpening').disabled=false;}
+function openStockItemModal(id){
+ editingStockItemId=id||null;
+ var item=id?(data.stockItems||[]).find(function(x){return x.id===id;}):null;
+ document.getElementById('stName').value=item?item.name:'';
+ document.getElementById('stCategory').value=item?item.category:'Корм';
+ document.getElementById('stUnit').value=item?item.unit:'шт.';
+ document.getElementById('stOpening').value=item?item.openingQty:0;
+ document.getElementById('stOpening').disabled=!!item;
+ document.getElementById('stMinimum').value=item?item.minimumQty:0;
+ document.getElementById('stCost').value=item?item.unitCost:0;
+ document.getElementById('stNotes').value=item?item.notes||'':'';
+ document.getElementById('stockItemForm').style.display='block';
+}
+function saveStockItem(){
+ var name=document.getElementById('stName').value.trim();
+ if(!name){toast('Укажите название позиции');return;}
+ var minimum=Number(document.getElementById('stMinimum').value)||0;
+ var cost=Number(document.getElementById('stCost').value)||0;
+ var opening=Number(document.getElementById('stOpening').value)||0;
+ if(minimum<0||cost<0||opening<0){toast('Количество и цена не могут быть отрицательными');return;}
+ var record={
+  name:name,
+  category:document.getElementById('stCategory').value,
+  unit:document.getElementById('stUnit').value,
+  minimumQty:minimum,
+  unitCost:cost,
+  notes:document.getElementById('stNotes').value.trim()
+ };
+ if(editingStockItemId){
+  var item=data.stockItems.find(function(x){return x.id===editingStockItemId;});
+  if(item)Object.assign(item,record);
+ }else{
+  if(!Array.isArray(data.stockItems))data.stockItems=[];
+  record.id='st'+Math.random().toString(36).substr(2,9);
+  record.openingQty=opening;
+  record.archived=false;
+  data.stockItems.push(record);
+ }
+ if(!save())return;
+ closeStockItemModal();renderStock();toast('Позиция сохранена');
+}
+function archiveStockItem(id){
+ var item=(data.stockItems||[]).find(function(x){return x.id===id;});if(!item)return;
+ item.archived=!item.archived;
+ if(!save())return;
+ renderStock();toast(item.archived?'Позиция архивирована':'Позиция возвращена из архива');
+}
+function deleteStockItem(id){
+ var item=(data.stockItems||[]).find(function(x){return x.id===id;});if(!item)return;
+ if((data.stockMoves||[]).some(function(m){return m.itemId===id;})){
+  toast('У позиции есть история движений. Архивируйте её вместо удаления');return;
+ }
+ if(!confirm('Удалить позицию «'+item.name+'»?'))return;
+ data.stockItems=data.stockItems.filter(function(x){return x.id!==id;});
+ if(!save())return;
+ renderStock();toast('Позиция удалена');
+}
+function closeStockMoveModal(){var f=document.getElementById('stockMoveForm');if(f)f.style.display='none';editingStockMoveId=null;}
+function openStockMoveModal(id){
+ editingStockMoveId=id||null;
+ var move=id?(data.stockMoves||[]).find(function(x){return x.id===id;}):null;
+ var itemSelect=document.getElementById('smItem');
+ var hiveSelect=document.getElementById('smHive');
+ itemSelect.innerHTML='';hiveSelect.innerHTML='';
+ var available=(data.stockItems||[]).filter(function(x){return x.archived!==true||move&&x.id===move.itemId;});
+ if(!available.length){toast('Сначала добавьте позицию на склад');return;}
+ available.forEach(function(item){var o=document.createElement('option');o.value=item.id;o.textContent=item.name+(item.archived?' (архив)':'');itemSelect.appendChild(o);});
+ var none=document.createElement('option');none.value='';none.textContent='Не привязан';hiveSelect.appendChild(none);
+ (data.hives||[]).forEach(function(h){var o=document.createElement('option');o.value=h.id;o.textContent=h.name;hiveSelect.appendChild(o);});
+ if(move){
+  document.getElementById('smDate').value=move.date||todayISO();
+  itemSelect.value=move.itemId;
+  document.getElementById('smType').value=move.type||'Приход';
+  document.getElementById('smQty').value=move.quantity||'';
+  document.getElementById('smPrice').value=move.unitPrice||0;
+  hiveSelect.value=move.hiveId||'';
+  document.getElementById('smNotes').value=move.notes||'';
+ }else{
+  document.getElementById('smDate').value=todayISO();
+  itemSelect.value=available[0].id;
+  document.getElementById('smType').value='Приход';
+  document.getElementById('smQty').value='';
+  document.getElementById('smPrice').value=0;
+  hiveSelect.value='';
+  document.getElementById('smNotes').value='';
+ }
+ document.getElementById('stockMoveForm').style.display='block';
+}
+function saveStockMove(){
+ var date=document.getElementById('smDate').value;
+ var itemId=document.getElementById('smItem').value;
+ var type=document.getElementById('smType').value;
+ var quantity=Number(String(document.getElementById('smQty').value).replace(',','.'));
+ var unitPrice=Number(String(document.getElementById('smPrice').value).replace(',','.'))||0;
+ if(!date||!itemId){toast('Укажите дату и позицию');return;}
+ if(!isFinite(quantity)||quantity<=0){toast('Количество должно быть больше нуля');return;}
+ if(!isFinite(unitPrice)||unitPrice<0){toast('Проверьте цену');return;}
+ var item=(data.stockItems||[]).find(function(x){return x.id===itemId;});
+ if(!item){toast('Позиция не найдена');return;}
+ if(item.archived&&(!editingStockMoveId||(data.stockMoves||[]).find(function(x){return x.id===editingStockMoveId;})||{}).itemId!==itemId){toast('Архивную позицию нельзя использовать в новом движении');return;}
+ var base=stockBalance(itemId,editingStockMoveId);
+ var projected=base+(type==='Приход'?quantity:-quantity);
+ if(projected< -0.0001){toast('Недостаточно остатка. Доступно: '+fmtNum(base,2)+' '+item.unit);return;}
+ var record={date:date,itemId:itemId,type:type,quantity:quantity,unitPrice:unitPrice,hiveId:document.getElementById('smHive').value,notes:document.getElementById('smNotes').value.trim()};
+ if(editingStockMoveId){
+  var existing=data.stockMoves.find(function(x){return x.id===editingStockMoveId;});
+  if(existing)Object.assign(existing,record);
+ }else{
+  if(!Array.isArray(data.stockMoves))data.stockMoves=[];
+  record.id='sm'+Math.random().toString(36).substr(2,9);
+  data.stockMoves.push(record);
+ }
+ if(!save())return;
+ closeStockMoveModal();renderStock();toast('Движение склада сохранено');
+}
+function deleteStockMove(id){
+ var move=(data.stockMoves||[]).find(function(x){return x.id===id;});if(!move)return;
+ if(!confirm('Удалить движение склада? Остаток будет пересчитан.'))return;
+ if(move.type==='Приход'&&stockBalance(move.itemId,id)<-0.0001){toast('Нельзя удалить приход: после этого остаток станет отрицательным');return;}
+ data.stockMoves=data.stockMoves.filter(function(x){return x.id!==id;});
+ if(!save())return;renderStock();toast('Движение удалено');
+}
+function renderStock(){
+ if(!Array.isArray(data.stockItems))data.stockItems=[];
+ if(!Array.isArray(data.stockMoves))data.stockMoves=[];
+ var active=data.stockItems.filter(function(x){return x.archived!==true;});
+ var low=active.filter(function(x){return Number(x.minimumQty)>0&&stockBalance(x.id)<=Number(x.minimumQty);});
+ var recent=data.stockMoves.slice().sort(function(a,b){return String(a.date||'')<String(b.date||'')?1:-1;});
+ var summary=document.getElementById('stockSummary');
+ if(summary){
+  summary.innerHTML=
+   '<div class="sumcard"><span class="val">'+active.length+'</span><span class="lab">Активных позиций</span></div>'+
+   '<div class="sumcard"><span class="val">'+low.length+'</span><span class="lab">Ниже минимума</span></div>'+
+   '<div class="sumcard"><span class="val">'+data.stockMoves.length+'</span><span class="lab">Движений в журнале</span></div>';
+ }
+ var itemsBody=document.querySelector('#stockItemsTable tbody');
+ if(itemsBody){
+  itemsBody.innerHTML='';
+  data.stockItems.slice().sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''),'ru');}).forEach(function(item){
+   var balance=stockBalance(item.id),below=Number(item.minimumQty)>0&&balance<=Number(item.minimumQty);
+   var tr=document.createElement('tr');
+   tr.innerHTML='<td>'+esc(item.name)+'</td><td>'+esc(item.category||'')+'</td>'+
+    '<td><b>'+fmtNum(balance,2)+' '+esc(item.unit||'')+'</b></td>'+
+    '<td>'+fmtNum(item.minimumQty,2)+' '+esc(item.unit||'')+'</td>'+
+    '<td>'+fmtNum(item.unitCost,2)+'</td>'+
+    '<td>'+(item.archived?'<span style="color:var(--muted)">Архив</span>':below?'<span style="color:#f2bd48;font-weight:700">Пополнить</span>':'<span style="color:var(--muted)">Норма</span>')+'</td>'+
+    '<td><button class="btn small" onclick="openStockItemModal(\''+item.id+'\')">✎</button> '+
+    '<button class="btn small" onclick="archiveStockItem(\''+item.id+'\')">'+(item.archived?'Вернуть':'Архив')+'</button> '+
+    '<button class="btn small danger" onclick="deleteStockItem(\''+item.id+'\')">×</button></td>';
+   itemsBody.appendChild(tr);
+  });
+  if(!data.stockItems.length)itemsBody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:22px">Склад пока пустой. Добавь первую позицию.</td></tr>';
+ }
+ var moveBody=document.querySelector('#stockMovesTable tbody');
+ if(moveBody){
+  moveBody.innerHTML='';
+  var itemNames={},hiveNames={};
+  data.stockItems.forEach(function(x){itemNames[x.id]=x.name;});
+  data.hives.forEach(function(x){hiveNames[x.id]=x.name;});
+  recent.slice(0,100).forEach(function(move){
+   var tr=document.createElement('tr');
+   tr.innerHTML='<td>'+fd(move.date)+'</td><td>'+esc(itemNames[move.itemId]||'Удалённая позиция')+'</td>'+
+    '<td>'+esc(move.type||'')+'</td><td>'+fmtNum(move.quantity,2)+'</td><td>'+fmtNum(move.unitPrice,2)+'</td>'+
+    '<td>'+esc(hiveNames[move.hiveId]||'—')+'</td><td>'+esc(move.notes||'')+'</td>'+
+    '<td><button class="btn small" onclick="openStockMoveModal(\''+move.id+'\')">✎</button> <button class="btn small danger" onclick="deleteStockMove(\''+move.id+'\')">×</button></td>';
+   moveBody.appendChild(tr);
+  });
+  if(!recent.length)moveBody.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:22px">История движений появится здесь.</td></tr>';
+ }
+}
+function exportStockCSV(){
+ var names={};(data.hives||[]).forEach(function(h){names[h.id]=h.name;});
+ var itemNames={};(data.stockItems||[]).forEach(function(item){itemNames[item.id]=item.name;});
+ var csv=BOM+'Дата,Позиция,Категория,Операция,Количество,Единица,Цена за единицу,Улей,Заметки\n';
+ (data.stockMoves||[]).slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));}).forEach(function(move){
+  var item=(data.stockItems||[]).find(function(x){return x.id===move.itemId;})||{};
+  csv+=[csvCell(move.date),csvCell(itemNames[move.itemId]||''),csvCell(item.category||''),csvCell(move.type||''),csvCell(move.quantity||0),csvCell(item.unit||''),csvCell(move.unitPrice||0),csvCell(names[move.hiveId]||''),csvCell(move.notes||'')].join(',')+'\n';
+ });
+ var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-sklad.csv';a.click();
+}
+
 /* Tasks */
 function openTaskModal(id){
 editingTaskId=id||null;var f=document.getElementById('taskForm');
@@ -4068,7 +4340,7 @@ reader.onload=function(e){
   imp=JSON.parse(e.target.result);
   if(!imp||!Array.isArray(imp.hives)||!Array.isArray(imp.inspections))throw new Error('bad-format');
   imp=JSON.parse(JSON.stringify(imp));
-  ['sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents'].forEach(function(k){if(!Array.isArray(imp[k]))imp[k]=[];});
+  ['sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents','stockItems','stockMoves'].forEach(function(k){if(!Array.isArray(imp[k]))imp[k]=[];});
  }catch(err){toast('Файл резервной копии повреждён или имеет неверный формат');input.value='';return;}
  var photoIns=imp.inspections.filter(function(ins){return ins&&ins.id&&Array.isArray(ins.photos)&&ins.photos.length;});
  function commitImport(){
@@ -4080,7 +4352,7 @@ reader.onload=function(e){
   updateLastInspections();
   if(!save()){restorePhotosAndAbort();toast('Не удалось сохранить импорт. Старые данные восстановлены');return;}
   if(idbDb){var keepPhotoIds=new Set(photoIns.map(function(ins){return ins.id;}));idbPrunePhotoRecords(keepPhotoIds).catch(function(){});}
-  closeModal();renderHives();renderInspections();renderTreatments();renderQueens();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
+  closeModal();renderHives();renderInspections();renderTreatments();renderQueens();renderStock();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
   toast('Импорт OK');input.value='';
  }
  function restorePhotosAndAbort(){
@@ -4241,10 +4513,10 @@ function renderDream(){
 function clearAll(){
  if(!confirm('Очистить ВСЕ данные?'))return;
  var previous=data;
- data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],queenEvents:[],seeded:true};
+ data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],queenEvents:[],stockItems:[],stockMoves:[],seeded:true};
  if(!save()){data=previous;toast('Не удалось очистить данные. Ничего не удалено');return;}
  archiveOpen=false;clientSheetId=null;closeModal();
- renderHives();renderInspections();renderTreatments();renderQueens();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderClients();renderExpenses();renderSeasonTotals();renderDream();
+ renderHives();renderInspections();renderTreatments();renderQueens();renderStock();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderClients();renderExpenses();renderSeasonTotals();renderDream();
  if(idbSupport){idbOpen().then(function(db){
   if(!db)return;
   try{var t=db.transaction('photos','readwrite');t.objectStore('photos').clear();
