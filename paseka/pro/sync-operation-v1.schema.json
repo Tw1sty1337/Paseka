@@ -74,6 +74,7 @@
                   "weighings",
                   "clients",
                   "honeyOut",
+          "queenEvents",
         "queenEvents"
                 ]
               },
