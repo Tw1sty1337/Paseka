@@ -5191,6 +5191,20 @@ function savePackagingOut(){
  if(!save())return;closePackagingOutForm();renderPackaging();toast('Списание готовой продукции сохранено');
 }
 function deletePackagingOut(id){if(!confirm('Удалить списание готовой продукции? Остаток будет восстановлен.'))return;data.packagingOuts=(data.packagingOuts||[]).filter(function(x){return x.id!==id;});if(!save())return;renderPackaging();toast('Списание удалено');}
+function packagingFormatMetrics(formatId){
+ var runs=(data.packagingRuns||[]).filter(function(run){return run.formatId===formatId;});
+ var produced=0,sold=0,revenue=0,knownProducedCost=0,knownProducedUnits=0,incomplete=0,soldCogs=0,soldCogsComplete=true;
+ runs.forEach(function(run){
+  var qty=Number(run.quantity)||0,soldQty=packagingSoldUnits(run.id),unit=packagingRunUnitCost(run);
+  produced+=qty;sold+=soldQty;revenue+=packagingRunRevenue(run.id);
+  if(unit===null){if(qty>0)incomplete++;}
+  else{knownProducedCost+=unit*qty;knownProducedUnits+=qty;}
+  if(soldQty>0){if(unit===null)soldCogsComplete=false;else soldCogs+=unit*soldQty;}
+ });
+ var profit=soldCogsComplete?revenue-soldCogs:null;
+ var roi=soldCogsComplete&&soldCogs>0&&profit!==null?profit/soldCogs*100:null;
+ return {runCount:runs.length,produced:produced,sold:sold,revenue:revenue,incomplete:incomplete,avgUnitCost:incomplete>0||!knownProducedUnits?null:knownProducedCost/knownProducedUnits,profit:profit,roi:roi};
+}
 function renderPackaging(){
  if(!Array.isArray(data.packagingFormats))data.packagingFormats=[];
  if(!Array.isArray(data.packagingRuns))data.packagingRuns=[];
@@ -5201,11 +5215,11 @@ function renderPackaging(){
   data.packagingFormats.slice().sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''),'ru');}).forEach(function(f){
    var items=[];
    [{id:f.stockItemId,label:'Банка'},{id:f.lidStockItemId,label:'Крышка'},{id:f.labelStockItemId,label:'Этикетка'}].forEach(function(x){if(x.id){var item=(data.stockItems||[]).find(function(z){return z.id===x.id;});items.push(x.label+': '+(item?item.name:'не найдена'));}});
-   var tr=document.createElement('tr');
-   tr.innerHTML='<td><b>'+esc(f.name)+'</b></td><td>'+esc(f.packageType||'')+'</td><td>'+fmtNum(f.fillKg,3)+'</td><td>'+esc(items.join(' · ')||'Не учитываются')+'</td><td>'+(f.archived?'Архив':'Активен')+'</td><td><button class="btn small" onclick="openPackageFormatForm(\''+f.id+'\')">✎</button> <button class="btn small" onclick="archivePackageFormat(\''+f.id+'\')">'+(f.archived?'Вернуть':'Архив')+'</button> <button class="btn small danger" onclick="deletePackageFormat(\''+f.id+'\')">×</button></td>';
+   var metrics=packagingFormatMetrics(f.id),status=metrics.incomplete?'Частично':'Полная',tr=document.createElement('tr');
+   tr.innerHTML='<td><b>'+esc(f.name)+'</b></td><td>'+esc(f.packageType||'')+'</td><td>'+fmtNum(f.fillKg,3)+'</td><td>'+esc(items.join(' · ')||'Не учитываются')+'</td><td>'+metrics.runCount+'</td><td>'+metrics.produced+' / '+metrics.sold+'</td><td>'+packageCostText(metrics.avgUnitCost)+'</td><td>'+fmtNum(metrics.revenue,2)+'</td><td>'+packageCostText(metrics.profit)+'</td><td>'+(metrics.roi===null?'—':fmtNum(metrics.roi,1)+'%')+'</td><td>'+status+'</td><td>'+(f.archived?'Архив':'Активен')+'</td><td><button class="btn small" onclick="openPackageFormatForm(\''+f.id+'\')">✎</button> <button class="btn small" onclick="archivePackageFormat(\''+f.id+'\')">'+(f.archived?'Вернуть':'Архив')+'</button> <button class="btn small danger" onclick="deletePackageFormat(\''+f.id+'\')">×</button></td>';
    formatsBody.appendChild(tr);
   });
-  if(!data.packagingFormats.length)formatsBody.innerHTML='<tr><td colspan="6" style="padding:18px;text-align:center;color:var(--muted)">Форматы ещё не созданы. Добавь, например, банку 250 г или 500 г.</td></tr>';
+  if(!data.packagingFormats.length)formatsBody.innerHTML='<tr><td colspan="13" style="padding:18px;text-align:center;color:var(--muted)">Форматы ещё не созданы. Добавь, например, банку 250 г или 500 г.</td></tr>';
  }
  var runsBody=document.querySelector('#packagingRunsTable tbody');
  var total=0,sold=0,written=0,ready=0,readyKg=0,revenueTotal=0,knownProductionCost=0,incompleteRuns=0,soldCost=0,soldCostComplete=true,writeOffCost=0,writeOffCostComplete=true,remainingCost=0,remainingCostComplete=true;
