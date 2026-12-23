@@ -2061,6 +2061,11 @@ function renderApiaryInsights(){
  var futureTasks=tasks.filter(function(t){return !t.done&&t.due&&t.due>=today;}).length;
  var noDateTasks=tasks.filter(function(t){return !t.done&&!t.due;}).length;
  if(noDateTasks)items.push({level:'warning',title:noDateTasks+' задач без срока',desc:'Добавь даты, чтобы важные дела не терялись в общем списке.',tab:'tasks',link:'Настроить задачи'});
+ var stock=honeyBalance(DREAM_YEAR);
+ if(stock.rest<0)items.push({level:'critical',title:'Расчётный остаток мёда отрицательный',desc:'За '+DREAM_YEAR+' год по журналам получается '+fmtNum(stock.rest,1)+' кг. Проверь откачку, продажи и списания.',tab:'season',link:'Проверить остаток'});
+ var backupAge=backupAgeDays();
+ if(backupAge===null)items.push({level:'warning',title:'Резервная копия ещё не создавалась',desc:'Сделай экспорт, чтобы можно было восстановить данные при потере устройства.',tab:'data',link:'Создать бэкап'});
+ else if(backupAge>30)items.push({level:'warning',title:'Давно не обновлялась резервная копия',desc:'Последний экспорт был '+backupAge+' дн. назад. Рекомендуется скачать свежую копию.',tab:'data',link:'Обновить бэкап'});
  var badSales=(data.sales||[]).filter(function(x){return !x.date||!(Number(x.kg)>0)||Number(x.price)<0;}).length;
  if(badSales)items.push({level:'warning',title:badSales+' записей продаж требуют проверки',desc:'Есть продажи без даты, с нулевым/отрицательным весом или некорректной ценой.',tab:'sales',link:'Проверить продажи'});
  var shown=items.slice(0,8);
