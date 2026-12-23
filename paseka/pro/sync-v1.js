@@ -162,6 +162,13 @@
               deviceId: baseline.deviceId,
               sequence: Number(baseline.sequenceAtCreation) || 0
             };
+          } else if (writer.deviceId && writer.deviceId !== baseline.deviceId) {
+            writers[key] = {
+              operationId: 'baseline:shared',
+              deviceId: null,
+              shared: true,
+              sequence: Number(baseline.sequenceAtCreation) || 0
+            };
           }
         });
       });
@@ -187,6 +194,8 @@
         } else if (!previousWriter) {
           data[key] = clone(payload[key]);
           writers[writerKey] = { operationId: 'baseline:' + baseline.deviceId, deviceId: baseline.deviceId };
+        } else if (previousWriter.deviceId && previousWriter.deviceId !== baseline.deviceId) {
+          writers[writerKey] = { operationId: 'baseline:shared', deviceId: null, shared: true };
         }
       });
 
@@ -227,7 +236,7 @@
         var previousWriter = lastWriters[key];
         var index = findRecordIndex(list, item.entityId, item.provisionalIdentity === true);
         var previousValue = index >= 0 ? clone(list[index]) : null;
-        if (previousWriter && previousWriter.deviceId !== operation.deviceId &&
+        if (previousWriter && previousWriter.deviceId && previousWriter.deviceId !== operation.deviceId &&
             JSON.stringify(previousValue) !== JSON.stringify(item.value)) {
           conflicts.push({
             key: key,
