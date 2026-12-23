@@ -1709,6 +1709,19 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
  <div id="analyticsForecast" style="font-size:13px;color:var(--muted);line-height:1.6"></div>
 </div>
 <div class="card" style="margin-bottom:12px">
+ <div style="font-weight:750;margin-bottom:4px">Денежный поток пасеки</div>
+ <div style="font-size:12px;color:var(--muted);line-height:1.5">Сумма всех записанных продаж минус расходы из журнала. Это денежный результат по внесённым операциям, а не бухгалтерская прибыль: неоплаченные счета, личные изъятия и стоимость собственного труда здесь отдельно не учитываются.</div>
+ <div class="summary" id="analyticsCashSummary" style="margin-top:12px"></div>
+ <div id="analyticsCashNote" style="font-size:12px;color:var(--muted);margin:8px 2px"></div>
+ <div style="font-weight:700;margin:12px 0 7px">Доходы и расходы по месяцам</div>
+ <div class="chart-box"><canvas id="analyticsCashChart" style="display:block;width:100%;height:210px" role="img" aria-label="Сравнение доходов и расходов по месяцам"></canvas><div id="analyticsCashChartEmpty" hidden style="padding:24px 8px;text-align:center;color:var(--muted);font-size:13px">В этом году пока нет продаж или расходов.</div></div>
+ <div style="font-weight:700;margin:14px 0 7px">Итоги по месяцам</div>
+ <div class="table-wrap"><table id="analyticsCashTable" style="min-width:520px"><thead><tr><th>Месяц</th><th>Продажи, ₽</th><th>Расходы, ₽</th><th>Разница, ₽</th></tr></thead><tbody></tbody></table></div>
+ <div style="font-weight:700;margin:14px 0 7px">На что ушли деньги</div>
+ <div class="table-wrap"><table id="analyticsExpenseCategoryTable" style="min-width:360px"><thead><tr><th>Категория</th><th>Операций</th><th>Сумма, ₽</th><th>Доля расходов</th></tr></thead><tbody></tbody></table></div>
+ <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" onclick="exportCashflowAnalyticsCSV()">Экспорт денежного потока CSV</button></div>
+</div>
+<div class="card" style="margin-bottom:12px">
  <div style="font-weight:750;margin-bottom:4px">Экономика фасованной продукции</div>
  <div style="font-size:12px;color:var(--muted);line-height:1.5">Продажи готовых банок учитываются по дате продажи, выпуск — по дате фасовки. Себестоимость и валовая прибыль показываются только там, где сохранён полный снимок затрат.</div>
  <div class="summary" id="analyticsPackagingSummary" style="margin-top:12px"></div>
@@ -4212,6 +4225,75 @@ function drawHarvestAnalyticsChart(months){
   c.fillStyle='#9b896b';c.textAlign='center';c.textBaseline='top';c.fillText(m.label,left+index*slot+slot/2,height-bottom+8);
  });
 }
+function analyticsCashflowRows(year){
+ var labels=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+ var months=labels.map(function(label,index){return {label:label,index:index,revenue:0,expenses:0,salesCount:0,expenseCount:0};});
+ var categories={},transactions=[],revenue=0,expenses=0;
+ (data.sales||[]).forEach(function(sale){
+  if(String(sale.date||'').slice(0,4)!==String(year)||!/^\d{4}-\d{2}-\d{2}$/.test(String(sale.date||'')))return;
+  var amount=(Number(sale.kg)||0)*(Number(sale.price)||0),month=Number(String(sale.date).slice(5,7))-1;
+  if(month<0||month>11)return;
+  revenue+=amount;months[month].revenue+=amount;months[month].salesCount++;
+  transactions.push({date:sale.date,type:'Продажа',category:sale.product||'Мёд',details:sale.buyer||'',amount:amount});
+ });
+ (data.expenses||[]).forEach(function(expense){
+  if(String(expense.date||'').slice(0,4)!==String(year)||!/^\d{4}-\d{2}-\d{2}$/.test(String(expense.date||'')))return;
+  var amount=Number(expense.amount)||0,month=Number(String(expense.date).slice(5,7))-1;
+  if(month<0||month>11)return;
+  expenses+=amount;months[month].expenses+=amount;months[month].expenseCount++;
+  var key=String(expense.category||'Без категории'),cat=categories[key]||(categories[key]={name:key,count:0,amount:0});
+  cat.count++;cat.amount+=amount;
+  transactions.push({date:expense.date,type:'Расход',category:key,details:expense.notes||'',amount:amount});
+ });
+ var categoryRows=Object.keys(categories).map(function(key){var c=categories[key];return {name:c.name,count:c.count,amount:c.amount,share:expenses?c.amount/expenses*100:0};}).sort(function(a,b){return b.amount-a.amount;});
+ transactions.sort(function(a,b){return String(a.date).localeCompare(String(b.date))||(a.type==='Расход'?-1:1);});
+ return {months:months,categoryRows:categoryRows,transactions:transactions,revenue:revenue,expenses:expenses,net:revenue-expenses};
+}
+function drawCashflowAnalyticsChart(months){
+ var canvas=document.getElementById('analyticsCashChart'),empty=document.getElementById('analyticsCashChartEmpty');if(!canvas)return;
+ var total=months.reduce(function(sum,m){return sum+m.revenue+m.expenses;},0);
+ if(total<=0){canvas.style.display='none';if(empty)empty.hidden=false;return;}
+ canvas.style.display='block';if(empty)empty.hidden=true;
+ var rect=canvas.getBoundingClientRect(),width=Math.max(280,Math.round(rect.width)),height=210,dpr=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+ var c=canvas.getContext('2d');if(!c)return;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,width,height);
+ var left=48,right=8,top=14,bottom=38,plotW=width-left-right,plotH=height-top-bottom;
+ var max=1;months.forEach(function(m){max=Math.max(max,m.revenue,m.expenses);});
+ var step=Math.pow(10,Math.floor(Math.log10(max))),cap=Math.ceil(max/(step/2))*(step/2);if(cap<=0)cap=1;
+ c.font='10px system-ui,sans-serif';c.textAlign='right';c.textBaseline='middle';c.fillStyle='#9b896b';c.strokeStyle='rgba(190,151,80,.22)';c.lineWidth=1;
+ for(var i=0;i<=4;i++){var y=top+plotH-(plotH*i/4);c.beginPath();c.moveTo(left,y);c.lineTo(width-right,y);c.stroke();c.fillText(fmtNum(cap*i/4,0),left-7,y);}
+ var slot=plotW/12,barW=Math.max(2,Math.min(10,slot*.27)),gap=Math.max(2,slot*.07);
+ months.forEach(function(m,index){
+  var center=left+index*slot+slot/2,h1=plotH*m.revenue/cap,h2=plotH*m.expenses/cap;
+  c.fillStyle='#d99a2b';c.fillRect(center-gap/2-barW,top+plotH-h1,barW,h1);
+  c.fillStyle='#b76d35';c.fillRect(center+gap/2,top+plotH-h2,barW,h2);
+  c.fillStyle='#9b896b';c.textAlign='center';c.textBaseline='top';c.fillText(['Ян','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'][index],center,height-bottom+8);
+ });
+ var legendY=height-8;c.textAlign='left';c.textBaseline='middle';c.fillStyle='#d99a2b';c.fillRect(left,legendY-4,8,8);c.fillStyle='#c6ad7d';c.fillText('Продажи',left+12,legendY);var x2=left+78;c.fillStyle='#b76d35';c.fillRect(x2,legendY-4,8,8);c.fillStyle='#c6ad7d';c.fillText('Расходы',x2+12,legendY);
+}
+function renderCashflowAnalytics(year){
+ var summary=document.getElementById('analyticsCashSummary'),body=document.querySelector('#analyticsCashTable tbody'),catBody=document.querySelector('#analyticsExpenseCategoryTable tbody');
+ if(!summary||!body||!catBody)return;
+ var report=analyticsCashflowRows(year),margin=report.revenue>0?report.net/report.revenue*100:null;
+ summary.innerHTML='<div class="sumcard"><span class="val">'+fmtNum(report.revenue,2)+' ₽</span><span class="lab">Продажи за год</span></div>'+
+  '<div class="sumcard"><span class="val">'+fmtNum(report.expenses,2)+' ₽</span><span class="lab">Записанные расходы</span></div>'+
+  '<div class="sumcard"><span class="val'+(report.net<0?' neg':'')+'">'+fmtNum(report.net,2)+' ₽</span><span class="lab">Денежная разница</span></div>'+
+  '<div class="sumcard"><span class="val">'+(margin===null?'—':fmtNum(margin,1)+'%')+'</span><span class="lab">Разница / выручка</span></div>';
+ var note=document.getElementById('analyticsCashNote');if(note)note.textContent='Операций за '+year+' год: '+report.transactions.length+'. Отрицательное значение означает, что записанные расходы превысили выручку. Затраты на фасовку отдельно второй раз не вычитаются — здесь учитываются только записи журнала расходов.';
+ body.innerHTML=report.months.some(function(m){return m.revenue||m.expenses;})?report.months.filter(function(m){return m.revenue||m.expenses;}).map(function(m){var diff=m.revenue-m.expenses;return '<tr><td>'+m.label+'</td><td>'+fmtNum(m.revenue,2)+'</td><td>'+fmtNum(m.expenses,2)+'</td><td class="'+(diff<0?'neg':'')+'">'+fmtNum(diff,2)+'</td></tr>';}).join(''):'<tr><td colspan="4" style="padding:18px;text-align:center;color:var(--muted)">За этот год ещё нет продаж или расходов.</td></tr>';
+ catBody.innerHTML=report.categoryRows.length?report.categoryRows.map(function(row){return '<tr><td>'+esc(row.name)+'</td><td>'+row.count+'</td><td>'+fmtNum(row.amount,2)+'</td><td>'+fmtNum(row.share,1)+'%</td></tr>';}).join(''):'<tr><td colspan="4" style="padding:18px;text-align:center;color:var(--muted)">Расходов за выбранный год нет.</td></tr>';
+ drawCashflowAnalyticsChart(report.months);
+}
+function exportCashflowAnalyticsCSV(){
+ var year=(document.getElementById('analyticsYear')||{}).value||String(new Date().getFullYear()),report=analyticsCashflowRows(year);
+ var csv='Дата,Тип операции,Категория/продукт,Покупатель/комментарий,Сумма ₽\n';
+ report.transactions.forEach(function(item){csv+=[csvCell(item.date),csvCell(item.type),csvCell(item.category),csvCell(item.details),csvCell(item.amount)].join(',')+'\n';});
+ csv+=[csvCell('ИТОГО'),csvCell('Продажи'),csvCell(''),csvCell(''),csvCell(report.revenue)].join(',')+'\n';
+ csv+=[csvCell('ИТОГО'),csvCell('Расходы'),csvCell(''),csvCell(''),csvCell(report.expenses)].join(',')+'\n';
+ csv+=[csvCell('ИТОГО'),csvCell('Денежная разница'),csvCell(''),csvCell(''),csvCell(report.net)].join(',')+'\n';
+ var blob=new Blob([BOM+csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-denezhny-potok-'+year+'.csv';a.click();URL.revokeObjectURL(a.href);
+}
+
 function analyticsPackagingRows(year){
  var map={},sales=[],runs=data.packagingRuns||[],outs=data.packagingOuts||[];
  function rowFor(runId,run){
@@ -4303,6 +4385,7 @@ function renderAnalytics(){
  (data.packagingRuns||[]).forEach(function(run){if(/^\d{4}-\d{2}-\d{2}$/.test(String(run.date||'')))years[String(run.date).slice(0,4)]=true;});
  (data.sales||[]).forEach(function(sale){if(sale.packagingRunId&&/^\d{4}-\d{2}-\d{2}$/.test(String(sale.date||'')))years[String(sale.date).slice(0,4)]=true;});
  (data.packagingOuts||[]).forEach(function(out){if(/^\d{4}-\d{2}-\d{2}$/.test(String(out.date||'')))years[String(out.date).slice(0,4)]=true;});
+ (data.expenses||[]).forEach(function(expense){if(/^\d{4}-\d{2}-\d{2}$/.test(String(expense.date||'')))years[String(expense.date).slice(0,4)]=true;});
  years[String(new Date().getFullYear())]=true;
  var yearList=Object.keys(years).sort(function(a,b){return Number(b)-Number(a);});
  yearEl.innerHTML='';
@@ -4334,6 +4417,7 @@ function renderAnalytics(){
  if(note)note.textContent=source==='legacy'?'Источник: поле «Откачано, кг» в старых осмотрах. Общие партии и новый журнал не добавляются.':'Источник: чистый вес из партий медосбора. Старые значения из осмотров не добавляются.';
  drawHarvestAnalyticsChart(analyticsMonthlySeries(chosen,year));
  renderPackagingAnalytics(year);
+ renderCashflowAnalytics(year);
  var hiveBody=document.querySelector('#analyticsHiveTable tbody');
  if(hiveBody)hiveBody.innerHTML=hiveRows.length?hiveRows.map(function(item){return '<tr><td><b>'+esc(item.name)+'</b></td><td>'+item.count+'</td><td>'+fmtNum(item.kg,2)+'</td><td>'+fmtNum(item.avg,2)+'</td><td>'+fmtNum(item.share,1)+'%</td></tr>';}).join(''):'<tr><td colspan="5" style="padding:18px;text-align:center;color:var(--muted)">За этот сезон пока нет записей.</td></tr>';
  var nectarBody=document.querySelector('#analyticsNectarTable tbody'),sourceEmpty=document.getElementById('analyticsSourceEmpty');
