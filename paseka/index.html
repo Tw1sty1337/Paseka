@@ -1442,6 +1442,28 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
 
 /* v48 — editorial headers for all working sections */
 #page-inspections>div[style*="display:flex"]:first-of-type,#page-tasks>button.btn.primary:first-of-type,#page-sales>button.btn.primary:first-of-type,#page-expenses>button.btn.primary:first-of-type,#page-clients>button.btn.primary:first-of-type,#page-treatments>button.btn.primary:first-of-type{margin-bottom:13px}#page-inspections .section-hero-head,#page-treatments .section-hero-head,#page-calendar .section-hero-head,#page-tasks .section-hero-head,#page-season .section-hero-head,#page-sales .section-hero-head,#page-clients .section-hero-head,#page-expenses .section-hero-head,#page-data .section-hero-head{margin-bottom:17px}#page-data>p{padding:14px 16px;border-radius:13px;background:var(--card,#183426);color:var(--muted,#9aa99d)!important;border:1px solid var(--border,rgba(255,255,255,.08))}#page-data>div[style*="display:flex"]{padding:16px;border-radius:17px;background:var(--card,#183426);border:1px solid var(--border,rgba(255,255,255,.08))}#page-inspections .table-wrap,#page-sales .table-wrap,#page-expenses .table-wrap{margin-top:14px}
+
+/* v49 — desktop workspace layout: navigation becomes a real app sidebar */
+@media (min-width:1080px){
+ body{padding:22px 26px!important}
+ .box{display:grid!important;grid-template-columns:224px minmax(0,1fr)!important;column-gap:22px!important;row-gap:18px!important;align-items:start!important;max-width:1500px!important}
+ .app-header{grid-column:1/-1!important;grid-row:1!important;margin:0!important}
+ nav{grid-column:1!important;grid-row:2!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:12px!important;margin:0!important;position:sticky!important;top:16px!important;max-height:calc(100vh - 32px)!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin;scrollbar-color:#66764e transparent}
+ nav button{position:relative!important;display:grid!important;grid-template-columns:34px minmax(0,1fr)!important;align-items:center!important;justify-content:start!important;min-height:45px!important;padding:9px 11px!important;border-radius:12px!important;text-align:left!important;font-size:12px!important}
+ nav button .ic{width:28px!important;text-align:center!important;font-size:18px!important}
+ nav button .lb{white-space:normal!important;text-align:left!important;font-size:12px!important;line-height:1.2!important}
+ nav button:nth-child(4),nav button:nth-child(7),nav button:nth-child(10),nav button:nth-child(14){margin-top:22px!important}
+ nav button:nth-child(4):before,nav button:nth-child(7):before,nav button:nth-child(10):before,nav button:nth-child(14):before{position:absolute!important;left:11px!important;top:-18px!important;color:#d9b96d!important;font-size:8px!important;font-weight:900!important;letter-spacing:1.35px!important;white-space:nowrap!important}
+ nav button:nth-child(4):before{content:"УПРАВЛЕНИЕ"}
+ nav button:nth-child(7):before{content:"ПЛАНИРОВАНИЕ"}
+ nav button:nth-child(10):before{content:"ФИНАНСЫ"}
+ nav button:nth-child(14):before{content:"МОИ ЦЕЛИ"}
+ .premium-bottom-nav{display:none!important}
+ .tab.active{grid-column:2!important;grid-row:2!important;min-width:0!important;width:100%!important}
+ .tab{padding-bottom:20px!important}
+}
+@media (min-width:1080px) and (max-height:760px){nav{max-height:calc(100vh - 24px)!important;top:12px!important}nav button{min-height:39px!important;padding:7px 10px!important}}
+
 </style>
 </head>
 <body>
