@@ -1928,6 +1928,105 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(49,94,251,.12)!im
 @media(max-width:900px){.task-flow-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.task-flow-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.task-flow-stat{padding:12px}.task-flow-stat>b{font-size:26px}.task-flow-stat>small{font-size:9px}}
 
+
+/* v66 — softer, warmer visual language + accessible contrast pass */
+.radical-shell{
+ --soft-ink:#26352d;--soft-muted:#59685e;--soft-line:#e2e7dc;
+ --soft-paper:#f6f7f1;--soft-card:#fffefa;--soft-sage:#eaf0e3;
+ --soft-green:#52745a;--soft-coral:#c97860;--soft-gold:#d5a34e;
+ color:var(--soft-ink)!important;background:var(--soft-paper)!important;
+}
+.radical-shell .radical-main{background:var(--soft-paper)!important}
+.radical-shell :is(h1,h2,h3,h4,h5,strong,b,.section-title,.card-title){
+ color:#26352d!important;
+}
+.radical-shell :is(p,small,label,.muted,.hint,.subtitle,.description,.section-note,.field-hint){
+ color:var(--soft-muted)!important;
+}
+.radical-shell :is(.radical-masthead,.radical-header,.radical-nav,.radical-main-nav){
+ border-color:rgba(226,231,220,.8)!important;
+}
+.radical-shell :is(.radical-masthead,.radical-header){
+ background:#fffefa!important;color:#26352d!important;
+ box-shadow:0 3px 18px rgba(48,64,49,.045)!important;
+}
+.radical-shell :is(.radical-nav a,.radical-nav button,.radical-main-nav a,.radical-main-nav button){
+ color:#59685e!important;border-radius:999px!important;transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.radical-shell :is(.radical-nav a.active,.radical-nav button.active,.radical-main-nav .active){
+ color:#294a35!important;background:#e8f0e3!important;
+}
+.radical-shell :is(.radical-nav a:hover,.radical-nav button:hover,.radical-main-nav a:hover,.radical-main-nav button:hover){
+ background:#f0f3eb!important;color:#294a35!important;
+}
+.radical-shell :is(.radical-main,.radical-main *){
+ scrollbar-color:#cbd5c7 transparent;
+}
+.radical-shell :is(.field-hive-card,.task-card,.finance-card,.dream-card,.insight-card,.apiary-card,.card,.panel,.section-card,.work-card,.metric-card){
+ background:var(--soft-card)!important;border:1px solid var(--soft-line)!important;
+ border-radius:18px!important;box-shadow:0 5px 18px rgba(47,65,48,.045)!important;
+}
+.radical-shell :is(.field-hive-card,.task-card,.finance-card,.dream-card,.insight-card,.apiary-card,.card,.panel,.section-card,.work-card,.metric-card):hover{
+ box-shadow:0 8px 22px rgba(47,65,48,.075)!important;
+}
+.radical-shell :is(input,select,textarea,.input,.form-control){
+ color:#26352d!important;background:#fffefa!important;border:1px solid #cbd5c8!important;
+ border-radius:12px!important;box-shadow:none!important;
+}
+.radical-shell :is(input,select,textarea)::placeholder{color:#788579!important;opacity:1!important}
+.radical-shell :is(input,select,textarea):focus{
+ border-color:#719477!important;outline:3px solid rgba(113,148,119,.17)!important;
+}
+.radical-shell :is(button,.btn,.action-btn,.primary-btn,.secondary-btn){
+ border-radius:13px!important;transition:transform .16s ease,box-shadow .16s ease,background .16s ease!important;
+}
+.radical-shell :is(button,.btn,.action-btn,.secondary-btn){
+ background:#edf2e9!important;color:#36533c!important;border:1px solid #dbe5d7!important;
+}
+.radical-shell :is(button,.btn,.action-btn,.secondary-btn):hover{background:#e3ecdf!important;transform:translateY(-1px)}
+.radical-shell :is(.primary-btn,.btn-primary,.main-action,.action-primary){
+ background:#55795d!important;color:#fff!important;border-color:#55795d!important;
+ box-shadow:0 4px 10px rgba(66,105,73,.16)!important;
+}
+.radical-shell :is(.primary-btn,.btn-primary,.main-action,.action-primary):hover{background:#456b4e!important}
+.radical-shell :is(.radical-hero,.home-hero,.dashboard-hero,.dream-hero,.finance-hero){
+ border-radius:22px!important;box-shadow:0 8px 24px rgba(48,64,49,.07)!important;
+}
+.radical-shell :is(.section-hero-head,.workspace-subnav,.hive-toolbar,.work-toolbar){
+ border-radius:16px!important;
+}
+.radical-shell :is(.task-flow-stat,.task-empty-state){
+ border-radius:15px!important;box-shadow:none!important;
+}
+.radical-shell .task-flow-stat>span{font-size:10px!important;letter-spacing:.06em!important;color:#536257!important}
+.radical-shell .task-flow-stat>small{font-size:11px!important;color:#657267!important}
+.radical-shell .task-empty-state b{color:#304336!important}
+.radical-shell .task-empty-state span{color:#657267!important}
+.radical-shell :is(.badge,.pill,.status,.tag){border-radius:999px!important}
+.radical-shell :is(.toast,.modal,.modal .inner,.sheet,.dossier){
+ border-radius:20px!important;
+}
+.radical-shell :is(.modal,.modal .inner,.sheet,.dossier){color:#26352d!important}
+.radical-shell :is(.modal,.modal .inner,.sheet,.dossier) :is(p,small,label,.hint){color:#59685e!important}
+.radical-shell :is(.modal,.modal .inner,.sheet,.dossier) :is(h1,h2,h3,h4,b,strong){color:#26352d!important}
+.radical-shell :is(.table-wrap,table){color:#34463a!important}
+.radical-shell th{color:#526257!important;background:#f0f3eb!important}
+.radical-shell td{color:#34463a!important;border-color:#e5e9e0!important}
+.radical-shell :is(.metric-label,.stat-label,.eyebrow,.overline){
+ color:#58685d!important;opacity:1!important;
+}
+.radical-shell :is(.metric-value,.stat-value,.big-number){color:#263b2e!important}
+.radical-shell :is(.dream-future-panel,.dream-future){
+ border-radius:17px!important;
+}
+@media(max-width:700px){
+ .radical-shell :is(.field-hive-card,.task-card,.finance-card,.dream-card,.insight-card,.apiary-card,.card,.panel,.section-card,.work-card,.metric-card){border-radius:15px!important}
+ .radical-shell :is(button,.btn,.action-btn,.primary-btn,.secondary-btn){min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){
+ .radical-shell *{transition:none!important;scroll-behavior:auto!important}
+}
+
 </style>
 </head>
 <body>
