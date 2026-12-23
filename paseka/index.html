@@ -1974,7 +1974,7 @@ function save(){
   toast('Не хватает места. Сделайте экспорт и очистите данные');
  }
  if(ok&&window.PasekaProStorage&&typeof window.PasekaProStorage.save==='function'){
-  window.PasekaProStorage.save(data).then(function(){renderStorageInfo();},function(){renderStorageInfo();});
+  window.PasekaProStorage.save(data,{journal:!syncApplying}).then(function(){renderStorageInfo();},function(){renderStorageInfo();});
  }
  if(ok&&!syncApplying)scheduleSync();
  return ok;
