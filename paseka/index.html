@@ -1672,7 +1672,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 </div></div>
 <div class="card" style="margin-bottom:14px"><div style="font-weight:750;margin-bottom:8px">Форматы продукции</div><div class="table-wrap"><table id="packageFormatsTable" style="min-width:680px"><thead><tr><th>Формат</th><th>Тип тары</th><th>Мёд, кг / шт.</th><th>Материал со склада</th><th>Состояние</th><th></th></tr></thead><tbody></tbody></table></div></div>
 <div id="packagingRunForm" style="display:none;margin-bottom:14px"><div class="form">
-<div><label>Дата фасовки</label><input id="prDate" type="date"></div><div><label>Исходная партия мёда</label><select id="prBatch"></select></div><div><label>Формат продукции</label><select id="prFormat" onchange="updatePackagingPreview()"></select></div><div><label>Количество готовых единиц</label><input id="prQuantity" type="number" min="1" step="1" value="1" oninput="updatePackagingPreview()"></div>
+<div><label>Дата фасовки</label><input id="prDate" type="date"></div><div><label>Исходная партия мёда</label><select id="prBatch" onchange="updatePackagingPreview()"></select></div><div><label>Формат продукции</label><select id="prFormat" onchange="updatePackagingPreview()"></select></div><div><label>Количество готовых единиц</label><input id="prQuantity" type="number" min="1" step="1" value="1" oninput="updatePackagingPreview()"></div>
 <div style="grid-column:1/-1;padding:12px;border:1px solid #75501b;border-radius:12px;background:#21180e;color:#f5d68a;font-weight:700;line-height:1.6">Будет использовано мёда: <span id="prHoneyPreview">0,00 кг</span><br>Материалы со склада: <span id="prStockPreview">не выбраны</span><br><span id="prCostPreview">Себестоимость пока не рассчитана.</span></div>
 <div style="grid-column:1/-1"><label>Заметки к фасовке</label><textarea id="prNotes" rows="2" placeholder="Номер смены, особенности упаковки..."></textarea></div>
 <div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" onclick="closePackagingRunForm()">Отмена</button><button class="btn primary" onclick="savePackagingRun()">Сохранить фасовку</button></div>
@@ -4263,10 +4263,10 @@ function exportHarvestAnalyticsCSV(){
 
 function exportHarvestCSV(){
  var names={};(data.hives||[]).forEach(function(h){names[h.id]=h.name;});
- var csv=BOM+'Дата,Партия,Улей,Медонос,Рамок,Брутто кг,Тара кг,Чистый мёд кг,Продано напрямую кг,Фасовано кг,Списано кг,Свободно кг,Влажность %,Качество,Заметки\n';
+ var csv=BOM+'Дата,Партия,Улей,Медонос,Рамок,Брутто кг,Тара кг,Чистый мёд кг,Себестоимость мёда ₽/кг,Продано напрямую кг,Фасовано кг,Списано кг,Свободно кг,Влажность %,Качество,Заметки\n';
  (data.harvestBatches||[]).slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));}).forEach(function(batch){
   var sold=harvestSoldKg(batch.id),packaged=harvestPackagedKg(batch.id),writtenOff=harvestWriteOffKg(batch.id),net=harvestNetKg(batch);
-  csv+=[csvCell(batch.date),csvCell(batch.code||''),csvCell(names[batch.hiveId]||(batch.hiveId?'Удалённый улей':'Вся пасека')),csvCell(batch.source||''),csvCell(batch.frames||0),csvCell(batch.grossKg||0),csvCell(batch.tareKg||0),csvCell(net),csvCell(sold),csvCell(packaged),csvCell(writtenOff),csvCell(Math.max(0,net-sold-packaged-writtenOff)),csvCell(batch.moisturePercent||''),csvCell(batch.quality||''),csvCell(batch.notes||'')].join(',')+'\n';
+  csv+=[csvCell(batch.date),csvCell(batch.code||''),csvCell(names[batch.hiveId]||(batch.hiveId?'Удалённый улей':'Вся пасека')),csvCell(batch.source||''),csvCell(batch.frames||0),csvCell(batch.grossKg||0),csvCell(batch.tareKg||0),csvCell(net),csvCell(batch.honeyCostPerKg===undefined||batch.honeyCostPerKg===null?'':batch.honeyCostPerKg),csvCell(sold),csvCell(packaged),csvCell(writtenOff),csvCell(Math.max(0,net-sold-packaged-writtenOff)),csvCell(batch.moisturePercent||''),csvCell(batch.quality||''),csvCell(batch.notes||'')].join(',')+'\n';
  });
  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-medosbor.csv';a.click();
 }
@@ -5239,10 +5239,13 @@ function renderPackaging(){
 }
 function exportPackagingCSV(){
  var formats={};(data.packagingFormats||[]).forEach(function(f){formats[f.id]=f;});
- var csv=BOM+'Дата,Партия фасовки,Исходная партия,Формат,Тип тары,Вес единицы кг,Выпущено шт.,Продано шт.,Списано шт.,Остаток шт.,Остаток мёда кг,Заметки\n';
- (data.packagingRuns||[]).slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));}).forEach(function(r){var f=formats[r.formatId],sold=packagingSoldUnits(r.id),written=packagingWrittenOffUnits(r.id),left=packagingAvailableUnits(r.id),batch=(data.harvestBatches||[]).find(function(x){return x.id===r.harvestBatchId;});
- csv+=[csvCell(r.date),csvCell(r.code||''),csvCell(batch?batch.code||batch.date:''),csvCell(r.formatName||f&&f.name||''),csvCell(r.packageType||f&&f.packageType||''),csvCell(r.fillKg||0),csvCell(r.quantity||0),csvCell(sold),csvCell(written),csvCell(left),csvCell(left*(Number(r.fillKg)||0)),csvCell(r.notes||'')].join(',')+'\n';});
- var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-fasovka.csv';a.click();URL.revokeObjectURL(a.href);
+ var csv=BOM+'Дата,Партия фасовки,Исходная партия,Формат,Тип тары,Вес единицы кг,Выпущено шт.,Продано шт.,Списано шт.,Остаток шт.,Себестоимость единицы ₽,Себестоимость партии ₽,Выручка ₽,Себестоимость продаж ₽,Валовая прибыль ₽,Рентабельность %,Полнота расчёта,Остаток мёда кг,Заметки\n';
+ (data.packagingRuns||[]).slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));}).forEach(function(r){
+  var f=formats[r.formatId],sold=packagingSoldUnits(r.id),written=packagingWrittenOffUnits(r.id),left=packagingAvailableUnits(r.id),batch=(data.harvestBatches||[]).find(function(x){return x.id===r.harvestBatchId;});
+  var unit=packagingRunUnitCost(r),lot=packagingRunTotalCost(r),revenue=packagingRunRevenue(r.id),cogs=packagingRunSoldCost(r),profit=packagingRunGrossProfit(r),roi=packagingRunProfitability(r);
+  csv+=[csvCell(r.date),csvCell(r.code||''),csvCell(batch?batch.code||batch.date:''),csvCell(r.formatName||f&&f.name||''),csvCell(r.packageType||f&&f.packageType||''),csvCell(r.fillKg||0),csvCell(r.quantity||0),csvCell(sold),csvCell(written),csvCell(left),csvCell(unit===null?'':unit),csvCell(lot===null?'':lot),csvCell(revenue),csvCell(cogs===null?'':cogs),csvCell(profit===null?'':profit),csvCell(roi===null?'':roi),csvCell(unit===null?'Неполная':'Полная'),csvCell(left*(Number(r.fillKg)||0)),csvCell(r.notes||'')].join(',')+'\n';
+ });
+ var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-fasovka-sebestoimost.csv';a.click();URL.revokeObjectURL(a.href);
 }
 function fillSalePackagingOptions(selectedId){
  var select=document.getElementById('salePackagingRun');if(!select)return;select.innerHTML='';var none=document.createElement('option');none.value='';none.textContent='Продажа не фасованного мёда';select.appendChild(none);
@@ -5261,10 +5264,13 @@ function toggleSalePackaging(){
 }
 
 function exportSalesCSV(){
-var csv=BOM+'Дата,Покупатель,Количество кг,Цена руб за кг,Сумма,Заметки,Продукт,Партия мёда,Партия фасовки,Количество упаковок,Телефон клиента,Канал\n';
+var csv=BOM+'Дата,Покупатель,Количество кг,Цена руб за кг,Сумма,Себестоимость продажи ₽,Валовая прибыль ₽,Заметки,Продукт,Партия мёда,Партия фасовки,Количество упаковок,Телефон клиента,Канал\n';
 (data.sales||[]).forEach(function(s){
  var cl=s.clientId?(data.clients||[]).find(function(c){return c.id===s.clientId;}):null;
- csv+=[csvCell(s.date),csvCell(s.buyer||''),csvCell(s.kg||0),csvCell(s.price||0),csvCell(((Number(s.kg)||0)*(Number(s.price)||0)).toFixed(0)),csvCell(s.notes||''),csvCell(s.product||'Мёд'),csvCell(s.harvestBatchId?harvestSaleCode(s.harvestBatchId):''),csvCell(s.packagingRunId?packagingRunLabel(s.packagingRunId):''),csvCell(s.packageCount||''),csvCell(cl?cl.phone||'':''),csvCell(cl?cl.channel||'':'')].join(',')+'\n';
+ var unit=s.packagingRunId?packagingRunUnitCost(packagingRunById(s.packagingRunId)):null;
+ var cogs=unit===null?null:unit*(Number(s.packageCount)||0);
+ var revenue=(Number(s.kg)||0)*(Number(s.price)||0);
+ csv+=[csvCell(s.date),csvCell(s.buyer||''),csvCell(s.kg||0),csvCell(s.price||0),csvCell(revenue.toFixed(2)),csvCell(cogs===null?'':cogs.toFixed(2)),csvCell(cogs===null?'':(revenue-cogs).toFixed(2)),csvCell(s.notes||''),csvCell(s.product||'Мёд'),csvCell(s.harvestBatchId?harvestSaleCode(s.harvestBatchId):''),csvCell(s.packagingRunId?packagingRunLabel(s.packagingRunId):''),csvCell(s.packageCount||''),csvCell(cl?cl.phone||'':''),csvCell(cl?cl.channel||'':'')].join(',')+'\n';
 });
 var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-prodazhi.csv';a.click();
 }
