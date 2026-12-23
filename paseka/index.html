@@ -1195,6 +1195,8 @@ table{background:#1b241d!important;color:#f2eddf!important}th{background:#2d392d
 </div>
 </div>
 </div>
+<div class="expense-filters sales-filters"><input id="expenseSearch" type="search" placeholder="Категория или комментарий" oninput="renderExpenses()" aria-label="Поиск расходов"><input id="expenseMonth" type="month" onchange="renderExpenses()" aria-label="Фильтр расходов по месяцу"><button class="btn small" type="button" onclick="clearExpenseFilters()">Сбросить</button></div>
+<div id="expenseCount" class="muted" style="font-size:12px;margin:0 2px 8px"></div>
 <div class="summary" id="expenseSummary" style="margin-top:12px"></div>
 <div class="table-wrap">
 <table id="expenseTable" style="min-width:650px"><thead><tr><th>Дата</th><th>Категория</th><th>Сумма, ₽</th><th>Комментарий</th><th></th></tr></thead><tbody></tbody></table>
@@ -2595,12 +2597,17 @@ else{r.id='e'+Math.random().toString(36).substr(2,9);data.expenses.push(r);}
 if(!save())return;closeExpenseModal();renderExpenses();renderFin();renderSeasonTotals();toast('Расход сохранён');
 }
 function deleteExpense(id){if(!confirm('Удалить расход?'))return;data.expenses=data.expenses.filter(function(e){return e.id!==id;});if(!save())return;renderExpenses();renderFin();renderSeasonTotals();toast('Удалено');}
+function clearExpenseFilters(){var q=document.getElementById('expenseSearch'),m=document.getElementById('expenseMonth');if(q)q.value='';if(m)m.value='';renderExpenses();}
 function renderExpenses(){
 if(!data.expenses)data.expenses=[];
 var total=0;data.expenses.forEach(function(e){total+=Number(e.amount)||0;});
 document.getElementById('expenseSummary').innerHTML='<div class="sumcard"><span class="val">'+total.toFixed(0)+' ₽</span><span class="lab">Расходы всего, ₽</span></div>';
 var t=document.querySelector('#expenseTable tbody');t.innerHTML='';
-data.expenses.slice().sort(function(a,b){return a.date<b.date?1:-1;}).forEach(function(e){var tr=document.createElement('tr');tr.innerHTML='<td>'+fd(e.date)+'</td><td>'+esc(e.category)+'</td><td>'+e.amount+'</td><td>'+esc(e.notes||'')+'</td><td><button class="btn small" onclick="openExpenseModal(\''+e.id+'\')">✎</button> <button class="btn small danger" onclick="deleteExpense(\''+e.id+'\')">×</button></td>';t.appendChild(tr);});
+var query=normName((document.getElementById('expenseSearch')||{}).value||'');
+var month=(document.getElementById('expenseMonth')||{}).value||'';
+var filtered=data.expenses.slice().filter(function(e){var haystack=[e.category,e.notes,e.date].map(normName).join(' ');return (!query||haystack.indexOf(query)>=0)&&(!month||String(e.date||'').slice(0,7)===month);}).sort(function(a,b){return a.date<b.date?1:-1;});
+var count=document.getElementById('expenseCount');if(count)count.textContent='Показано '+filtered.length+' из '+data.expenses.length+' расходов';
+filtered.forEach(function(e){var tr=document.createElement('tr');tr.innerHTML='<td>'+fd(e.date)+'</td><td>'+esc(e.category)+'</td><td>'+e.amount+'</td><td>'+esc(e.notes||'')+'</td><td><button class="btn small" onclick="openExpenseModal(\''+e.id+'\')">✎</button> <button class="btn small danger" onclick="deleteExpense(\''+e.id+'\')">×</button></td>';t.appendChild(tr);});
 }
 
 /* Treatments */
