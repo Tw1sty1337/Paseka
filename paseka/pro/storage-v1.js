@@ -418,13 +418,14 @@
     });
   }
 
-  function save(payload) {
+  function save(payload, options) {
     if (!validPayload(payload)) return Promise.reject(new Error('Некорректные данные для сохранения'));
     var snapshot;
+    var source = options && options.journal === false ? 'sync-import' : 'application-save';
     try { snapshot = clone(payload); } catch (error) { return Promise.reject(error); }
 
     var operation = writeQueue.then(function () {
-      return writeCurrent(snapshot, 'application-save');
+      return writeCurrent(snapshot, source);
     });
     writeQueue = operation.catch(function (error) {
       status.lastError = error && error.message ? error.message : 'Ошибка записи';
