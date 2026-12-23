@@ -2397,7 +2397,7 @@ function drawSalesRevenueChart(){
  var canvas=document.getElementById('salesRevenueChart');
  var empty=document.getElementById('salesChartEmpty');
  if(!canvas)return;
- var sales=(data.sales||[]).filter(function(x){return x.date&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.date));});
+ var sales=(data.sales||[]).filter(function(x){return x.date&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.date));});
  if(!sales.length){canvas.style.display='none';if(empty)empty.hidden=false;return;}
  canvas.style.display='block';if(empty)empty.hidden=true;
  var latest=sales.reduce(function(max,x){return x.date>max?x.date:max;},sales[0].date);
