@@ -3544,6 +3544,10 @@ async function undoImport(){
  if(!confirm('Отменить импорт и вернуть данные до него?'))return;
  var prev=null;try{prev=JSON.parse(raw);}catch(e){prev=null;}
  if(!prev||!prev.hives||!prev.inspections){toast('Не удалось восстановить данные');return;}
+ var hasPrevDreamProgress=Object.prototype.hasOwnProperty.call(prev,'_pasekaDreamProgress');
+ var prevDreamProgress=hasPrevDreamProgress?prev._pasekaDreamProgress:null;
+ if(hasPrevDreamProgress&&(!prevDreamProgress||typeof prevDreamProgress!=='object'||Array.isArray(prevDreamProgress))){toast('Не удалось восстановить прогресс мечты из копии');return;}
+ delete prev._pasekaDreamProgress;
  var currentData=data;var currentPhotos=[];var snapshot=[];var hasSnapshot=false;
  try{
   if(idbSupport&&idbDb){
@@ -3558,10 +3562,14 @@ async function undoImport(){
    if(hasSnapshot)await idbRestorePhotoRecords(currentPhotos,true);
    toast('Не удалось сохранить восстановленные данные');return;
   }
+  if(hasPrevDreamProgress&&!saveDreamProgress(prevDreamProgress)){
+   closeModal();renderHives();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderDream();renderBackupDate();renderPrevImport();renderStorageInfo();
+   toast('Основные данные восстановлены, но прогресс мечты не удалось вернуть. Копия сохранена — попробуй отменить импорт ещё раз.');return;
+  }
   try{localStorage.removeItem('paseka5_prev');}catch(e){}
   if(hasSnapshot){try{await idbDeletePhotos(PHOTO_SNAPSHOT_ID);}catch(e){}}
   closeModal();
-  renderHives();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
+  renderHives();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderDream();renderBackupDate();renderPrevImport();renderStorageInfo();
   toast(hasSnapshot?'Данные и фотографии восстановлены':'Данные восстановлены');
  }catch(e){
   data=currentData;
@@ -3876,7 +3884,7 @@ reader.onload=function(e){
  }catch(err){toast('Файл резервной копии повреждён или имеет неверный формат');input.value='';return;}
  var photoIns=imp.inspections.filter(function(ins){return ins&&ins.id&&Array.isArray(ins.photos)&&ins.photos.length;});
  function commitImport(){
-  try{localStorage.setItem('paseka5_prev',JSON.stringify(previous));}
+  try{var previousSnapshot=JSON.parse(JSON.stringify(previous));previousSnapshot._pasekaDreamProgress=readDreamProgress();localStorage.setItem('paseka5_prev',JSON.stringify(previousSnapshot));}
   catch(err){restorePhotosAndAbort();toast('Не удалось создать копию текущих данных. Импорт отменён');input.value='';return;}
   data=imp;normalize();
   (data.inspections||[]).forEach(function(ins){if(ins.photoCount===undefined)ins.photoCount=0;});
