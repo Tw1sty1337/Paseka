@@ -2561,6 +2561,13 @@ function closeInspectionModal(){document.getElementById('insForm').style.display
 async function saveInspection(){
  var h=document.getElementById('selHive').value;if(!h){toast('Выберите улей');return;}
  var d=document.getElementById('inpDate').value;if(!d){toast('Укажите дату');return;}
+ var numericRules=[['inpBees','Пчёлы, рамок',true,false],['inpBrood','Расплод, рамок',true,false],['inpHoney','Мёд в ульях',false,false],['inpExtracted','Откачано',false,false],['inpFeed','Корм, рамок',true,false],['inpWeight','Вес улья',false,true]];
+ for(var nr=0;nr<numericRules.length;nr++){
+  var rule=numericRules[nr],raw=String(document.getElementById(rule[0]).value||'').trim();
+  if(raw===''&&rule[3])continue;
+  var numeric=raw===''?0:Number(raw.replace(',','.'));
+  if(!isFinite(numeric)||numeric<0||(rule[2]&&!Number.isInteger(numeric))){toast('Проверь поле «'+rule[1]+'»: значение должно быть '+(rule[2]?'целым числом':'числом')+' не меньше нуля');return;}
+ }
  var insId = editingInspectionId || ('i'+Math.random().toString(36).substr(2,9));
  var existing = editingInspectionId ? await idbGetPhotos(insId) : [];
  var files=document.getElementById('inpPhotos').files;
@@ -2947,7 +2954,9 @@ function openSaleModal(id,clientId){
 function closeSaleModal(){document.getElementById('saleForm').style.display='none';editingSaleId=null;}
 function saveSale(){
  var d=document.getElementById('saleDate').value;if(!d){toast('Укажите дату');return;}
- var kg=Number(document.getElementById('saleKg').value)||0;if(kg<=0){toast('Введите количество');return;}
+ var kg=Number(document.getElementById('saleKg').value)||0;if(!isFinite(kg)||kg<=0){toast('Введите корректное количество больше нуля');return;}
+ var priceRaw=String(document.getElementById('salePrice').value||'').trim(),price=priceRaw===''?0:Number(priceRaw.replace(',','.'));
+ if(!isFinite(price)||price<0){toast('Цена не может быть отрицательной');return;}
  var rawBuyer=document.getElementById('saleBuyer').value.trim();
  var prodEl=document.getElementById('saleProduct');
  var product=prodEl&&prodEl.value?prodEl.value:'Мёд';
@@ -2962,7 +2971,7 @@ function saveSale(){
   }
   clientId=c.id;buyer=c.name;
  }
- var r={date:d,buyer:buyer,clientId:clientId,product:product,kg:kg,price:Number(document.getElementById('salePrice').value)||0,notes:document.getElementById('saleNotes').value.trim()};
+ var r={date:d,buyer:buyer,clientId:clientId,product:product,kg:kg,price:price,notes:document.getElementById('saleNotes').value.trim()};
  if(editingSaleId){var s=data.sales.find(function(x){return x.id===editingSaleId;});if(s)Object.assign(s,r);}
  else{r.id='s'+Math.random().toString(36).substr(2,9);data.sales.push(r);}
  if(!save())return;
