@@ -1974,7 +1974,7 @@ function save(){
   toast('Не хватает места. Сделайте экспорт и очистите данные');
  }
  if(ok&&window.PasekaProStorage&&typeof window.PasekaProStorage.save==='function'){
-  window.PasekaProStorage.save(data).catch(function(){});
+  window.PasekaProStorage.save(data).then(function(){renderStorageInfo();},function(){renderStorageInfo();});
  }
  if(ok&&!syncApplying)scheduleSync();
  return ok;
@@ -3477,6 +3477,7 @@ function renderStorageInfo(){
   var pro=window.PasekaProStorage&&typeof window.PasekaProStorage.getStatus==='function'?window.PasekaProStorage.getStatus():null;
   if(pro&&pro.ready){
    parts.push('Локальная база PRO активна · ревизия '+(pro.revision||0));
+   parts.push('В очереди: '+(Number(pro.pendingOperations)||0)+' изменений');
   }else if(pro&&pro.lastError){
    parts.push('PRO-база временно недоступна · данные остаются в основном хранилище');
   }else{
