@@ -1353,6 +1353,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <button onclick="showTab('treatments')" id="nav-treatments"><span class="ic">🛡</span><span class="lb">Обработки</span></button>
 <button onclick="showTab('health')" id="nav-health"><span class="ic">🩺</span><span class="lb">Здоровье</span></button>
 <button onclick="showTab('harvest')" id="nav-harvest"><span class="ic">🍯</span><span class="lb">Медосбор</span></button>
+<button onclick="showTab('analytics')" id="nav-analytics"><span class="ic">📈</span><span class="lb">Аналитика</span></button>
 <button onclick="showTab('queens')" id="nav-queens"><span class="ic">👑</span><span class="lb">Матководство</span></button>
 <button onclick="showTab('stock')" id="nav-stock"><span class="ic">📦</span><span class="lb">Склад</span></button>
 <button onclick="showTab('compare')" id="nav-compare"><span class="ic">📊</span><span class="lb">Сравнение</span></button>
@@ -1646,6 +1647,45 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
  <div style="font-weight:700;margin-bottom:5px">Связь с продажами</div>
  <div style="font-size:13px;color:var(--muted);line-height:1.55">При оформлении продажи мёда или списания выбери партию. Если привязки нет, запись остаётся в общем учёте и не уменьшает остаток конкретной партии.</div>
  <button class="btn small" style="margin-top:10px" onclick="showTab('sales')">Открыть продажи →</button>
+</div>
+</section>
+
+
+<section id="page-analytics" class="tab">
+<h2 class="page-title">Аналитика медосбора</h2>
+<div class="card" style="margin-bottom:12px">
+ <div style="font-weight:750;margin-bottom:5px">Данные без двойного счёта</div>
+ <div style="font-size:13px;color:var(--muted);line-height:1.55">Выбери один источник. «Партии медосбора» — новый отдельный журнал откачек. «Журнал осмотров» — исторические значения из старых записей. Источники не складываются вместе: так одна и та же откачка не попадёт в аналитику дважды.</div>
+</div>
+<div class="card" style="margin-bottom:12px">
+ <div class="form" style="margin:0">
+  <div><label for="analyticsSource">Источник данных</label><select id="analyticsSource" onchange="renderAnalytics()"><option value="batches">Партии медосбора</option><option value="legacy">Старый журнал осмотров</option></select></div>
+  <div><label for="analyticsYear">Сезон</label><select id="analyticsYear" onchange="renderAnalytics()"></select></div>
+ </div>
+ <div id="analyticsSourceNote" style="font-size:12px;color:var(--muted);margin-top:10px"></div>
+</div>
+<div class="summary" id="analyticsSummary"></div>
+<div class="card" style="margin-bottom:12px">
+ <div style="font-weight:750;margin-bottom:4px">Динамика откачки по месяцам</div>
+ <div style="font-size:12px;color:var(--muted)">Чистый вес мёда, выбранный сезон</div>
+ <div class="chart-box" style="margin-top:8px"><canvas id="analyticsMonthlyChart" style="height:220px"></canvas><div id="analyticsChartEmpty" hidden style="padding:28px 8px;text-align:center;color:var(--muted);font-size:13px">В этом сезоне пока нет записей об откачке.</div></div>
+</div>
+<div class="card" style="margin-bottom:12px">
+ <div style="font-weight:750;margin-bottom:4px">Ориентир на следующий сезон</div>
+ <div id="analyticsForecast" style="font-size:13px;color:var(--muted);line-height:1.6"></div>
+</div>
+<div class="card" style="margin-bottom:12px">
+ <div style="font-weight:750;margin-bottom:8px">Продуктивность по ульям</div>
+ <div class="table-wrap"><table id="analyticsHiveTable" style="min-width:560px"><thead><tr><th>Улей / источник</th><th>Записей</th><th>Мёд, кг</th><th>Среднее, кг</th><th>Доля</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="card" style="margin-bottom:12px">
+ <div style="font-weight:750;margin-bottom:8px">Результат по медоносам</div>
+ <div id="analyticsSourceEmpty" hidden style="font-size:13px;color:var(--muted)">В старых осмотрах медонос отдельно не фиксировался. Для этой разбивки используй партии медосбора.</div>
+ <div class="table-wrap"><table id="analyticsNectarTable" style="min-width:420px"><thead><tr><th>Медонос / взяток</th><th>Записей</th><th>Мёд, кг</th><th>Доля</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+ <button class="btn" onclick="exportHarvestAnalyticsCSV()">Экспорт аналитики CSV</button>
+ <button class="btn" onclick="showTab('harvest')">Открыть партии медосбора →</button>
 </div>
 </section>
 
@@ -2255,7 +2295,7 @@ function mountPremiumWorkspaces(){
  var side=document.createElement('aside');side.className='app-sidebar';side.setAttribute('aria-label','Навигация по разделам');
  var main=document.createElement('main');main.className='app-main';
  box.insertBefore(shell,nav);shell.appendChild(side);shell.appendChild(main);side.appendChild(nav);
- var ids=['home','hives','work','inspections','treatments','health','harvest','queens','stock','compare','calendar','tasks','season','fin','sales','clients','expenses','dream','data'];
+ var ids=['home','hives','work','inspections','treatments','health','harvest','analytics','queens','stock','compare','calendar','tasks','season','fin','sales','clients','expenses','dream','data'];
  var meta={
  work:['▦','ПЛАНИРОВАНИЕ','Работа на пасеке','Календарь, осмотры, обработки и задачи в одном месте.'],
  hives:['🏡','ПАСЕКА / УПРАВЛЕНИЕ','Состав пасеки','Все семьи, владельцы и состояние каждого улья.'],
@@ -2263,6 +2303,7 @@ function mountPremiumWorkspaces(){
  treatments:['🛡️','ЗДОРОВЬЕ ПАСЕКИ','Профилактика и лечение','Журнал обработок и контроль результатов по каждому улью.'],
  health:['🩺','ЗДОРОВЬЕ ПАСЕКИ','Контроль состояния семей','История наблюдений, проб, состояния расплода и повторных проверок.'],
  harvest:['🍯','ПРОИЗВОДСТВО','Медосбор и партии','Откачка, чистый вес, происхождение мёда и остатки по каждой партии.'],
+ analytics:['📈','АНАЛИТИКА ПРОИЗВОДСТВА','Аналитика медосбора','Динамика откачки, продуктивность семей и ориентир по прошлым сезонам.'],
  queens:['👑','МАТКОВОДСТВО','История маток','Подсадка, замена, вывод и происхождение маток по каждой семье.'],
  stock:['📦','УПРАВЛЕНИЕ ПАСЕКОЙ','Склад и материалы','Учёт кормов, препаратов, инвентаря, упаковки и движения остатков.'],
  compare:['📈','АНАЛИТИКА','Сравнение семей','Сопоставляй показатели ульев за выбранный период.'],
@@ -2278,12 +2319,12 @@ function mountPremiumWorkspaces(){
  };
  var groups={
  work:['work','calendar','tasks','inspections','treatments','health','harvest','queens','stock','season'],
- hives:['hives','inspections','treatments','queens'],inspections:['hives','inspections','treatments','queens'],treatments:['hives','inspections','treatments','health','queens'],health:['hives','health','inspections','treatments','queens'],harvest:['harvest','sales','season','stock'],queens:['hives','queens','inspections','treatments'],stock:['work','stock','hives','fin'],
+ hives:['hives','inspections','treatments','queens'],inspections:['hives','inspections','treatments','queens'],treatments:['hives','inspections','treatments','health','queens'],health:['hives','health','inspections','treatments','queens'],harvest:['harvest','analytics','sales','season','stock'],analytics:['analytics','harvest','compare','season'],queens:['hives','queens','inspections','treatments'],stock:['work','stock','hives','fin'],
  compare:['compare','season','fin'],calendar:['calendar','tasks','season'],tasks:['calendar','tasks','season'],season:['calendar','tasks','season'],
  fin:['fin','sales','expenses','clients'],sales:['fin','sales','expenses','clients'],expenses:['fin','sales','expenses','clients'],clients:['fin','sales','expenses','clients'],
  dream:['dream','hives','season'],data:['data','dream']
  };
- var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',health:'Здоровье',harvest:'Медосбор',queens:'Матководство',stock:'Склад',compare:'Сравнение',calendar:'Календарь',tasks:'Задачи',season:'Сезон',fin:'Финансы',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
+ var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',health:'Здоровье',harvest:'Медосбор',analytics:'Аналитика',queens:'Матководство',stock:'Склад',compare:'Сравнение',calendar:'Календарь',tasks:'Задачи',season:'Сезон',fin:'Финансы',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
  ids.forEach(function(id){
   var page=document.getElementById('page-'+id);if(!page)return;main.appendChild(page);
   if(id==='home')return;
@@ -2314,7 +2355,7 @@ document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('acti
 document.getElementById('page-'+tab).classList.add('active');
 document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active');});
 var navBtn=document.getElementById('nav-'+tab);if(navBtn)navBtn.classList.add('active');
-var dockTab=tab;if(['calendar','tasks','inspections','treatments','health','harvest','queens','stock','season'].indexOf(tab)>=0)dockTab='work';if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
+var dockTab=tab;if(['calendar','tasks','inspections','treatments','health','harvest','analytics','queens','stock','season'].indexOf(tab)>=0)dockTab='work';if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
 document.querySelectorAll('.workspace-subnav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===tab);});
 if(tab==='home')renderDashboard();
 if(tab==='work')renderWorkHub();
@@ -2325,6 +2366,7 @@ if(tab==='inspections')renderInspections();
 if(tab==='treatments')renderTreatments();
 if(tab==='health')renderHealth();
 if(tab==='harvest')renderHarvest();
+if(tab==='analytics')renderAnalytics();
 if(tab==='queens')renderQueens();
 if(tab==='stock')renderStock();
 if(tab==='compare'){initCompareDates();renderCompare();}
@@ -4044,6 +4086,125 @@ function renderHarvest(){
  });
  if(!items.length)body.innerHTML='<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:24px">Партии пока не записаны. Добавь первую откачку.</td></tr>';
 }
+
+/* Harvest analytics — keep legacy inspection quantities separate from batch records. */
+function harvestAnalyticsRecords(source){
+ var records=[];
+ if(source==='legacy'){
+  (data.inspections||[]).forEach(function(item){
+   var kg=Math.max(0,Number(item.extractedKg)||0);
+   if(!kg||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.date||'')))return;
+   records.push({date:item.date,year:String(item.date).slice(0,4),hiveId:item.hiveId||'',source:'Источник не указан',kg:kg,kind:'Осмотр',id:item.id||''});
+  });
+ }else{
+  (data.harvestBatches||[]).forEach(function(item){
+   var kg=harvestNetKg(item);
+   if(!kg||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.date||'')))return;
+   records.push({date:item.date,year:String(item.date).slice(0,4),hiveId:item.hiveId||'',source:String(item.source||'Не указан'),kg:kg,kind:'Партия',id:item.id||'',code:item.code||''});
+  });
+ }
+ return records;
+}
+function analyticsMonthlySeries(records,year){
+ var labels=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+ var months=labels.map(function(label,index){return {label:label,index:index,value:0,count:0};});
+ records.forEach(function(record){
+  if(record.year!==String(year))return;
+  var month=Number(String(record.date).slice(5,7))-1;
+  if(month<0||month>11)return;
+  months[month].value+=record.kg;months[month].count++;
+ });
+ return months;
+}
+function drawHarvestAnalyticsChart(months){
+ var canvas=document.getElementById('analyticsMonthlyChart'),empty=document.getElementById('analyticsChartEmpty');
+ if(!canvas)return;
+ var total=months.reduce(function(sum,m){return sum+m.value;},0);
+ if(total<=0){canvas.style.display='none';if(empty)empty.hidden=false;return;}
+ canvas.style.display='block';if(empty)empty.hidden=true;
+ var rect=canvas.getBoundingClientRect(),width=Math.max(280,Math.round(rect.width)),height=220,dpr=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+ var c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,width,height);
+ var left=42,right=8,top=14,bottom=34,plotW=width-left-right,plotH=height-top-bottom;
+ var max=Math.max.apply(null,months.map(function(m){return m.value;}));if(max<=0)max=1;
+ var step=Math.pow(10,Math.floor(Math.log10(max)));var cap=Math.ceil(max/(step/2))*(step/2);if(cap<=0)cap=1;
+ c.font='10px system-ui,sans-serif';c.textAlign='right';c.textBaseline='middle';c.fillStyle='#9b896b';c.strokeStyle='rgba(190,151,80,.22)';c.lineWidth=1;
+ for(var i=0;i<=4;i++){var y=top+plotH-(plotH*i/4);c.beginPath();c.moveTo(left,y);c.lineTo(width-right,y);c.stroke();c.fillText((cap*i/4).toFixed(cap<10?1:0),left-7,y);}
+ var slot=plotW/12,barW=Math.max(4,Math.min(22,slot*.58));
+ months.forEach(function(m,index){
+  var x=left+index*slot+(slot-barW)/2,h=plotH*m.value/cap,y=top+plotH-h;
+  if(m.value>0){c.fillStyle='#d99a2b';c.beginPath();if(c.roundRect)c.roundRect(x,y,barW,h,4);else c.rect(x,y,barW,h);c.fill();}
+  c.fillStyle='#9b896b';c.textAlign='center';c.textBaseline='top';c.fillText(m.label,left+index*slot+slot/2,height-bottom+8);
+ });
+}
+function renderAnalytics(){
+ var sourceEl=document.getElementById('analyticsSource'),yearEl=document.getElementById('analyticsYear');
+ if(!sourceEl||!yearEl)return;
+ var source=sourceEl.value||'batches',previous=yearEl.value;
+ var records=harvestAnalyticsRecords(source),years={};
+ records.forEach(function(record){years[record.year]=true;});
+ years[String(new Date().getFullYear())]=true;
+ var yearList=Object.keys(years).sort(function(a,b){return Number(b)-Number(a);});
+ yearEl.innerHTML='';
+ yearList.forEach(function(year){var option=document.createElement('option');option.value=year;option.textContent=year;yearEl.appendChild(option);});
+ yearEl.value=yearList.indexOf(previous)>=0?previous:yearList[0];
+ var year=yearEl.value,chosen=records.filter(function(record){return record.year===year;});
+ var total=chosen.reduce(function(sum,record){return sum+record.kg;},0);
+ var hiveMap={},nectarMap={},uniqueHives={};
+ chosen.forEach(function(record){
+  var hiveKey=record.hiveId||'__apiary__',hive=hiveMap[hiveKey]||(hiveMap[hiveKey]={kg:0,count:0});
+  hive.kg+=record.kg;hive.count++;
+  if(record.hiveId)uniqueHives[record.hiveId]=true;
+  var nectarKey=record.source||'Не указан',nectar=nectarMap[nectarKey]||(nectarMap[nectarKey]={kg:0,count:0});
+  nectar.kg+=record.kg;nectar.count++;
+ });
+ var hiveNames={};(data.hives||[]).forEach(function(h){hiveNames[h.id]=h.name||'Без названия';});
+ var hiveRows=Object.keys(hiveMap).map(function(key){
+  var item=hiveMap[key],name=key==='__apiary__'?'Вся пасека':(hiveNames[key]||'Удалённый улей');
+  return {key:key,name:name,kg:item.kg,count:item.count,avg:item.kg/item.count,share:total?item.kg/total*100:0};
+ }).sort(function(a,b){return b.kg-a.kg;});
+ var nectarRows=Object.keys(nectarMap).map(function(key){var item=nectarMap[key];return {name:key,kg:item.kg,count:item.count,share:total?item.kg/total*100:0};}).sort(function(a,b){return b.kg-a.kg;});
+ var topHive=hiveRows.find(function(item){return item.key!=='__apiary__';});
+ var summary=document.getElementById('analyticsSummary');
+ if(summary)summary.innerHTML=
+  '<div class="sumcard"><span class="val">'+fmtNum(total,1)+' кг</span><span class="lab">Откачано за сезон</span></div>'+
+  '<div class="sumcard"><span class="val">'+chosen.length+'</span><span class="lab">Записей откачки</span></div>'+
+  '<div class="sumcard"><span class="val">'+fmtNum(chosen.length?total/chosen.length:0,2)+' кг</span><span class="lab">Средняя запись</span></div>'+
+  '<div class="sumcard"><span class="val">'+Object.keys(uniqueHives).length+'</span><span class="lab">Семей с указанным ульем</span></div>';
+ var note=document.getElementById('analyticsSourceNote');
+ if(note)note.textContent=source==='legacy'?'Источник: поле «Откачано, кг» в старых осмотрах. Общие партии и новый журнал не добавляются.':'Источник: чистый вес из партий медосбора. Старые значения из осмотров не добавляются.';
+ drawHarvestAnalyticsChart(analyticsMonthlySeries(chosen,year));
+ var hiveBody=document.querySelector('#analyticsHiveTable tbody');
+ if(hiveBody)hiveBody.innerHTML=hiveRows.length?hiveRows.map(function(item){return '<tr><td><b>'+esc(item.name)+'</b></td><td>'+item.count+'</td><td>'+fmtNum(item.kg,2)+'</td><td>'+fmtNum(item.avg,2)+'</td><td>'+fmtNum(item.share,1)+'%</td></tr>';}).join(''):'<tr><td colspan="5" style="padding:18px;text-align:center;color:var(--muted)">За этот сезон пока нет записей.</td></tr>';
+ var nectarBody=document.querySelector('#analyticsNectarTable tbody'),sourceEmpty=document.getElementById('analyticsSourceEmpty');
+ if(sourceEmpty)sourceEmpty.hidden=source!=='legacy';
+ if(nectarBody)nectarBody.innerHTML=nectarRows.length?nectarRows.map(function(item){return '<tr><td>'+esc(item.name)+'</td><td>'+item.count+'</td><td>'+fmtNum(item.kg,2)+'</td><td>'+fmtNum(item.share,1)+'%</td></tr>';}).join(''):'<tr><td colspan="4" style="padding:18px;text-align:center;color:var(--muted)">Нет данных для разбивки.</td></tr>';
+ var forecast=document.getElementById('analyticsForecast');
+ if(forecast){
+  var annual={};
+  records.forEach(function(record){if(Number(record.year)<Number(year))annual[record.year]=(annual[record.year]||0)+record.kg;});
+  var history=Object.keys(annual).sort(function(a,b){return Number(b)-Number(a);}).slice(0,3).map(function(y){return {year:y,kg:annual[y]};});
+  if(history.length<2){
+   forecast.innerHTML='Пока мало истории для расчёта. Нужны записи минимум за два предыдущих сезона. Когда данные появятся, здесь будет показан средний объём по последним сезонам.';
+  }else{
+   var avg=history.reduce(function(sum,item){return sum+item.kg;},0)/history.length;
+   var low=Math.min.apply(null,history.map(function(item){return item.kg;})),high=Math.max.apply(null,history.map(function(item){return item.kg;}));
+   forecast.innerHTML='<b style="font-size:20px;color:var(--gold)">'+fmtNum(avg,1)+' кг</b><div>Среднее по '+history.length+' предыдущим сезонам ('+history.map(function(item){return item.year+': '+fmtNum(item.kg,1)+' кг';}).join(' · ')+'). Исторический диапазон: '+fmtNum(low,1)+'–'+fmtNum(high,1)+' кг.</div><div style="margin-top:5px">Это ориентир по твоим записям, а не обещание урожая: фактический результат зависит от погоды, силы семей, медоносов и условий взятка.</div>';
+  }
+ }
+}
+function exportHarvestAnalyticsCSV(){
+ var source=(document.getElementById('analyticsSource')||{}).value||'batches';
+ var year=(document.getElementById('analyticsYear')||{}).value||String(new Date().getFullYear());
+ var records=harvestAnalyticsRecords(source).filter(function(record){return record.year===year;});
+ var names={};(data.hives||[]).forEach(function(h){names[h.id]=h.name||'Без названия';});
+ var csv=BOM+'Дата,Источник данных,Улей,Медонос,Партия,Чистый мёд кг\\n';
+ records.slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date));}).forEach(function(record){
+  csv+=[csvCell(record.date),csvCell(source==='legacy'?'Журнал осмотров':'Партии медосбора'),csvCell(names[record.hiveId]||(record.hiveId?'Удалённый улей':'Вся пасека')),csvCell(record.source),csvCell(record.code||''),csvCell(record.kg)].join(',')+'\\n';
+ });
+ var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-analitika-medosbora-'+year+'.csv';a.click();URL.revokeObjectURL(a.href);
+}
+
 function exportHarvestCSV(){
  var names={};(data.hives||[]).forEach(function(h){names[h.id]=h.name;});
  var csv=BOM+'Дата,Партия,Улей,Медонос,Рамок,Брутто кг,Тара кг,Чистый мёд кг,Продано из партии кг,Списано из партии кг,Остаток кг,Влажность %,Качество,Заметки\n';
