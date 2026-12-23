@@ -100,8 +100,11 @@
     });
 
     accepted.sort(function (a, b) {
-      var byDate = String(a.createdAt).localeCompare(String(b.createdAt));
-      return byDate || String(a.deviceId).localeCompare(String(b.deviceId));
+      var aTime = Date.parse(a.payload.updatedAt || a.createdAt) || Date.parse(a.createdAt) || 0;
+      var bTime = Date.parse(b.payload.updatedAt || b.createdAt) || Date.parse(b.createdAt) || 0;
+      if (aTime !== bTime) return aTime - bTime;
+      var byCreated = String(a.createdAt).localeCompare(String(b.createdAt));
+      return byCreated || String(a.deviceId).localeCompare(String(b.deviceId));
     });
 
     var hasProvisionalRecords = false;
