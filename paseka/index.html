@@ -3230,6 +3230,23 @@ data.treatments.slice().sort(function(a,b){return a.date<b.date?1:-1;}).forEach(
 
 /* Queen events / breeding history */
 var editingQueenEventId=null;
+function syncQueenHiveProfile(hiveId){
+ var hive=data.hives.find(function(h){return h.id===hiveId;});
+ if(!hive)return;
+ var latest=(data.queenEvents||[]).filter(function(q){
+  return q.hiveId===hiveId&&(q.type==='Подсадка'||q.type==='Замена');
+ }).sort(function(a,b){
+  return String(a.date||'')<String(b.date||'')?1:-1;
+ })[0];
+ if(!latest)return;
+ hive.queenYear=latest.queenYear||'';
+ hive.queenBreed=latest.breed||'';
+ hive.queenOrigin=latest.origin||'Неизвестно';
+ hive.queenMarked=latest.marked||'Нет';
+ hive.queenNote=latest.notes||'';
+ hive.queenReplaced=latest.date||'';
+}
+
 function openQueenEventModal(id){
  editingQueenEventId=id||null;
  var form=document.getElementById('queenEventForm');
@@ -3308,14 +3325,7 @@ function saveQueenEvent(){
   record.id='qe'+Math.random().toString(36).substr(2,9);
   data.queenEvents.push(record);
  }
- if(record.type==='Подсадка'||record.type==='Замена'){
-  hive.queenYear=record.queenYear;
-  hive.queenBreed=record.breed;
-  hive.queenOrigin=record.origin;
-  hive.queenMarked=record.marked;
-  hive.queenNote=record.notes;
-  if(record.type==='Замена')hive.queenReplaced=record.date;
- }
+ syncQueenHiveProfile(hiveId);
  if(!save())return;
  closeQueenEventModal();renderQueens();renderHives();
  toast('Событие с маткой сохранено');
