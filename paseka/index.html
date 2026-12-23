@@ -859,6 +859,28 @@ table{background:#1b241d!important;color:#f2eddf!important}th{background:#2d392d
 @media(max-width:420px){#hivesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hive-photo{height:90px}.hive-actions{gap:4px}.hive-actions .btn{font-size:9px!important;padding:5px 6px!important}.dream-ring-card{gap:12px;padding:13px}.dream-ring{width:112px;height:112px;flex-basis:112px}.dream-ring strong{font-size:19px}}
 @media(min-width:900px){.app-main{max-width:1100px}.work-shortcuts{grid-template-columns:repeat(4,1fr)}.premium-hero{min-height:230px}}
 
+
+/* v29 mobile UX and visual refinements */
+.btn,button.btn{min-height:44px;padding:11px 16px;border-radius:13px;font-weight:800;letter-spacing:.01em;box-shadow:0 2px 0 rgba(30,45,28,.12);transition:transform .15s ease,filter .15s ease;}
+.btn:active,button.btn:active{transform:translateY(1px);filter:brightness(.96);}
+.btn.primary,button.btn.primary{background:linear-gradient(135deg,#f4c75e,#dfa12e)!important;color:#263321!important;border:1px solid #c68b22!important;box-shadow:0 4px 12px rgba(192,139,36,.22)!important;}
+.btn:not(.primary){border:1px solid #9ba58f!important;background:#f6f8f1!important;color:#30422f!important;}
+.modal{align-items:flex-end!important;justify-content:center!important;padding:0!important;}
+.modal .inner{width:min(100%,620px)!important;max-width:620px!important;max-height:var(--modal-max-height,92dvh)!important;overflow-y:auto!important;overscroll-behavior:contain;border-radius:22px 22px 0 0!important;padding:20px 16px calc(18px + env(safe-area-inset-bottom))!important;box-shadow:0 -12px 36px rgba(0,0,0,.18)!important;}
+.modal .inner h3{margin-top:2px;padding-right:34px;}
+.modal .inner input,.modal .inner select,.modal .inner textarea,.form input,.form select,.form textarea{min-height:46px;border-radius:11px!important;border:1px solid #cbd1c2!important;font-size:16px!important;}
+.modal .inner>div:last-child{position:sticky;bottom:-1px;z-index:3;display:flex;gap:10px;justify-content:stretch;flex-wrap:nowrap;background:linear-gradient(180deg,rgba(255,255,255,.88),#fff 28%);padding:12px 0 calc(4px + env(safe-area-inset-bottom));margin-top:12px;}
+.modal .inner>div:last-child .btn{flex:1;min-height:48px;}
+.chart-box{background:linear-gradient(180deg,#fffdf7,#f7f4e9)!important;border:1px solid #e5ddc8!important;border-radius:18px!important;padding:12px!important;box-shadow:0 8px 24px rgba(75,61,35,.07)!important;}
+.chart-box canvas{max-width:100%;background:transparent!important;border-radius:12px;}
+.income-chart-total{display:flex;align-items:baseline;gap:9px;margin:0 0 4px 4px;flex-wrap:wrap;}
+.income-chart-total strong{font-size:24px;color:#fff3d5;letter-spacing:-.04em;}
+.income-chart-total span{font-size:11px;color:#aeb8a7;}
+.income-line-chart{display:block;width:100%;height:auto;overflow:visible;}
+.income-line-chart text{fill:#aeb8a7!important;}
+.income-line-chart line{stroke:#56614e!important;}
+@media(min-width:700px){.modal{align-items:center!important;padding:20px!important}.modal .inner{border-radius:22px!important;max-height:88vh!important;}}
+@media(max-width:420px){.btn,button.btn{min-height:46px;padding:11px 13px}.modal .inner{width:100%!important;}}
 </style>
 </head>
 <body>
@@ -1098,7 +1120,7 @@ table{background:#1b241d!important;color:#f2eddf!important}th{background:#2d392d
 <h2 class="page-title">Финансы</h2>
 <div class="finance-tabs"><button class="active" onclick="showTab('fin')">Обзор</button><button onclick="showTab('sales')">Продажи</button><button onclick="showTab('expenses')">Расходы</button><button onclick="showTab('clients')">Покупатели</button></div>
 <div class="finance-total-card"><small>ОБЩАЯ ВЫРУЧКА</small><strong id="financeRevenueHero">0 ₽</strong><span id="financeProfitHero">Результат пасеки</span></div>
-<div class="finance-chart-card"><div class="ref-panel-head"><h3>Доходы и расходы</h3><span>По записям</span></div><div id="financeBars" class="finance-bars"></div></div>
+<div class="finance-chart-card"><div class="ref-panel-head"><h3>Доходы и расходы</h3><span>По записям</span></div><div id="financeBars" class="finance-bars"></div></div><div class="finance-chart-card"><div class="ref-panel-head"><h3>Динамика выручки</h3><span>По месяцам</span></div><div id="financeRevenueTrend" class="finance-bars"></div></div>
 <div class="controls">
 <div class="ctrl-group"><label>Цена мёда, ₽/кг</label><input type="number" id="honeyPrice" min="0" value="850" onchange="renderFin()" style="width:100%;padding:10px;font-size:16px"></div>
 </div>
@@ -1646,6 +1668,26 @@ function renderFinanceVisual(){
  var rev=(data.sales||[]).reduce(function(a,x){return a+(Number(x.kg)||0)*(Number(x.price)||0);},0),exp=(data.expenses||[]).reduce(function(a,x){return a+(Number(x.amount)||0);},0);
  var a=document.getElementById('financeRevenueHero'),b=document.getElementById('financeProfitHero');if(a)a.textContent=Math.round(rev).toLocaleString('ru-RU')+' ₽';if(b)b.textContent='Расходы '+Math.round(exp).toLocaleString('ru-RU')+' ₽ · Остаток '+Math.round(rev-exp).toLocaleString('ru-RU')+' ₽';
  var el=document.getElementById('financeBars');if(!el)return;var months={};(data.sales||[]).forEach(function(x){var k=String(x.date||'').slice(0,7);if(k)months[k]=(months[k]||0)+(Number(x.kg)||0)*(Number(x.price)||0)});(data.expenses||[]).forEach(function(x){var k=String(x.date||'').slice(0,7);if(k)months[k]=(months[k]||0)-(Number(x.amount)||0)});var keys=Object.keys(months).sort().slice(-6);var max=Math.max(1,...keys.map(function(k){return Math.abs(months[k])}));el.innerHTML=keys.length?keys.map(function(k){var v=months[k],h=Math.max(5,Math.abs(v)/max*100);return '<div class="finance-bar-col"><div class="finance-bar-value">'+Math.round(v).toLocaleString('ru-RU')+'</div><div class="finance-bar-track"><i style="height:'+h+'%" class="'+(v<0?'negative':'')+'"></i></div><small>'+k.slice(5)+'</small></div>';}).join(''):'<div class="finance-empty">Добавь продажи или расходы — здесь появится динамика.</div>';
+ renderRevenueTrend();
+}
+
+function renderRevenueTrend(){
+ var sales=Array.isArray(data.sales)?data.sales:[];
+ var el=document.getElementById('financeRevenueTrend');if(!el)return;
+ var months={};sales.forEach(function(x){var k=String(x.date||'').slice(0,7);var v=(Number(x.kg)||0)*(Number(x.price)||0);if(/^\d{4}-\d{2}$/.test(k)&&v>0)months[k]=(months[k]||0)+v;});
+ var keys=Object.keys(months).sort();
+ if(!keys.length){el.innerHTML='<div class="finance-empty">Добавь продажи — здесь появится график выручки.</div>';return;}
+ var first=keys[0].split('-'),last=keys[keys.length-1].split('-');var start=new Date(Number(first[0]),Number(first[1])-1,1),end=new Date(Number(last[0]),Number(last[1])-1,1),all=[];
+ for(var d=new Date(start);d<=end;d.setMonth(d.getMonth()+1)){var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');all.push({key:key,value:months[key]||0});}
+ if(all.length>12)all=all.slice(-12);
+ var max=Math.max(1,...all.map(function(x){return x.value;})),w=640,h=220,left=52,right=18,top=20,bottom=40,pw=w-left-right,ph=h-top-bottom;
+ var pts=all.map(function(x,i){return {x:left+(all.length===1?pw/2:pw*i/(all.length-1)),y:top+ph-(x.value/max)*ph,value:x.value,key:x.key};});
+ var path=pts.map(function(p,i){return (i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1);}).join(' ');var area=path+' L '+pts[pts.length-1].x.toFixed(1)+' '+(top+ph)+' L '+pts[0].x.toFixed(1)+' '+(top+ph)+' Z';
+ var grid='';for(var g=0;g<=4;g++){var gy=top+ph-g*ph/4;grid+='<line x1="'+left+'" y1="'+gy+'" x2="'+(w-right)+'" y2="'+gy+'" stroke="#56614e" stroke-dasharray="3 5"/><text x="'+(left-8)+'" y="'+(gy+4)+'" text-anchor="end" fill="#aeb8a7" font-size="10">'+Math.round(max*g/4).toLocaleString('ru-RU')+'</text>';}
+ var names=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];var labels=pts.map(function(p){return '<text x="'+p.x+'" y="'+(h-12)+'" text-anchor="middle" fill="#aeb8a7" font-size="11">'+names[Number(p.key.slice(5))-1]+'</text>';}).join('');
+ var dots=pts.map(function(p){return '<circle cx="'+p.x+'" cy="'+p.y+'" r="4.5" fill="#fff3d5" stroke="#e5ae3d" stroke-width="3"><title>'+p.key+': '+Math.round(p.value).toLocaleString('ru-RU')+' ₽</title></circle>';}).join('');
+ var total=all.reduce(function(sum,x){return sum+x.value;},0);
+ el.innerHTML='<div class="income-chart-total"><strong>'+Math.round(total).toLocaleString('ru-RU')+' ₽</strong><span>выручка за показанный период</span></div><svg class="income-line-chart" viewBox="0 0 640 220" role="img" aria-label="График выручки по месяцам"><defs><linearGradient id="incomeAreaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5ae3d" stop-opacity=".34"/><stop offset="100%" stop-color="#e5ae3d" stop-opacity=".02"/></linearGradient></defs>'+grid+'<path d="'+area+'" fill="url(#incomeAreaFill)"/><path d="'+path+'" fill="none" stroke="#e5ae3d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'+dots+labels+'</svg>';
 }
 
 function renderHives(){
@@ -3388,6 +3430,15 @@ try{
   if(persistReq&&typeof persistReq.catch==='function')persistReq.catch(function(){});
  }
 }catch(e){}
+
+/* iOS visual viewport: keep modal content and action buttons reachable above keyboard. */
+(function(){
+ function syncPasekaViewport(){var vv=window.visualViewport;var height=vv?vv.height:window.innerHeight;document.documentElement.style.setProperty('--modal-max-height',Math.max(260,height-8)+'px');}
+ if(window.visualViewport){window.visualViewport.addEventListener('resize',syncPasekaViewport);window.visualViewport.addEventListener('scroll',syncPasekaViewport);}
+ window.addEventListener('resize',syncPasekaViewport);
+ document.addEventListener('focusin',function(e){var t=e.target;if(!t||!t.matches||!t.matches('input,select,textarea'))return;window.setTimeout(function(){var modal=t.closest('.modal .inner');if(modal){var r=t.getBoundingClientRect(),m=modal.getBoundingClientRect();if(r.bottom>m.bottom-90||r.top<m.top+12)t.scrollIntoView({block:'center',behavior:'smooth'});}},220);});
+ syncPasekaViewport();
+})();
 </script>
 </body>
 </html>
