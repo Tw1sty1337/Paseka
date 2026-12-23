@@ -3767,11 +3767,15 @@ function syncApplyV2Data(nextData){
 function syncRun(manual){
  var storage=window.PasekaProStorage;
  var state=storage&&typeof storage.getStatus==='function'?storage.getStatus():null;
- if(state&&state.available&&window.PasekaProSyncEngine&&window.PasekaProYandexSync){
-  return window.PasekaProYandexSync.run({
-   getLocalData:function(){return data;},
-   applyData:syncApplyV2Data
-  });
+ if(storage){
+  if(state&&state.available&&window.PasekaProSyncEngine&&window.PasekaProYandexSync){
+   return window.PasekaProYandexSync.run({
+    getLocalData:function(){return data;},
+    applyData:syncApplyV2Data
+   });
+  }
+  renderSyncStatus('PRO-синхронизация приостановлена: локальная IndexedDB недоступна. Данные сохранены на устройстве.','err');
+  return Promise.resolve(false);
  }
  return syncRunLegacy(manual);
 }
