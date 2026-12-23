@@ -1101,6 +1101,73 @@ input,select,textarea,.form input,.form select,.form textarea,.modal input,.moda
 #page-season .sales-chart-card,#page-sales .sales-chart-card{background:linear-gradient(145deg,#21180e,#100d09)!important}
 #page-season .sales-chart-head b,#page-sales .sales-chart-head b{color:#ffe3a0!important}
 
+/* Finance page: remove remaining light surfaces without adding any new blocks. */
+#page-fin .sumcard,
+#page-fin .workspace-content .sumcard{
+  background:linear-gradient(145deg,#292015,#15100a)!important;
+  color:#f7e8c4!important;
+  border:1px solid #62451e!important;
+  box-shadow:none!important;
+}
+#page-fin .sumcard .val{color:#ffc629!important}
+#page-fin .sumcard .lab{color:#b7a17c!important}
+#page-fin .controls{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:4px 0!important;
+}
+#page-fin .ctrl-group{background:transparent!important;border:0!important;box-shadow:none!important}
+#page-fin .ctrl-group label{color:#d7b65f!important}
+#page-fin #honeyPrice{
+  background:#17110a!important;
+  color:#ffe9b6!important;
+  border:1px solid #75501b!important;
+}
+#page-fin #reminders .warn{
+  background:#2b1d0d!important;
+  color:#ffe3a0!important;
+  border:1px solid #8a571b!important;
+  box-shadow:none!important;
+}
+#page-fin #reminders .warn b{color:#ffc629!important}
+#page-fin #reminders:empty{display:none!important}
+
+
+/* Finance: force the entire overview surface into the black / honey palette. */
+#page-fin{background:#100d09!important;color:#f3dcae!important}
+#page-fin .finance-tabs{background:#17110a!important;border:1px solid #75501b!important}
+#page-fin .finance-total-card,
+#page-fin .finance-chart-card,
+#page-fin #finSummary .sumcard{
+  background:linear-gradient(145deg,#292015,#100d09)!important;
+  color:#f3dcae!important;border:1px solid #75501b!important;box-shadow:none!important;
+}
+#page-fin .finance-total-card strong,
+#page-fin .finance-total-card span,
+#page-fin .finance-chart-card h3,
+#page-fin .finance-chart-head,
+#page-fin .ref-panel-head h3,
+#page-fin .finance-bar-value{color:#ffd15a!important}
+#page-fin .finance-total-card small,
+#page-fin .finance-chart-card small,
+#page-fin .finance-bar-col small,
+#page-fin .finance-empty{color:#c6a56c!important}
+#page-fin .finance-bars,
+#page-fin .finance-bar-col,
+#page-fin .finance-bar-track{background:transparent!important}
+#page-fin #finSummary{background:transparent!important}
+#page-fin #finSummary .sumcard .val{color:#ffc629!important}
+#page-fin #finSummary .sumcard .lab{color:#c6a56c!important}
+#page-fin .controls,#page-fin .ctrl-group{background:transparent!important;border:0!important;box-shadow:none!important}
+#page-fin input,#page-fin select,#page-fin textarea{
+  background:#17110a!important;color:#ffe9b6!important;border-color:#75501b!important;
+}
+#page-fin #reminders .warn{background:#2b1d0d!important;color:#ffe3a0!important;border-color:#8a571b!important}
+#page-fin #reminders .warn b{color:#ffc629!important}
+#page-fin .muted,#page-fin label{color:#c6a56c!important}
+
 </style>
 </head>
 <body>
@@ -3716,71 +3783,3 @@ try{
 </script>
 </body>
 </html>
-
-
-/* Finance page: remove remaining light surfaces without adding any new blocks. */
-#page-fin .sumcard,
-#page-fin .workspace-content .sumcard{
-  background:linear-gradient(145deg,#292015,#15100a)!important;
-  color:#f7e8c4!important;
-  border:1px solid #62451e!important;
-  box-shadow:none!important;
-}
-#page-fin .sumcard .val{color:#ffc629!important}
-#page-fin .sumcard .lab{color:#b7a17c!important}
-#page-fin .controls{
-  background:transparent!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  padding:4px 0!important;
-}
-#page-fin .ctrl-group{background:transparent!important;border:0!important;box-shadow:none!important}
-#page-fin .ctrl-group label{color:#d7b65f!important}
-#page-fin #honeyPrice{
-  background:#17110a!important;
-  color:#ffe9b6!important;
-  border:1px solid #75501b!important;
-}
-#page-fin #reminders .warn{
-  background:#2b1d0d!important;
-  color:#ffe3a0!important;
-  border:1px solid #8a571b!important;
-  box-shadow:none!important;
-}
-#page-fin #reminders .warn b{color:#ffc629!important}
-#page-fin #reminders:empty{display:none!important}
-
-
-/* Finance: force the entire overview surface into the black / honey palette. */
-#page-fin{background:#100d09!important;color:#f3dcae!important}
-#page-fin .finance-tabs{background:#17110a!important;border:1px solid #75501b!important}
-#page-fin .finance-total-card,
-#page-fin .finance-chart-card,
-#page-fin #finSummary .sumcard{
-  background:linear-gradient(145deg,#292015,#100d09)!important;
-  color:#f3dcae!important;border:1px solid #75501b!important;box-shadow:none!important;
-}
-#page-fin .finance-total-card strong,
-#page-fin .finance-total-card span,
-#page-fin .finance-chart-card h3,
-#page-fin .finance-chart-head,
-#page-fin .ref-panel-head h3,
-#page-fin .finance-bar-value{color:#ffd15a!important}
-#page-fin .finance-total-card small,
-#page-fin .finance-chart-card small,
-#page-fin .finance-bar-col small,
-#page-fin .finance-empty{color:#c6a56c!important}
-#page-fin .finance-bars,
-#page-fin .finance-bar-col,
-#page-fin .finance-bar-track{background:transparent!important}
-#page-fin #finSummary{background:transparent!important}
-#page-fin #finSummary .sumcard .val{color:#ffc629!important}
-#page-fin #finSummary .sumcard .lab{color:#c6a56c!important}
-#page-fin .controls,#page-fin .ctrl-group{background:transparent!important;border:0!important;box-shadow:none!important}
-#page-fin input,#page-fin select,#page-fin textarea{
-  background:#17110a!important;color:#ffe9b6!important;border-color:#75501b!important;
-}
-#page-fin #reminders .warn{background:#2b1d0d!important;color:#ffe3a0!important;border-color:#8a571b!important}
-#page-fin #reminders .warn b{color:#ffc629!important}
-#page-fin .muted,#page-fin label{color:#c6a56c!important}
