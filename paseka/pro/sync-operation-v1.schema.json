@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Paseka PRO sync operation v1",
+  "type": "object",
+  "required": [
+    "operationId",
+    "deviceId",
+    "sequence",
+    "baseRevision",
+    "revision",
+    "createdAt",
+    "schemaVersion",
+    "changes"
+  ],
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "deviceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "baseRevision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "payloadUpdatedAt": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "changes": {
+      "type": "object",
+      "required": [
+        "upserts",
+        "deletions",
+        "rootSet",
+        "rootDelete"
+      ],
+      "properties": {
+        "upserts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "collection",
+              "entityId",
+              "value"
+            ],
+            "properties": {
+              "collection": {
+                "enum": [
+                  "hives",
+                  "inspections",
+                  "sales",
+                  "expenses",
+                  "treatments",
+                  "tasks",
+                  "winters",
+                  "weighings",
+                  "clients",
+                  "honeyOut"
+                ]
+              },
+              "entityId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": [
+                  "object",
+                  "array"
+                ]
+              },
+              "provisionalIdentity": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "deletions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "collection",
+              "entityId"
+            ],
+            "properties": {
+              "collection": {
+                "enum": [
+                  "hives",
+                  "inspections",
+                  "sales",
+                  "expenses",
+                  "treatments",
+                  "tasks",
+                  "winters",
+                  "weighings",
+                  "clients",
+                  "honeyOut"
+                ]
+              },
+              "entityId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "provisionalIdentity": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "rootSet": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "rootDelete": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}
