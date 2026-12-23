@@ -1631,6 +1631,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
   <div><label>Количество рамок</label><input type="number" id="hbFrames" min="0" step="1" value="0"></div>
   <div><label>Вес брутто, кг</label><input type="number" id="hbGross" min="0" step="0.01" value="0" oninput="updateHarvestNetPreview()"></div>
   <div><label>Вес тары, кг</label><input type="number" id="hbTare" min="0" step="0.01" value="0" oninput="updateHarvestNetPreview()"></div>
+  <div><label>Себестоимость мёда, ₽/кг</label><input type="number" id="hbHoneyCost" min="0" step="0.01" placeholder="Неизвестно — оставь пустым"></div>
   <div><label>Влажность, % (если измерялась)</label><input type="number" id="hbMoisture" min="0" max="100" step="0.1" placeholder="Например, 17.5"></div>
   <div><label>Цвет / качество</label><select id="hbQuality"><option>Не оценивалось</option><option>Светлый</option><option>Янтарный</option><option>Тёмный</option><option>Смешанный</option></select></div>
   <div style="grid-column:1/-1;padding:12px;border:1px solid #75501b;border-radius:12px;background:#21180e;color:#f5d68a;font-weight:700">Чистый мёд: <span id="hbNetPreview">0,00 кг</span></div>
@@ -1661,18 +1662,22 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <div><label>Название формата</label><input id="pfName" type="text" placeholder="Например, Липовый мёд 500 г"></div>
 <div><label>Тип ёмкости</label><select id="pfType"><option>Стеклянная банка</option><option>Пластиковая банка</option><option>ПЭТ-бутылка</option><option>Ведро</option><option>Саше</option><option>Другая тара</option></select></div>
 <div><label>Чистый вес мёда в одной единице, кг</label><input id="pfFillKg" type="number" min="0.001" step="0.001" placeholder="Например, 0.5"></div>
-<div><label>Упаковка со склада (на одну единицу)</label><select id="pfStockItem"></select></div>
+<div><label>Банка / тара со склада</label><select id="pfStockItem" onchange="packageMaterialCostFromStock('container')"></select><input id="pfContainerCost" type="number" min="0" step="0.01" placeholder="Стоимость одной единицы, ₽"></div>
+<div><label>Крышка со склада (необязательно)</label><select id="pfLidStockItem" onchange="packageMaterialCostFromStock('lid')"></select><input id="pfLidCost" type="number" min="0" step="0.01" placeholder="Стоимость крышки, ₽"></div>
+<div><label>Этикетка со склада (необязательно)</label><select id="pfLabelStockItem" onchange="packageMaterialCostFromStock('label')"></select><input id="pfLabelCost" type="number" min="0" step="0.01" placeholder="Стоимость этикетки, ₽"></div>
+<div><label>Работа на одну единицу, ₽</label><input id="pfLaborCost" type="number" min="0" step="0.01" placeholder="Укажи 0, если не учитывается"></div>
+<div><label>Дополнительные расходы на единицу, ₽</label><input id="pfOtherCost" type="number" min="0" step="0.01" placeholder="Укажи 0, если не учитываются"></div>
 <div style="grid-column:1/-1"><label>Заметки / маркировка</label><input id="pfNotes" type="text" placeholder="Например, крышка твист-офф, этикетка 500 г"></div>
 <div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" onclick="closePackageFormatForm()">Отмена</button><button class="btn primary" onclick="savePackageFormat()">Сохранить формат</button></div>
 </div></div>
 <div class="card" style="margin-bottom:14px"><div style="font-weight:750;margin-bottom:8px">Форматы продукции</div><div class="table-wrap"><table id="packageFormatsTable" style="min-width:680px"><thead><tr><th>Формат</th><th>Тип тары</th><th>Мёд, кг / шт.</th><th>Материал со склада</th><th>Состояние</th><th></th></tr></thead><tbody></tbody></table></div></div>
 <div id="packagingRunForm" style="display:none;margin-bottom:14px"><div class="form">
 <div><label>Дата фасовки</label><input id="prDate" type="date"></div><div><label>Исходная партия мёда</label><select id="prBatch"></select></div><div><label>Формат продукции</label><select id="prFormat" onchange="updatePackagingPreview()"></select></div><div><label>Количество готовых единиц</label><input id="prQuantity" type="number" min="1" step="1" value="1" oninput="updatePackagingPreview()"></div>
-<div style="grid-column:1/-1;padding:12px;border:1px solid #75501b;border-radius:12px;background:#21180e;color:#f5d68a;font-weight:700;line-height:1.6">Будет использовано мёда: <span id="prHoneyPreview">0,00 кг</span><br>Упаковка со склада: <span id="prStockPreview">не выбрана</span></div>
+<div style="grid-column:1/-1;padding:12px;border:1px solid #75501b;border-radius:12px;background:#21180e;color:#f5d68a;font-weight:700;line-height:1.6">Будет использовано мёда: <span id="prHoneyPreview">0,00 кг</span><br>Материалы со склада: <span id="prStockPreview">не выбраны</span><br><span id="prCostPreview">Себестоимость пока не рассчитана.</span></div>
 <div style="grid-column:1/-1"><label>Заметки к фасовке</label><textarea id="prNotes" rows="2" placeholder="Номер смены, особенности упаковки..."></textarea></div>
 <div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" onclick="closePackagingRunForm()">Отмена</button><button class="btn primary" onclick="savePackagingRun()">Сохранить фасовку</button></div>
 </div></div>
-<div class="card" style="margin-bottom:14px"><div style="font-weight:750;margin-bottom:8px">Партии готовой продукции</div><div class="table-wrap"><table id="packagingRunsTable" style="min-width:950px"><thead><tr><th>Дата</th><th>Партия фасовки</th><th>Исходный мёд</th><th>Формат</th><th>Выпущено, шт.</th><th>Продано, шт.</th><th>Списано, шт.</th><th>Остаток, шт.</th><th>Мёд, кг</th><th></th></tr></thead><tbody></tbody></table></div></div>
+<div class="card" style="margin-bottom:14px"><div style="font-weight:750;margin-bottom:8px">Партии готовой продукции</div><div class="table-wrap"><table id="packagingRunsTable" style="min-width:950px"><thead><tr><th>Дата</th><th>Партия фасовки</th><th>Исходный мёд</th><th>Формат</th><th>Выпущено, шт.</th><th>Продано, шт.</th><th>Списано, шт.</th><th>Остаток, шт.</th><th>Мёд, кг</th><th>Себест. шт., ₽</th><th>Себест. партии, ₽</th><th>Выручка, ₽</th><th>Валовая прибыль, ₽</th><th>Рентабельность</th><th></th></tr></thead><tbody></tbody></table></div></div>
 <div id="packagingOutForm" style="display:none;margin-bottom:14px"><div class="form">
 <div><label>Дата</label><input id="poDate" type="date"></div><div><label>Партия готовой продукции</label><select id="poRun"></select></div><div><label>Количество единиц</label><input id="poQuantity" type="number" min="1" step="1" value="1"></div><div><label>Причина</label><select id="poReason"><option>Подарок / образец</option><option>Личное использование</option><option>Повреждение</option><option>Возврат / брак</option><option>Другое</option></select></div>
 <div style="grid-column:1/-1"><label>Заметки</label><input id="poNotes" type="text" placeholder="Необязательно"></div><div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" onclick="closePackagingOutForm()">Отмена</button><button class="btn primary" onclick="savePackagingOut()">Сохранить списание</button></div>
@@ -4068,11 +4073,12 @@ function openHarvestBatchModal(id){
   document.getElementById('hbSource').value=current.source||'Разнотравье';document.getElementById('hbFrames').value=current.frames||0;
   document.getElementById('hbGross').value=current.grossKg||0;document.getElementById('hbTare').value=current.tareKg||0;
   document.getElementById('hbMoisture').value=current.moisturePercent===undefined?'':current.moisturePercent;
+  document.getElementById('hbHoneyCost').value=current.honeyCostPerKg===undefined||current.honeyCostPerKg===null?'':current.honeyCostPerKg;
   document.getElementById('hbQuality').value=current.quality||'Не оценивалось';document.getElementById('hbNotes').value=current.notes||'';
  }else{
   document.getElementById('hbDate').value=todayISO();hiveSelect.disabled=false;hiveSelect.value='';
   document.getElementById('hbSource').value='Разнотравье';document.getElementById('hbFrames').value=0;
-  document.getElementById('hbGross').value=0;document.getElementById('hbTare').value=0;document.getElementById('hbMoisture').value='';
+  document.getElementById('hbGross').value=0;document.getElementById('hbTare').value=0;document.getElementById('hbMoisture').value='';document.getElementById('hbHoneyCost').value='';
   document.getElementById('hbQuality').value='Не оценивалось';document.getElementById('hbNotes').value='';
  }
  updateHarvestNetPreview();document.getElementById('harvestBatchForm').style.display='block';
@@ -4084,11 +4090,13 @@ function saveHarvestBatch(){
  var tare=Number(String(document.getElementById('hbTare').value).replace(',','.'));
  var moistureRaw=document.getElementById('hbMoisture').value;
  var moisture=moistureRaw===''?'':Number(String(moistureRaw).replace(',','.'));
+ var honeyCostRaw=String(document.getElementById('hbHoneyCost').value).trim().replace(',','.'),honeyCost=honeyCostRaw===''?null:Number(honeyCostRaw);
  if(!date){toast('Укажите дату откачки');return;}
  if(!Number.isInteger(frames)||frames<0){toast('Количество рамок должно быть целым числом');return;}
  if(!isFinite(gross)||!isFinite(tare)||gross<0||tare<0||gross<=tare){toast('Вес брутто должен быть больше веса тары');return;}
  if(moisture!==''&&(!isFinite(moisture)||moisture<0||moisture>100)){toast('Проверьте влажность: значение должно быть от 0 до 100');return;}
- var record={date:date,hiveId:hiveId,source:document.getElementById('hbSource').value,frames:frames,grossKg:gross,tareKg:tare,moisturePercent:moisture,quality:document.getElementById('hbQuality').value,notes:document.getElementById('hbNotes').value.trim()};
+ if(honeyCost!==null&&(!isFinite(honeyCost)||honeyCost<0)){toast('Себестоимость мёда должна быть неотрицательной');return;}
+ var record={date:date,hiveId:hiveId,source:document.getElementById('hbSource').value,frames:frames,grossKg:gross,tareKg:tare,honeyCostPerKg:honeyCost,moisturePercent:moisture,quality:document.getElementById('hbQuality').value,notes:document.getElementById('hbNotes').value.trim()};
  if(editingHarvestBatchId){
   var existing=data.harvestBatches.find(function(x){return x.id===editingHarvestBatchId;});
   if(existing){var sold=harvestSoldKg(existing.id),writtenOff=harvestWriteOffKg(existing.id),allocated=sold+writtenOff;allocated+=harvestPackagedKg(existing.id,existing.id);if(gross-tare<allocated-0.0001){toast('Нельзя уменьшить партию ниже уже использованного или фасованного количества: '+fmtNum(allocated,2)+' кг');return;}Object.assign(existing,record);}
