@@ -3472,7 +3472,7 @@ function stockBalance(itemId,skipMoveId){
  });
  return Math.round(balance*1000)/1000;
 }
-function closeStockItemModal(){var f=document.getElementById('stockItemForm');if(f)f.style.display='none';editingStockItemId=null;document.getElementById('stOpening').disabled=false;}
+function closeStockItemModal(){var f=document.getElementById('stockItemForm');if(f)f.style.display='none';editingStockItemId=null;document.getElementById('stOpening').disabled=false;document.getElementById('stUnit').disabled=false;}
 function openStockItemModal(id){
  editingStockItemId=id||null;
  var item=id?(data.stockItems||[]).find(function(x){return x.id===id;}):null;
@@ -3481,6 +3481,7 @@ function openStockItemModal(id){
  document.getElementById('stUnit').value=item?item.unit:'шт.';
  document.getElementById('stOpening').value=item?item.openingQty:0;
  document.getElementById('stOpening').disabled=!!item;
+ document.getElementById('stUnit').disabled=!!item;
  document.getElementById('stMinimum').value=item?item.minimumQty:0;
  document.getElementById('stCost').value=item?item.unitCost:0;
  document.getElementById('stNotes').value=item?item.notes||'':'';
@@ -3530,7 +3531,7 @@ function deleteStockItem(id){
  if(!save())return;
  renderStock();toast('Позиция удалена');
 }
-function closeStockMoveModal(){var f=document.getElementById('stockMoveForm');if(f)f.style.display='none';editingStockMoveId=null;}
+function closeStockMoveModal(){var f=document.getElementById('stockMoveForm');if(f)f.style.display='none';editingStockMoveId=null;document.getElementById('smItem').disabled=false;}
 function openStockMoveModal(id){
  editingStockMoveId=id||null;
  var move=id?(data.stockMoves||[]).find(function(x){return x.id===id;}):null;
@@ -3542,6 +3543,7 @@ function openStockMoveModal(id){
  available.forEach(function(item){var o=document.createElement('option');o.value=item.id;o.textContent=item.name+(item.archived?' (архив)':'');itemSelect.appendChild(o);});
  var none=document.createElement('option');none.value='';none.textContent='Не привязан';hiveSelect.appendChild(none);
  (data.hives||[]).forEach(function(h){var o=document.createElement('option');o.value=h.id;o.textContent=h.name;hiveSelect.appendChild(o);});
+ itemSelect.disabled=!!move;
  if(move){
   document.getElementById('smDate').value=move.date||todayISO();
   itemSelect.value=move.itemId;
@@ -3572,7 +3574,8 @@ function saveStockMove(){
  if(!isFinite(unitPrice)||unitPrice<0){toast('Проверьте цену');return;}
  var item=(data.stockItems||[]).find(function(x){return x.id===itemId;});
  if(!item){toast('Позиция не найдена');return;}
- if(item.archived&&(!editingStockMoveId||(data.stockMoves||[]).find(function(x){return x.id===editingStockMoveId;})||{}).itemId!==itemId){toast('Архивную позицию нельзя использовать в новом движении');return;}
+ var editingMove=editingStockMoveId?(data.stockMoves||[]).find(function(x){return x.id===editingStockMoveId;}):null;
+ if(item.archived&&(!editingMove||editingMove.itemId!==itemId)){toast('Архивную позицию нельзя использовать в новом движении');return;}
  var base=stockBalance(itemId,editingStockMoveId);
  var projected=base+(type==='Приход'?quantity:-quantity);
  if(projected< -0.0001){toast('Недостаточно остатка. Доступно: '+fmtNum(base,2)+' '+item.unit);return;}
@@ -3636,7 +3639,7 @@ function renderStock(){
    var tr=document.createElement('tr');
    tr.innerHTML='<td>'+fd(move.date)+'</td><td>'+esc(itemNames[move.itemId]||'Удалённая позиция')+'</td>'+
     '<td>'+esc(move.type||'')+'</td><td>'+fmtNum(move.quantity,2)+'</td><td>'+fmtNum(move.unitPrice,2)+'</td>'+
-    '<td>'+esc(hiveNames[move.hiveId]||'—')+'</td><td>'+esc(move.notes||'')+'</td>'+
+    '<td>'+esc(hiveNames[move.hiveId]||(move.hiveId?'Удалённый улей':'—'))+'</td><td>'+esc(move.notes||'')+'</td>'+
     '<td><button class="btn small" onclick="openStockMoveModal(\''+move.id+'\')">✎</button> <button class="btn small danger" onclick="deleteStockMove(\''+move.id+'\')">×</button></td>';
    moveBody.appendChild(tr);
   });
