@@ -1907,6 +1907,27 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(49,94,251,.12)!im
  .radical-shell #page-dream .dream-future small{font-size:11px!important}
 }
 
+
+/* v65 — task control overview */
+.task-flow-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:16px 0 18px}
+.task-flow-stat{min-width:0;padding:14px 15px;background:#fffef9;border:1px solid #d7d9ce;border-top:3px solid #a9b29c}
+.task-flow-stat>span{display:block;font-size:8px;font-weight:900;letter-spacing:.12em;color:#697267}
+.task-flow-stat>b{display:block;font-size:30px;line-height:1.05;letter-spacing:-.06em;color:#202a23;margin:9px 0 4px;font-variant-numeric:tabular-nums}
+.task-flow-stat>small{display:block;font-size:10px;color:#7b8378}
+.task-flow-stat.is-alert{border-top-color:#d66b55}.task-flow-stat.is-alert>b{color:#b34f3e}
+.task-flow-stat.is-today{border-top-color:#e0a33d}.task-flow-stat.is-today>b{color:#a66c17}
+.task-flow-stat.is-done{border-top-color:#819b59}
+.task-empty-state{padding:20px 14px;border:1px dashed #cfd4c8;background:#f7f8f1;text-align:center}
+.task-empty-state b,.task-empty-state span{display:block}
+.task-empty-state b{font-size:13px;color:#354033}
+.task-empty-state span{font-size:11px;color:#747d70;margin-top:5px;line-height:1.45}
+.radical-shell .task-flow-stat{background:#fffef9!important;border-color:#d7d9ce!important;border-top:3px solid #a9b29c!important}
+.radical-shell .task-flow-stat.is-alert{border-top-color:#d66b55!important}.radical-shell .task-flow-stat.is-today{border-top-color:#e0a33d!important}.radical-shell .task-flow-stat.is-done{border-top-color:#819b59!important}
+.radical-shell .task-flow-stat>span{color:#697267!important}.radical-shell .task-flow-stat>b{color:#202a23!important}.radical-shell .task-flow-stat.is-alert>b{color:#b34f3e!important}.radical-shell .task-flow-stat.is-today>b{color:#a66c17!important}.radical-shell .task-flow-stat>small{color:#7b8378!important}
+.radical-shell .task-empty-state{background:#f7f8f1!important;border-color:#cfd4c8!important}
+@media(max-width:900px){.task-flow-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.task-flow-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.task-flow-stat{padding:12px}.task-flow-stat>b{font-size:26px}.task-flow-stat>small{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -2033,7 +2054,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(49,94,251,.12)!im
 <div id="taskForm" style="display:none;margin-top:12px"><div class="form field-form">
 <div style="grid-column:1/-1"><label>Задача</label><input type="text" id="taskText" placeholder="Например: Поставить поилки"></div><div><label>Срок</label><input type="date" id="taskDue"></div><div><label class="chip" style="margin:0"><input type="checkbox" id="taskDone"> Выполнено</label></div>
 <div class="field-form-actions" style="grid-column:1/-1"><button class="btn" onclick="closeTaskModal()">Отмена</button><button class="field-action-primary" onclick="saveTask()">Сохранить задачу</button></div></div></div>
-<div class="field-task-columns"><div class="field-list-panel"><div class="field-list-title"><span>01 / В РАБОТЕ</span><b>Активные</b></div><div id="tasksActive"></div></div><div class="field-list-panel completed"><div class="field-list-title"><span>02 / ГОТОВО</span><b>Выполненные</b></div><div id="tasksDone"></div></div></div>
+<div id="taskFlowSummary" class="task-flow-summary" aria-live="polite"></div><div class="field-task-columns"><div class="field-list-panel"><div class="field-list-title"><span>01 / В РАБОТЕ</span><b>Активные</b></div><div id="tasksActive"></div></div><div class="field-list-panel completed"><div class="field-list-title"><span>02 / ГОТОВО</span><b>Выполненные</b></div><div id="tasksDone"></div></div></div>
 </section>
 
 <section id="page-season" class="tab">
@@ -3598,12 +3619,24 @@ var overdue=!t.done&&t.due&&t.due<todayISO();
 return '<div class="task-item'+(t.done?' done':'')+(overdue?' overdue':'')+'"><label class="chip" style="margin:0"><input type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask(\''+t.id+'\')"> '+esc(t.text)+'</label><div class="muted">Срок: '+fd(t.due)+(overdue?' · просрочено':'')+'</div><div style="margin-top:6px"><button class="btn small" onclick="openTaskModal(\''+t.id+'\')">✎</button> <button class="btn small danger" onclick="deleteTask(\''+t.id+'\')">×</button></div></div>';
 }
 function renderTasks(){
-if(!data.tasks)data.tasks=[];
-var sorter=function(a,b){return (a.due||'9999')<(b.due||'9999')?-1:1;};
-var active=data.tasks.filter(function(t){return !t.done;}).sort(sorter);
-var done=data.tasks.filter(function(t){return !!t.done;}).sort(sorter);
-document.getElementById('tasksActive').innerHTML=active.length?active.map(taskHtml).join(''):'<div style="color:#666">Активных задач нет</div>';
-document.getElementById('tasksDone').innerHTML=done.length?done.map(taskHtml).join(''):'<div style="color:#666">Выполненных задач нет</div>';
+ if(!data.tasks)data.tasks=[];
+ var today=todayISO();
+ var sorter=function(a,b){return (a.due||'9999')<(b.due||'9999')?-1:1;};
+ var active=data.tasks.filter(function(t){return !t.done;}).sort(sorter);
+ var done=data.tasks.filter(function(t){return !!t.done;}).sort(sorter);
+ var overdue=active.filter(function(t){return t.due&&t.due<today;}).length;
+ var dueToday=active.filter(function(t){return t.due===today;}).length;
+ var upcoming=active.filter(function(t){return t.due&&t.due>today;}).length;
+ var noDate=active.filter(function(t){return !t.due;}).length;
+ var summary=document.getElementById('taskFlowSummary');
+ if(summary)summary.innerHTML=
+  '<div class="task-flow-stat is-alert"><span>ПРОСРОЧЕНО</span><b>'+overdue+'</b><small>нужно проверить</small></div>'+
+  '<div class="task-flow-stat is-today"><span>СЕГОДНЯ</span><b>'+dueToday+'</b><small>срок сегодня</small></div>'+
+  '<div class="task-flow-stat"><span>ВПЕРЕДИ</span><b>'+upcoming+'</b><small>будущие сроки</small></div>'+
+  '<div class="task-flow-stat"><span>БЕЗ СРОКА</span><b>'+noDate+'</b><small>без даты</small></div>'+
+  '<div class="task-flow-stat is-done"><span>ГОТОВО</span><b>'+done.length+'</b><small>выполнено всего</small></div>';
+ document.getElementById('tasksActive').innerHTML=active.length?active.map(taskHtml).join(''):'<div class="task-empty-state"><b>Очередь свободна</b><span>Добавь следующую работу, когда появится задача.</span></div>';
+ document.getElementById('tasksDone').innerHTML=done.length?done.map(taskHtml).join(''):'<div class="task-empty-state"><b>Пока ничего не завершено</b><span>Отмечай задачи галочкой — они появятся здесь.</span></div>';
 }
 function addTaskFromCalendar(btn){
 var text=btn.parentNode.childNodes[0].textContent.trim();if(!text)return;
