@@ -2268,13 +2268,15 @@ function renderDashboard(){
  var mine=active.filter(function(h){return h.owner==='mine';}).length;
  var grandpa=active.filter(function(h){return h.owner!=='mine';}).length;
  var dashboardBatches=(data.harvestBatches||[]).filter(function(batch){return harvestNetKg(batch)>0;});
- var extracted=dashboardBatches.length?dashboardBatches.reduce(function(sum,batch){return sum+harvestNetKg(batch);},0):(data.inspections||[]).reduce(function(sum,i){return sum+(Number(i.extractedKg)||0);},0);
+ var dashboardBatchYears={};var extracted=0;
+ dashboardBatches.forEach(function(batch){extracted+=harvestNetKg(batch);if(batch.date)dashboardBatchYears[String(batch.date).slice(0,4)]=true;});
+ (data.inspections||[]).forEach(function(item){if(dashboardBatchYears[String(item.date||'').slice(0,4)])return;extracted+=Math.max(0,Number(item.extractedKg)||0);});
  var sales=getDreamSales();
  var revenue=(data.sales||[]).reduce(function(sum,s){return sum+(Number(s.kg)||0)*(Number(s.price)||0);},0);
  var openTasks=(data.tasks||[]).filter(function(t){return !t.done;});
  function put(id,value){var el=document.getElementById(id);if(el)el.textContent=value;}
  put('dashHives',active.length);put('dashOwners','Мои: '+mine+' · Деда: '+grandpa);
- put('dashHoney',fmtNum(extracted,1)+' кг');put('dashHoneySource',dashboardBatches.length?'По партиям медосбора':'По журналу осмотров');
+ put('dashHoney',fmtNum(extracted,1)+' кг');put('dashHoneySource',dashboardBatches.length?'Партии + старые осмотры по годам':'По журналу осмотров');
  put('dashRevenue',Math.round(revenue).toLocaleString('ru-RU')+' ₽');put('dashTasks',openTasks.length);
  var own=getOwnApiaryProgress(),dreamPct=Math.min(100,Math.round(own.hives/50*100));
  var dreamFill=document.getElementById('dashDreamFill');if(dreamFill)dreamFill.style.width=dreamPct+'%';
@@ -4302,6 +4304,7 @@ function seasonYears(){
  (data.sales||[]).forEach(function(s){if(s.date)ys[String(s.date).slice(0,4)]=1;});
  (data.expenses||[]).forEach(function(e){if(e.date)ys[String(e.date).slice(0,4)]=1;});
  (data.inspections||[]).forEach(function(i){if(i.date)ys[String(i.date).slice(0,4)]=1;});
+ (data.harvestBatches||[]).forEach(function(batch){if(batch.date)ys[String(batch.date).slice(0,4)]=1;});
  (data.honeyOut||[]).forEach(function(o){if(o.date)ys[String(o.date).slice(0,4)]=1;});
  (data.winters||[]).forEach(function(w){if(w.year)ys[String(w.year)]=1;});
  var cur=String(new Date().getFullYear());ys[cur]=1;
