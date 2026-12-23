@@ -1487,7 +1487,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
  <span class="premium-dream-icon">🎯</span><span class="premium-dream-copy"><b>Мой путь к мечте</b><small>Собственная пасека · прогресс по реальным данным</small><span class="premium-progress"><i id="dashDreamFill"></i></span><small id="dashDreamText">—</small></span><span class="premium-dream-arrow">↗</span>
 </button>
 <div class="premium-goal card" onclick="showTab('dream')" role="button" tabindex="0">
- <div class="premium-goal-head"><span>🏆</span><div><b>Цель сезона 2027</b><small>Продать 25 кг мёда</small></div><strong id="dashGoalPct">0%</strong></div>
+ <div class="premium-goal-head"><span>🏆</span><div><b>Цель сезона 2027</b><small id="dashGoalLabel">Продать 25 кг мёда</small></div><strong id="dashGoalPct">0%</strong></div>
  <div class="premium-progress"><i id="dashGoalFill"></i></div><div class="premium-goal-foot"><span id="dashGoalText">0 / 25 кг продано</span><span>Открыть продажи →</span></div>
 </div>
 <div class="card premium-tasks"><div class="premium-section-head"><h3>Ближайшие задачи</h3><button class="link-btn" onclick="showTab('tasks')">Все задачи →</button></div><div id="dashTaskList"><p class="muted">Загрузка задач…</p></div></div>
@@ -2084,8 +2084,8 @@ function renderDashboard(){
  var own=getOwnApiaryProgress(),dreamPct=Math.min(100,Math.round(own.hives/50*100));
  var dreamFill=document.getElementById('dashDreamFill');if(dreamFill)dreamFill.style.width=dreamPct+'%';
  put('dashDreamText',own.hives+' / 50 собственных ульев · '+own.winterings+' успешных зимовок');
- var goalPct=Math.min(100,Math.round(sales.kg/25*100));var goalFill=document.getElementById('dashGoalFill');if(goalFill)goalFill.style.width=goalPct+'%';
- put('dashGoalPct',goalPct+'%');put('dashGoalText',fmtNum(sales.kg,1)+' / 25 кг продано в 2027');
+ var goalKg=getDreamSalesGoalKg(),goalPct=goalKg>0?Math.min(100,Math.round(sales.kg/goalKg*100)):0;var goalFill=document.getElementById('dashGoalFill');if(goalFill)goalFill.style.width=goalPct+'%';
+ put('dashGoalPct',goalKg>0?goalPct+'%':'—');put('dashGoalLabel',goalKg>0?'Продать '+fmtNum(goalKg,1)+' кг мёда':'Цель продаж не задана');put('dashGoalText',goalKg>0?fmtNum(sales.kg,1)+' / '+fmtNum(goalKg,1)+' кг продано в '+DREAM_YEAR:fmtNum(sales.kg,1)+' кг продано в '+DREAM_YEAR+' · цель не задана');
  var list=document.getElementById('dashTaskList');if(list){
   var sorted=openTasks.slice().sort(function(a,b){return String(a.due||'9999').localeCompare(String(b.due||'9999'));}).slice(0,3);
   list.innerHTML=sorted.length?sorted.map(function(t){var date=t.due?fd(t.due):'Без срока';return '<div class="premium-task-row"><i class="premium-task-dot"></i><span>'+esc(t.text||'Задача')+'</span><small class="premium-task-date">'+esc(date)+'</small></div>';}).join(''):'<div class="premium-task-row"><i class="premium-task-dot" style="background:#64804e"></i><span>Пока нет открытых задач</span></div>';
@@ -3417,7 +3417,7 @@ function saveSeasonGoal(){
  var v=Number(inp.value);if(isNaN(v)||v<0)v=0;
  data.goal=data.goal||{};data.goal.salesKg=v;
  if(!save())return;
- renderSeasonTotals();toast('Цель сохранена');
+ renderSeasonTotals();renderDream();renderDashboard();toast('Цель сохранена');
 }
 
 async function buildBackupBlob(){
@@ -3950,6 +3950,9 @@ document.getElementById('calendarInfo').innerHTML=html;
 var DREAM_KEY='pasekaDreamProgressV2';
 var DREAM_YEAR=2027;
 var DREAM_SALES_GOAL_KG=25;
+var DREAM_OWN_HIVES_GOAL=50;
+var DREAM_WINTERINGS_GOAL=3;
+function getDreamSalesGoalKg(){var v=Number(data.goal&&data.goal.salesKg);return isFinite(v)&&v>=0?v:DREAM_SALES_GOAL_KG;}
 var DREAM_STEPS=[
  {id:'season',title:'Пройти полный сезон с дедом',desc:'Осмотры, откачка, обработки и подготовка к зиме.'},
  {id:'winter',title:'Подготовить семьи к зимовке',desc:'Проверить корм, здоровье и силу семей.'}
@@ -3972,12 +3975,12 @@ function getOwnApiaryProgress(){
  return {hives:own.length,winterings:winters.length,ownWinterRecords:(data.winters||[]).filter(function(w){return w.mineBefore!==null&&w.mineBefore!==undefined&&w.mineAfter!==null&&w.mineAfter!==undefined&&Number(w.mineBefore)>0;}).length,lastWinter:winters.length?Math.max.apply(null,winters.map(function(w){return Number(w.year)||0;})):0};
 }
 function renderDream(){
- var v=readDreamProgress(),sales=getDreamSales(),pct=Math.min(100,Math.round(sales.kg/DREAM_SALES_GOAL_KG*100)),own=getOwnApiaryProgress();
- var ring=document.getElementById('dreamRing');if(ring){ring.style.setProperty('--ring-pct',Math.min(100,own.hives/50*100)+'%');document.getElementById('dreamRingValue').textContent=own.hives+' / 50';document.getElementById('dreamRingWinter').textContent='Успешных зимовок: '+own.winterings;}
+ var v=readDreamProgress(),sales=getDreamSales(),goalKg=getDreamSalesGoalKg(),pct=goalKg>0?Math.min(100,Math.round(sales.kg/goalKg*100)):0,own=getOwnApiaryProgress();
+ var ring=document.getElementById('dreamRing');if(ring){ring.style.setProperty('--ring-pct',Math.min(100,own.hives/DREAM_OWN_HIVES_GOAL*100)+'%');document.getElementById('dreamRingValue').textContent=own.hives+' / '+DREAM_OWN_HIVES_GOAL;document.getElementById('dreamRingWinter').textContent='Успешных зимовок: '+own.winterings;}
  var percent=document.getElementById('dreamPercent'),count=document.getElementById('dreamCount'),fill=document.getElementById('dreamFill'),list=document.getElementById('dreamSteps'),stats=document.getElementById('dreamAutoStats');
  if(!percent||!count||!fill||!list||!stats)return;
- percent.textContent=pct+'%';count.textContent=fmtNum(Math.min(sales.kg,DREAM_SALES_GOAL_KG),1)+' из '+DREAM_SALES_GOAL_KG+' кг';fill.style.width=pct+'%';
- var big=document.getElementById('dreamBigProgress');if(big){var hp=Math.min(100,Math.round(own.hives/20*100)),wp=Math.min(100,Math.round(own.winterings/3*100));big.innerHTML='<div class="dream-progress-row"><b>Свои семьи</b><span>'+own.hives+' из 20</span></div><div class="dream-track"><div class="dream-fill" style="width:'+hp+'%"></div></div><div class="dream-progress-row" style="margin-top:12px"><b>Успешные зимовки</b><span>'+own.winterings+' из 3</span></div><div class="dream-track"><div class="dream-fill" style="width:'+wp+'%"></div></div><div class="dream-auto-stats" style="margin-top:10px"><div class="dream-auto-stat"><b>'+own.hives+'</b><small>Своих активных ульев</small></div><div class="dream-auto-stat"><b>'+own.winterings+'</b><small>Зимовок с выживаемостью не ниже 85%</small></div></div><div class="dream-note">Учтено своих зимовок с заполненными данными: '+own.ownWinterRecords+'. Чтобы зимовка попала в прогресс, заполни оба поля «Твоих семей» в итогах зимовки.</div>';}
+ percent.textContent=goalKg>0?pct+'%':'—';count.textContent=goalKg>0?fmtNum(Math.min(sales.kg,goalKg),1)+' из '+fmtNum(goalKg,1)+' кг':'Цель продаж не задана';fill.style.width=pct+'%';
+ var big=document.getElementById('dreamBigProgress');if(big){var hp=Math.min(100,Math.round(own.hives/DREAM_OWN_HIVES_GOAL*100)),wp=Math.min(100,Math.round(own.winterings/DREAM_WINTERINGS_GOAL*100));big.innerHTML='<div class="dream-progress-row"><b>Свои семьи</b><span>'+own.hives+' из '+DREAM_OWN_HIVES_GOAL+'</span></div><div class="dream-track"><div class="dream-fill" style="width:'+hp+'%"></div></div><div class="dream-progress-row" style="margin-top:12px"><b>Успешные зимовки</b><span>'+own.winterings+' из '+DREAM_WINTERINGS_GOAL+'</span></div><div class="dream-track"><div class="dream-fill" style="width:'+wp+'%"></div></div><div class="dream-auto-stats" style="margin-top:10px"><div class="dream-auto-stat"><b>'+own.hives+'</b><small>Своих активных ульев</small></div><div class="dream-auto-stat"><b>'+own.winterings+'</b><small>Зимовок с выживаемостью не ниже 85%</small></div></div><div class="dream-note">Учтено своих зимовок с заполненными данными: '+own.ownWinterRecords+'. Чтобы зимовка попала в прогресс, заполни оба поля «Твоих семей» в итогах зимовки.</div>';}
  stats.innerHTML='<div class="dream-auto-stat"><b>'+fmtNum(sales.kg,1)+' кг</b><small>Продано мёда в '+DREAM_YEAR+' году</small></div>'+
   '<div class="dream-auto-stat"><b>'+Math.round(sales.revenue).toLocaleString('ru-RU')+' ₽</b><small>Выручка от мёда</small></div>'+
   '<div class="dream-auto-stat"><b>'+sales.buyers+'</b><small>Покупателей по журналу продаж</small></div>';
