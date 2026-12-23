@@ -1351,6 +1351,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <button onclick="showTab('hives')" class="active" id="nav-hives"><span class="ic">📋</span><span class="lb">Ульи</span></button>
 <button onclick="showTab('inspections')" id="nav-inspections"><span class="ic">🔍</span><span class="lb">Осмотры</span></button>
 <button onclick="showTab('treatments')" id="nav-treatments"><span class="ic">🛡</span><span class="lb">Обработки</span></button>
+<button onclick="showTab('health')" id="nav-health"><span class="ic">🩺</span><span class="lb">Здоровье</span></button>
 <button onclick="showTab('queens')" id="nav-queens"><span class="ic">👑</span><span class="lb">Матководство</span></button>
 <button onclick="showTab('stock')" id="nav-stock"><span class="ic">📦</span><span class="lb">Склад</span></button>
 <button onclick="showTab('compare')" id="nav-compare"><span class="ic">📊</span><span class="lb">Сравнение</span></button>
@@ -1401,6 +1402,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
  <div class="work-shortcuts">
   <button onclick="showTab('inspections')"><span>⌕</span><b>Осмотры</b><small>Журнал семей</small></button>
   <button onclick="showTab('treatments')"><span>✚</span><b>Обработки</b><small>Здоровье пчёл</small></button>
+  <button onclick="showTab('health')"><span>🩺</span><b>Контроль здоровья</b><small>Проверки семей</small></button>
   <button onclick="showTab('queens')"><span>👑</span><b>Матководство</b><small>История маток</small></button>
   <button onclick="showTab('stock')"><span>📦</span><b>Склад</b><small>Остатки и расход</small></button>
   <button onclick="showTab('tasks')"><span>✓</span><b>Задачи</b><small>Список дел</small></button>
@@ -1479,6 +1481,46 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 </div>
 <div class="table-wrap">
 <table id="trTable" style="min-width:800px"><thead><tr><th>Дата</th><th>Улей</th><th>Препарат</th><th>Способ</th><th>Клещ до</th><th>Клещ после</th><th>Заметки</th><th></th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<section id="page-health" class="tab">
+<h2 class="page-title">Здоровье семей</h2>
+<div class="summary" id="healthSummary"></div>
+<div class="card" style="margin-bottom:12px">
+ <div style="font-weight:700;margin-bottom:5px">Журнал наблюдений</div>
+ <div style="font-size:13px;color:var(--muted);line-height:1.55">Записывай результаты проверок по каждой семье: метод, размер пробы, клеща, расплод, матку и следующие действия. Показатели отражают только введённые наблюдения и сами по себе не являются диагнозом.</div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+ <button class="btn primary" onclick="openHealthCheckModal()">+ Новая проверка</button>
+ <button class="btn" onclick="exportHealthCSV()">Экспорт здоровья CSV</button>
+</div>
+<div id="healthCheckForm" style="display:none;margin-bottom:14px">
+ <div class="form">
+  <div><label>Дата проверки</label><input type="date" id="hcDate"></div>
+  <div><label>Семья / улей</label><select id="hcHive"></select></div>
+  <div><label>Метод наблюдения</label><select id="hcMethod"><option>Смыв взрослых пчёл</option><option>Сахарная пудра</option><option>Поддон</option><option>Проверка расплода</option><option>Визуальный осмотр</option><option>Другое</option></select></div>
+  <div><label>Размер пробы, пчёл</label><input type="number" id="hcSample" min="0" step="1" placeholder="Например, 300"></div>
+  <div><label>Обнаружено клещей, шт.</label><input type="number" id="hcMites" min="0" step="1" value="0"></div>
+  <div><label>Состояние расплода</label><select id="hcBrood"><option>Не оценивался</option><option>Ровный</option><option>Пятнистый</option><option>Расплод не обнаружен</option><option>Есть необычные признаки</option></select></div>
+  <div><label>Состояние матки</label><select id="hcQueen"><option>Не оценивалась</option><option>Матка обнаружена</option><option>Есть яйца</option><option>Матка не обнаружена</option><option>Есть маточники</option></select></div>
+  <div><label>Оценка наблюдения</label><select id="hcAssessment"><option>Без замечаний</option><option>Наблюдать</option><option>Повторный осмотр</option></select></div>
+  <div><label>Дата следующего контроля</label><input type="date" id="hcFollowUp"></div>
+  <div style="grid-column:1/-1"><label>Признаки / что замечено</label><input type="text" id="hcFindings" placeholder="Например: поведение, пятнистость, повреждения..."></div>
+  <div style="grid-column:1/-1"><label>Что сделал / план действий</label><input type="text" id="hcAction" placeholder="Запиши выполненное действие или план проверки"></div>
+  <div style="grid-column:1/-1"><label>Заметки</label><textarea id="hcNotes" rows="2"></textarea></div>
+  <div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+   <button class="btn" onclick="closeHealthCheckModal()">Отмена</button>
+   <button class="btn primary" onclick="saveHealthCheck()">Сохранить проверку</button>
+  </div>
+ </div>
+</div>
+<div class="controls" style="margin-bottom:12px">
+ <div class="ctrl-group"><label>Семья</label><select id="healthFilterHive" onchange="renderHealth()"><option value="">Все семьи</option></select></div>
+ <div class="ctrl-group"><label>Оценка</label><select id="healthFilterStatus" onchange="renderHealth()"><option value="">Все наблюдения</option><option>Без замечаний</option><option>Наблюдать</option><option>Повторный осмотр</option></select></div>
+</div>
+<div class="table-wrap">
+ <table id="healthTable" style="min-width:1260px"><thead><tr><th>Дата</th><th>Улей</th><th>Метод</th><th>Проба, пчёл</th><th>Клещей</th><th>На 100 пчёл</th><th>Расплод</th><th>Матка</th><th>Оценка</th><th>Следующий контроль</th><th>Наблюдения / заметки</th><th></th></tr></thead><tbody></tbody></table>
 </div>
 </section>
 
@@ -1815,7 +1857,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <script src="pro/sync-v1.js"></script>
 <script src="pro/yandex-sync-v1.js"></script>
 <script>
-var data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],queenEvents:[],stockItems:[],stockMoves:[],seeded:false};
+var data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],queenEvents:[],stockItems:[],stockMoves:[],healthChecks:[],seeded:false};
 var savedChecked=[];var cmpType='line';var cmpMetric='honey';var editingInspectionId=null;var editingSaleId=null;
 var editingExpenseId=null;var editingTreatmentId=null;var editingTaskId=null;var editingWinterId=null;
 var archiveOpen=false;var INSPECT_DAYS=10;var WEIGH_DAYS=5;
@@ -1937,7 +1979,7 @@ function esc(t){if(t==null)return '';return String(t).replace(/&/g,'&amp;').repl
 function fd(iso){if(!iso)return '—';return new Date(iso).toLocaleDateString('ru-RU');}
 function normalize(){
  if(!Array.isArray(data.hives))data.hives=[];
- ['inspections','sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents','stockItems','stockMoves'].forEach(function(k){if(!Array.isArray(data[k]))data[k]=[];});
+ ['inspections','sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents','stockItems','stockMoves','healthChecks'].forEach(function(k){if(!Array.isArray(data[k]))data[k]=[];});
  if(typeof data.seeded!=='boolean')data.seeded=true;
  data.hives.forEach(function(h){
   if(h.queenYear===undefined||h.queenYear===null)h.queenYear='';
@@ -2021,6 +2063,21 @@ function normalize(){
   if(move.unitPrice===undefined||move.unitPrice===null)move.unitPrice=0;else move.unitPrice=Number(move.unitPrice)||0;
   if(!move.hiveId)move.hiveId='';
   if(move.notes===undefined||move.notes===null)move.notes='';
+ });
+ data.healthChecks.forEach(function(check){
+  if(!check.id)check.id='hc'+Math.random().toString(36).substr(2,9);
+  if(!check.date)check.date='';
+  if(!check.hiveId)check.hiveId='';
+  if(!check.method)check.method='Визуальный осмотр';
+  if(check.sampleBees===undefined||check.sampleBees===null)check.sampleBees='';else check.sampleBees=Number(check.sampleBees)||0;
+  if(check.miteCount===undefined||check.miteCount===null)check.miteCount=0;else check.miteCount=Number(check.miteCount)||0;
+  if(!check.broodState)check.broodState='Не оценивался';
+  if(!check.queenState)check.queenState='Не оценивалась';
+  if(!check.assessment)check.assessment='Без замечаний';
+  if(!check.followUpDate)check.followUpDate='';
+  if(!check.findings)check.findings='';
+  if(!check.action)check.action='';
+  if(!check.notes)check.notes='';
  });
  if(!data.updatedAt)data.updatedAt=new Date().toISOString();
 }
@@ -2143,12 +2200,13 @@ function mountPremiumWorkspaces(){
  var side=document.createElement('aside');side.className='app-sidebar';side.setAttribute('aria-label','Навигация по разделам');
  var main=document.createElement('main');main.className='app-main';
  box.insertBefore(shell,nav);shell.appendChild(side);shell.appendChild(main);side.appendChild(nav);
- var ids=['home','hives','work','inspections','treatments','queens','stock','compare','calendar','tasks','season','fin','sales','clients','expenses','dream','data'];
+ var ids=['home','hives','work','inspections','treatments','health','queens','stock','compare','calendar','tasks','season','fin','sales','clients','expenses','dream','data'];
  var meta={
  work:['▦','ПЛАНИРОВАНИЕ','Работа на пасеке','Календарь, осмотры, обработки и задачи в одном месте.'],
  hives:['🏡','ПАСЕКА / УПРАВЛЕНИЕ','Состав пасеки','Все семьи, владельцы и состояние каждого улья.'],
  inspections:['🔎','ПАСЕКА / НАБЛЮДЕНИЯ','История осмотров','Фиксируй состояние семей и отслеживай изменения со временем.'],
  treatments:['🛡️','ЗДОРОВЬЕ ПАСЕКИ','Профилактика и лечение','Журнал обработок и контроль результатов по каждому улью.'],
+ health:['🩺','ЗДОРОВЬЕ ПАСЕКИ','Контроль состояния семей','История наблюдений, проб, состояния расплода и повторных проверок.'],
  queens:['👑','МАТКОВОДСТВО','История маток','Подсадка, замена, вывод и происхождение маток по каждой семье.'],
  stock:['📦','УПРАВЛЕНИЕ ПАСЕКОЙ','Склад и материалы','Учёт кормов, препаратов, инвентаря, упаковки и движения остатков.'],
  compare:['📈','АНАЛИТИКА','Сравнение семей','Сопоставляй показатели ульев за выбранный период.'],
@@ -2163,13 +2221,13 @@ function mountPremiumWorkspaces(){
  data:['⚙️','СИСТЕМА','Настройки','Резервные копии, перенос данных и управление приложением.']
  };
  var groups={
- work:['work','calendar','tasks','inspections','treatments','queens','stock','season'],
- hives:['hives','inspections','treatments','queens'],inspections:['hives','inspections','treatments','queens'],treatments:['hives','inspections','treatments','queens'],queens:['hives','queens','inspections','treatments'],stock:['work','stock','hives','fin'],
+ work:['work','calendar','tasks','inspections','treatments','health','queens','stock','season'],
+ hives:['hives','inspections','treatments','queens'],inspections:['hives','inspections','treatments','queens'],treatments:['hives','inspections','treatments','health','queens'],health:['hives','health','inspections','treatments','queens'],queens:['hives','queens','inspections','treatments'],stock:['work','stock','hives','fin'],
  compare:['compare','season','fin'],calendar:['calendar','tasks','season'],tasks:['calendar','tasks','season'],season:['calendar','tasks','season'],
  fin:['fin','sales','expenses','clients'],sales:['fin','sales','expenses','clients'],expenses:['fin','sales','expenses','clients'],clients:['fin','sales','expenses','clients'],
  dream:['dream','hives','season'],data:['data','dream']
  };
- var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',queens:'Матководство',stock:'Склад',compare:'Сравнение',calendar:'Календарь',tasks:'Задачи',season:'Сезон',fin:'Финансы',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
+ var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',health:'Здоровье',queens:'Матководство',stock:'Склад',compare:'Сравнение',calendar:'Календарь',tasks:'Задачи',season:'Сезон',fin:'Финансы',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
  ids.forEach(function(id){
   var page=document.getElementById('page-'+id);if(!page)return;main.appendChild(page);
   if(id==='home')return;
@@ -2200,7 +2258,7 @@ document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('acti
 document.getElementById('page-'+tab).classList.add('active');
 document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active');});
 var navBtn=document.getElementById('nav-'+tab);if(navBtn)navBtn.classList.add('active');
-var dockTab=tab;if(['calendar','tasks','inspections','treatments','queens','stock','season'].indexOf(tab)>=0)dockTab='work';if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
+var dockTab=tab;if(['calendar','tasks','inspections','treatments','health','queens','stock','season'].indexOf(tab)>=0)dockTab='work';if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
 document.querySelectorAll('.workspace-subnav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===tab);});
 if(tab==='home')renderDashboard();
 if(tab==='work')renderWorkHub();
@@ -2209,6 +2267,7 @@ if(tab==='dream')renderDream();
 if(tab==='data'){renderBackupDate();renderPrevImport();renderStorageInfo();renderSyncStatus();}
 if(tab==='inspections')renderInspections();
 if(tab==='treatments')renderTreatments();
+if(tab==='health')renderHealth();
 if(tab==='queens')renderQueens();
 if(tab==='stock')renderStock();
 if(tab==='compare'){initCompareDates();renderCompare();}
@@ -2524,6 +2583,7 @@ async function deleteHive(id){
  data.inspections=data.inspections.filter(function(i){return i.hiveId!==id;});
  data.treatments=data.treatments.filter(function(t){return t.hiveId!==id;});
  data.queenEvents=(data.queenEvents||[]).filter(function(q){return q.hiveId!==id;});
+ data.healthChecks=(data.healthChecks||[]).filter(function(check){return check.hiveId!==id;});
  updateLastInspections();
  if(!save())return;
  /* Photos are removed only after the hive deletion is safely stored. */
@@ -3458,6 +3518,155 @@ function exportQueenEventsCSV(){
  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-matkovodstvo.csv';a.click();
 }
 
+/* Health checks / observations */
+var editingHealthCheckId=null;
+function closeHealthCheckModal(){
+ var form=document.getElementById('healthCheckForm');if(form)form.style.display='none';
+ editingHealthCheckId=null;
+}
+function openHealthCheckModal(id){
+ editingHealthCheckId=id||null;
+ var current=id?(data.healthChecks||[]).find(function(x){return x.id===id;}):null;
+ var hiveSelect=document.getElementById('hcHive');hiveSelect.innerHTML='';
+ var hives=current?data.hives:data.hives.filter(function(h){return h.archived!==true;});
+ if(!current&&!hives.length){toast('Сначала добавьте улей');return;}
+ hives.forEach(function(h){
+  var o=document.createElement('option');o.value=h.id;o.textContent=h.name+(h.archived===true?' (архив)':'');hiveSelect.appendChild(o);
+ });
+ if(current){
+  document.getElementById('hcDate').value=current.date||todayISO();
+  hiveSelect.value=current.hiveId||'';
+  hiveSelect.disabled=true;
+  document.getElementById('hcMethod').value=current.method||'Визуальный осмотр';
+  document.getElementById('hcSample').value=current.sampleBees||'';
+  document.getElementById('hcMites').value=current.miteCount||0;
+  document.getElementById('hcBrood').value=current.broodState||'Не оценивался';
+  document.getElementById('hcQueen').value=current.queenState||'Не оценивалась';
+  document.getElementById('hcAssessment').value=current.assessment||'Без замечаний';
+  document.getElementById('hcFollowUp').value=current.followUpDate||'';
+  document.getElementById('hcFindings').value=current.findings||'';
+  document.getElementById('hcAction').value=current.action||'';
+  document.getElementById('hcNotes').value=current.notes||'';
+ }else{
+  document.getElementById('hcDate').value=todayISO();
+  hiveSelect.disabled=false;hiveSelect.value=hives[0].id;
+  document.getElementById('hcMethod').value='Смыв взрослых пчёл';
+  document.getElementById('hcSample').value=300;
+  document.getElementById('hcMites').value=0;
+  document.getElementById('hcBrood').value='Не оценивался';
+  document.getElementById('hcQueen').value='Не оценивалась';
+  document.getElementById('hcAssessment').value='Без замечаний';
+  document.getElementById('hcFollowUp').value='';
+  document.getElementById('hcFindings').value='';
+  document.getElementById('hcAction').value='';
+  document.getElementById('hcNotes').value='';
+ }
+ document.getElementById('healthCheckForm').style.display='block';
+}
+function saveHealthCheck(){
+ var date=document.getElementById('hcDate').value;
+ var hiveId=document.getElementById('hcHive').value;
+ var method=document.getElementById('hcMethod').value;
+ var sampleRaw=document.getElementById('hcSample').value;
+ var sample=sampleRaw===''?0:Number(sampleRaw);
+ var mites=Number(document.getElementById('hcMites').value);
+ if(!date||!hiveId){toast('Укажите дату и улей');return;}
+ if(!Number.isInteger(sample)||sample<0||!Number.isInteger(mites)||mites<0){toast('Размер пробы и число клещей должны быть целыми неотрицательными числами');return;}
+ if((method==='Смыв взрослых пчёл'||method==='Сахарная пудра')&&sample<=0){toast('Для этого метода укажите размер пробы пчёл');return;}
+ if(sample>0&&mites>sample){toast('Число клещей не может быть больше размера пробы');return;}
+ var record={
+  date:date,hiveId:hiveId,method:method,sampleBees:sample,miteCount:mites,
+  broodState:document.getElementById('hcBrood').value,
+  queenState:document.getElementById('hcQueen').value,
+  assessment:document.getElementById('hcAssessment').value,
+  followUpDate:document.getElementById('hcFollowUp').value,
+  findings:document.getElementById('hcFindings').value.trim(),
+  action:document.getElementById('hcAction').value.trim(),
+  notes:document.getElementById('hcNotes').value.trim()
+ };
+ if(record.followUpDate&&record.followUpDate<record.date){toast('Дата следующего контроля не может быть раньше проверки');return;}
+ if(editingHealthCheckId){
+  var existing=(data.healthChecks||[]).find(function(x){return x.id===editingHealthCheckId;});
+  if(existing)Object.assign(existing,record);
+ }else{
+  if(!Array.isArray(data.healthChecks))data.healthChecks=[];
+  record.id='hc'+Math.random().toString(36).substr(2,9);
+  data.healthChecks.push(record);
+ }
+ if(!save())return;
+ closeHealthCheckModal();renderHealth();toast('Наблюдение сохранено');
+}
+function deleteHealthCheck(id){
+ if(!confirm('Удалить запись о проверке здоровья?'))return;
+ data.healthChecks=(data.healthChecks||[]).filter(function(x){return x.id!==id;});
+ if(!save())return;renderHealth();toast('Запись удалена');
+}
+function healthMiteRate(check){
+ var sample=Number(check.sampleBees)||0;
+ return sample>0?(Number(check.miteCount)||0)/sample*100:null;
+}
+function renderHealth(){
+ if(!Array.isArray(data.healthChecks))data.healthChecks=[];
+ var names={};(data.hives||[]).forEach(function(h){names[h.id]=h.name;});
+ var hiveFilter=document.getElementById('healthFilterHive');
+ var statusFilter=document.getElementById('healthFilterStatus');
+ var selectedHive=hiveFilter?hiveFilter.value:'';
+ var selectedStatus=statusFilter?statusFilter.value:'';
+ if(hiveFilter){
+  var oldValue=hiveFilter.value;hiveFilter.innerHTML='<option value="">Все семьи</option>';
+  (data.hives||[]).forEach(function(h){
+   var opt=document.createElement('option');opt.value=h.id;opt.textContent=h.name+(h.archived===true?' (архив)':'');hiveFilter.appendChild(opt);
+  });
+  hiveFilter.value=oldValue;
+ }
+ var today=todayISO();
+ var followUps=data.healthChecks.filter(function(c){return c.followUpDate&&c.followUpDate<=today;});
+ var attention=data.healthChecks.filter(function(c){return c.assessment&&c.assessment!=='Без замечаний';});
+ var last30=data.healthChecks.filter(function(c){
+  var d=Date.parse(c.date+'T00:00:00');return isFinite(d)&&d>=Date.now()-30*86400000;
+ });
+ var summary=document.getElementById('healthSummary');
+ if(summary){
+  summary.innerHTML=
+   '<div class="sumcard"><span class="val">'+last30.length+'</span><span class="lab">Проверок за 30 дней</span></div>'+
+   '<div class="sumcard"><span class="val">'+attention.length+'</span><span class="lab">Отмечено к наблюдению</span></div>'+
+   '<div class="sumcard"><span class="val">'+followUps.length+'</span><span class="lab">Повторный контроль</span></div>';
+ }
+ var body=document.querySelector('#healthTable tbody');if(!body)return;
+ body.innerHTML='';
+ var records=data.healthChecks.slice().sort(function(a,b){return String(a.date||'')===String(b.date||'')?0:(String(a.date||'')<String(b.date||'')?1:-1);}).filter(function(c){
+  return (!selectedHive||c.hiveId===selectedHive)&&(!selectedStatus||c.assessment===selectedStatus);
+ });
+ records.forEach(function(c){
+  var rate=healthMiteRate(c);
+  var observation=[c.findings,c.action,c.notes].filter(Boolean).join(' · ');
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+fd(c.date)+'</td>'+
+   '<td>'+esc(names[c.hiveId]||'Удалённый улей')+'</td>'+
+   '<td>'+esc(c.method||'')+'</td>'+
+   '<td>'+(Number(c.sampleBees)>0?Number(c.sampleBees):'—')+'</td>'+
+   '<td>'+Number(c.miteCount||0)+'</td>'+
+   '<td>'+(rate===null?'—':fmtNum(rate,2))+'</td>'+
+   '<td>'+esc(c.broodState||'—')+'</td>'+
+   '<td>'+esc(c.queenState||'—')+'</td>'+
+   '<td>'+esc(c.assessment||'—')+'</td>'+
+   '<td>'+fd(c.followUpDate)+'</td>'+
+   '<td>'+esc(observation||'—')+'</td>'+
+   '<td><button class="btn small" onclick="openHealthCheckModal(\''+c.id+'\')">✎</button> <button class="btn small danger" onclick="deleteHealthCheck(\''+c.id+'\')">×</button></td>';
+  body.appendChild(tr);
+ });
+ if(!records.length)body.innerHTML='<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:24px">Записей пока нет. Добавь первую проверку семьи.</td></tr>';
+}
+function exportHealthCSV(){
+ var names={};(data.hives||[]).forEach(function(h){names[h.id]=h.name;});
+ var csv=BOM+'Дата,Улей,Метод,Проба пчёл,Клещей,Клещей на 100 пчёл,Расплод,Матка,Оценка,Следующий контроль,Признаки,Действия,Заметки\n';
+ (data.healthChecks||[]).slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));}).forEach(function(c){
+  var rate=healthMiteRate(c);
+  csv+=[csvCell(c.date),csvCell(names[c.hiveId]||''),csvCell(c.method||''),csvCell(c.sampleBees||''),csvCell(c.miteCount||0),csvCell(rate===null?'':fmtNum(rate,2)),csvCell(c.broodState||''),csvCell(c.queenState||''),csvCell(c.assessment||''),csvCell(c.followUpDate||''),csvCell(c.findings||''),csvCell(c.action||''),csvCell(c.notes||'')].join(',')+'\n';
+ });
+ var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-zdorovye.csv';a.click();
+}
+
 /* Stock ledger */
 var editingStockItemId=null;
 var editingStockMoveId=null;
@@ -4343,7 +4552,7 @@ reader.onload=function(e){
   imp=JSON.parse(e.target.result);
   if(!imp||!Array.isArray(imp.hives)||!Array.isArray(imp.inspections))throw new Error('bad-format');
   imp=JSON.parse(JSON.stringify(imp));
-  ['sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents','stockItems','stockMoves'].forEach(function(k){if(!Array.isArray(imp[k]))imp[k]=[];});
+  ['sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents','stockItems','stockMoves','healthChecks'].forEach(function(k){if(!Array.isArray(imp[k]))imp[k]=[];});
  }catch(err){toast('Файл резервной копии повреждён или имеет неверный формат');input.value='';return;}
  var photoIns=imp.inspections.filter(function(ins){return ins&&ins.id&&Array.isArray(ins.photos)&&ins.photos.length;});
  function commitImport(){
@@ -4355,7 +4564,7 @@ reader.onload=function(e){
   updateLastInspections();
   if(!save()){restorePhotosAndAbort();toast('Не удалось сохранить импорт. Старые данные восстановлены');return;}
   if(idbDb){var keepPhotoIds=new Set(photoIns.map(function(ins){return ins.id;}));idbPrunePhotoRecords(keepPhotoIds).catch(function(){});}
-  closeModal();renderHives();renderInspections();renderTreatments();renderQueens();renderStock();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
+  closeModal();renderHives();renderInspections();renderTreatments();renderHealth();renderQueens();renderStock();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
   toast('Импорт OK');input.value='';
  }
  function restorePhotosAndAbort(){
@@ -4516,10 +4725,10 @@ function renderDream(){
 function clearAll(){
  if(!confirm('Очистить ВСЕ данные?'))return;
  var previous=data;
- data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],queenEvents:[],stockItems:[],stockMoves:[],seeded:true};
+ data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],queenEvents:[],stockItems:[],stockMoves:[],healthChecks:[],seeded:true};
  if(!save()){data=previous;toast('Не удалось очистить данные. Ничего не удалено');return;}
  archiveOpen=false;clientSheetId=null;closeModal();
- renderHives();renderInspections();renderTreatments();renderQueens();renderStock();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderClients();renderExpenses();renderSeasonTotals();renderDream();
+ renderHives();renderInspections();renderTreatments();renderHealth();renderQueens();renderStock();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderClients();renderExpenses();renderSeasonTotals();renderDream();
  if(idbSupport){idbOpen().then(function(db){
   if(!db)return;
   try{var t=db.transaction('photos','readwrite');t.objectStore('photos').clear();
