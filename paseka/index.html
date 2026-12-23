@@ -1518,6 +1518,82 @@ body{background:#dfe1d8!important;color:var(--radical-ink)!important}
  .radical-field-pulse{padding:12px}
 }
 @media(min-width:761px){.radical-command-dock{grid-template-columns:1fr}.radical-command-dock button{min-width:120px}}
+
+/* v61 — colony dossier: a full-screen longitudinal record */
+.hive-dossier-modal{z-index:9999;padding:14px;background:rgba(12,17,13,.78);backdrop-filter:blur(8px)}
+.hive-dossier-modal .dossier-inner{width:min(1040px,100%);max-width:1040px;max-height:min(94vh,1000px);overflow:auto;padding:0;background:#f0efe7;color:#202821;border:1px solid #c7c8b8;border-radius:3px;box-shadow:0 28px 90px rgba(0,0,0,.38)}
+.dossier-topline{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#202821;color:#d8e1cb;font-size:9px;font-weight:900;letter-spacing:.16em}
+.dossier-close{border:0;background:transparent;color:#f3f1e8;font-size:27px;cursor:pointer;line-height:1}
+.dossier-hero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:28px 30px 22px;border-bottom:1px solid #c9cbbd;background:#e5e6da}
+.dossier-kicker,.dossier-section-label{display:block;font-size:9px;font-weight:900;letter-spacing:.14em;color:#737b6b}
+.dossier-hero h2{font-size:clamp(32px,5vw,54px);line-height:1;margin:9px 0 13px;letter-spacing:-.05em;color:#202821}
+.dossier-hero-index{width:76px;height:76px;display:grid;place-items:center;background:#d7ef77;color:#263329;font-size:36px;font-weight:900;border-radius:2px;flex:none}
+.dossier-status{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800}
+.dossier-status i{width:8px;height:8px;border-radius:50%;background:#8a8f7e}
+.dossier-status.good i{background:#568d43}.dossier-status.warn i{background:#d26a43}
+.dossier-action-row{display:flex;flex-wrap:wrap;gap:8px;padding:14px 30px;background:#f8f7f0;border-bottom:1px solid #d5d5c9}
+.dossier-action-row button,.dossier-footer button{border:1px solid #29372b;background:#29372b;color:#f6f5ed;padding:10px 14px;font-size:11px;font-weight:800;cursor:pointer}
+.dossier-action-row button:first-child{background:#d7ef77;color:#202821;border-color:#d7ef77}
+.dossier-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #c9cbbd}
+.dossier-metrics>div{padding:17px 22px;border-right:1px solid #c9cbbd;min-width:0}
+.dossier-metrics>div:last-child{border-right:0}
+.dossier-metrics span{display:block;font-size:9px;font-weight:900;letter-spacing:.1em;color:#777e70;margin-bottom:7px}
+.dossier-metrics b{font-size:clamp(17px,2.4vw,25px);letter-spacing:-.04em;color:#202821}
+.dossier-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:18px 22px}
+.dossier-panel{padding:18px;background:#e5e6da;border:1px solid #d0d1c4;min-width:0}
+.dossier-panel h3,.dossier-history-head h3{margin:7px 0 14px;font-size:18px;letter-spacing:-.03em;color:#202821}
+.dossier-queen{display:flex;flex-wrap:wrap;gap:7px}
+.dossier-queen span{padding:7px 9px;background:#f5f4ed;border:1px solid #d0d1c4;font-size:11px;color:#394438}
+.dossier-current-weight{font-size:36px;line-height:1;font-weight:900;letter-spacing:-.05em;color:#202821}
+.dossier-current-weight small{font-size:14px;letter-spacing:0}
+.dossier-muted{font-size:11px;color:#747a6e;margin:6px 0}
+.dossier-target{display:flex;justify-content:space-between;align-items:end;margin-top:12px}
+.dossier-target span{display:block;font-size:9px;font-weight:900;letter-spacing:.1em;color:#777e70}
+.dossier-target b{font-size:13px}.dossier-target strong{font-size:20px}
+.dossier-target-track{height:7px;margin-top:7px;background:#c9ccbd}
+.dossier-target-track i{display:block;height:100%;background:#839f42}
+.dossier-history{padding:8px 22px 24px}
+.dossier-history-head{display:flex;justify-content:space-between;align-items:end;gap:12px;padding:0 0 12px;border-bottom:2px solid #29372b}
+.dossier-counts{font-size:10px;color:#737a6d}
+.dossier-timeline{padding-top:6px}
+.dossier-event{display:grid;grid-template-columns:135px minmax(0,1fr);gap:15px;padding:15px 0;border-bottom:1px solid #d1d2c7}
+.dossier-event-date b{display:block;font-size:12px;color:#202821}
+.dossier-event-date span{display:inline-block;margin-top:5px;font-size:8px;font-weight:900;letter-spacing:.1em;color:#7b826f}
+.dossier-event-body{padding:12px 14px;background:#f8f7f0;border-left:3px solid #a3ad8c;min-width:0}
+.dossier-event.treatment .dossier-event-body{border-left-color:#d08b4b}
+.dossier-event.weight .dossier-event-body{border-left-color:#6d8e9a}
+.dossier-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dossier-facts span,.dossier-observations span{font-size:10px;color:#72796c}
+.dossier-facts b{display:block;margin-top:2px;font-size:13px;color:#263329}
+.dossier-observations{display:flex;flex-wrap:wrap;gap:6px 15px;margin-top:9px}
+.dossier-note{margin:9px 0 0;font-size:11px;line-height:1.5;color:#414b3f;overflow-wrap:anywhere}
+.dossier-weight-value{margin:0;font-size:28px;font-weight:900;color:#263329}
+.dossier-weight-value small{font-size:12px}
+.dossier-link{margin-top:10px;border:0;background:transparent;color:#465b37;font-size:10px;font-weight:900;cursor:pointer;padding:0}
+.dossier-empty{padding:30px 12px;text-align:center;color:#72796c;font-size:12px}
+.dossier-empty b,.dossier-empty span{display:block}.dossier-empty b{color:#263329;margin-bottom:5px}
+.dossier-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 22px;background:#202821;color:#c6cebc;font-size:9px}
+@media(max-width:700px){
+ .hive-dossier-modal{padding:0}
+ .hive-dossier-modal .dossier-inner{width:100%;max-height:100dvh;height:100dvh;border:0}
+ .dossier-topline{padding:0 16px}
+ .dossier-hero{padding:22px 17px 18px}
+ .dossier-hero-index{width:55px;height:55px;font-size:26px}
+ .dossier-action-row{padding:11px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dossier-action-row button{padding:12px 7px;font-size:10px}
+ .dossier-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dossier-metrics>div{padding:13px 15px;border-bottom:1px solid #c9cbbd}
+ .dossier-metrics>div:nth-child(2){border-right:0}
+ .dossier-columns{grid-template-columns:1fr;padding:13px}
+ .dossier-history{padding:4px 13px 18px}
+ .dossier-history-head{display:block}
+ .dossier-counts{margin-top:-7px;margin-bottom:6px}
+ .dossier-event{grid-template-columns:1fr;gap:7px;padding:12px 0}
+ .dossier-event-date{display:flex;align-items:center;gap:9px}
+ .dossier-event-date span{margin:0}
+ .dossier-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dossier-footer{padding:12px 14px;align-items:flex-start;flex-direction:column}
+}
 </style>
 <style id="paseka-v51-new-product-system">
 :root{--p-bg:#f1f2f4;--p-surface:#fff;--p-ink:#171b25;--p-muted:#707786;--p-line:#e1e4e9;--p-blue:#315efb;--p-blue-dark:#2447c7;--p-orange:#ff8a3d;--p-navy:#171d2b;--p-radius:18px}
@@ -2561,71 +2637,68 @@ function openHiveInspections(id){
  closeModal();showTab('inspections');
  var f=document.getElementById('filterHive');if(f){f.value=id;renderInspections();}
 }
+function openHiveInspectionForm(id){
+ openHiveInspections(id);
+ openInspectionModal();
+ selectQuickHive(id);
+}
 function openHiveHistory(id){
  var h=data.hives.find(function(x){return x.id===id;});if(!h)return;
  closeModal();
- var insList=data.inspections.filter(function(i){return i.hiveId===id;}).sort(function(a,b){return a.date<b.date?1:-1;});
- var trList=(data.treatments||[]).filter(function(t){return t.hiveId===id||t.hiveId==='all';});
- var wList=(data.weighings||[]).filter(function(w){return w.hiveId===id;});
+ var insList=(data.inspections||[]).filter(function(i){return i.hiveId===id;}).sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+ var trList=(data.treatments||[]).filter(function(t){return t.hiveId===id||t.hiveId==='all';}).sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+ var wList=(data.weighings||[]).filter(function(w){return w.hiveId===id;}).sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+ var last=insList[0]||null,wl=weightList(id),lastW=wl[0]||null;
+ var extracted=insList.reduce(function(a,i){return a+(Number(i.extractedKg)||0);},0);
+ var honey=last?Number(last.honeyKg)||0:0,bees=last?Number(last.framesBees)||0:0,brood=last?Number(last.framesBrood)||0:0;
+ var status=!last?'Нет осмотров':last.health||'Состояние не указано';
+ var stateClass=!last?'unknown':last.health==='Хорошо'?'good':'warn';
+ var target=Number(h.targetWeight)||0,weight=lastW?Number(lastW.weightKg)||0:0;
+ var progress=target>0&&lastW?Math.max(0,Math.min(100,Math.round(weight/target*100))):0;
+ var queen=[];
+ if(h.queenBreed)queen.push('Порода: '+esc(h.queenBreed));
+ if(h.queenYear)queen.push('Год рождения: '+esc(h.queenYear));
+ if(h.queenMarked==='Да')queen.push('Метка: есть');
+ if(h.queenOrigin&&h.queenOrigin!=='Неизвестно')queen.push('Происхождение: '+esc(h.queenOrigin));
+ if(h.queenReplaced)queen.push('Замена: '+fd(h.queenReplaced));
+ if(h.queenNote)queen.push(esc(h.queenNote));
  var events=[];
  insList.forEach(function(i){
-  var lines=[];
-  lines.push('<div class="tl-row">🐝 Пчёлы: <b>'+i.framesBees+'</b> · Расплод: <b>'+i.framesBrood+'</b> · Мёд в ульях: <b>'+(i.honeyKg||0)+' кг</b></div>');
-  lines.push('<div class="tl-row">🍯 Откачано: <b>'+(i.extractedKg||0)+' кг</b> · Корм: <b>'+(i.feedFrames||0)+' рам.</b>'+(i.weightKg!==null&&i.weightKg!==undefined?' · ⚖ Вес: <b>'+i.weightKg+' кг</b>':'')+'</div>');
-  lines.push('<div class="tl-row">Роение: '+esc(i.swarm||'Нет')+' · Матка: '+esc(i.queen||'—')+' · Состояние: '+esc(i.health||'—')+'</div>');
-  if(i.treatment)lines.push('<div class="tl-row">🛡 Обработка: '+esc(i.treatment)+'</div>');
-  if(i.notes)lines.push('<div class="tl-notes">📝 '+esc(i.notes)+'</div>');
-  if(i.photoCount&&i.photoCount>0)lines.push('<div class="tl-row"><button class="btn small" onclick="closeModal();openPhotosModal(\''+i.id+'\')">📷 '+i.photoCount+'</button></div>');
-  events.push({date:i.date||'',type:'inspect',tag:'Осмотр',html:lines.join('')});
+  var rows='<div class="dossier-facts"><span>Пчёлы <b>'+fmtNum(i.framesBees,0)+'</b></span><span>Расплод <b>'+fmtNum(i.framesBrood,0)+'</b></span><span>Мёд в улье <b>'+fmtNum(i.honeyKg,1)+' кг</b></span><span>Откачано <b>'+fmtNum(i.extractedKg,1)+' кг</b></span><span>Корм <b>'+fmtNum(i.feedFrames,0)+' рам.</b></span></div>';
+  rows+='<div class="dossier-observations"><span>Матка: '+esc(i.queen||'—')+'</span><span>Роение: '+esc(i.swarm||'Нет')+'</span><span>Состояние: '+esc(i.health||'—')+'</span></div>';
+  if(i.weightKg!==null&&i.weightKg!==undefined&&i.weightKg!=='')rows+='<p class="dossier-note">Вес улья: <b>'+fmtNum(i.weightKg,1)+' кг</b></p>';
+  if(i.treatment)rows+='<p class="dossier-note">Обработка: '+esc(i.treatment)+'</p>';
+  if(i.notes)rows+='<p class="dossier-note">'+esc(i.notes)+'</p>';
+  if(i.photoCount>0)rows+='<button class="dossier-link" onclick="closeModal();openPhotosModal(\''+i.id+'\')">Открыть фотографии · '+i.photoCount+' ↗</button>';
+  events.push({date:i.date||'',type:'inspection',label:'ОСМОТР',body:rows});
  });
  trList.forEach(function(t){
-  var lines=[];
-  var who=t.hiveId==='all'?' <span style="color:var(--muted)">(все ульи)</span>':'';
-  lines.push('<div class="tl-row">💊 '+esc(t.drug||'Препарат не указан')+who+'</div>');
-  lines.push('<div class="tl-row">Способ: '+esc(t.method||'—')+' · Клещ до: <b>'+(t.before||0)+'</b> · после: <b>'+(t.after||0)+'</b></div>');
-  if(t.notes)lines.push('<div class="tl-notes">📝 '+esc(t.notes)+'</div>');
-  events.push({date:t.date||'',type:'treat',tag:'Обработка',html:lines.join('')});
+  var rows='<p class="dossier-note"><b>'+esc(t.drug||'Препарат не указан')+'</b>'+(t.hiveId==='all'?' · общая обработка пасеки':'')+'</p><div class="dossier-observations"><span>Способ: '+esc(t.method||'—')+'</span><span>Клещ до: '+fmtNum(t.before,0)+'</span><span>После: '+fmtNum(t.after,0)+'</span></div>';
+  if(t.notes)rows+='<p class="dossier-note">'+esc(t.notes)+'</p>';
+  events.push({date:t.date||'',type:'treatment',label:'ЗДОРОВЬЕ',body:rows});
  });
  wList.forEach(function(w){
-  var lines=[];
-  lines.push('<div class="tl-row">Вес: <b>'+String(w.weightKg==null?'':w.weightKg).replace('.',',')+' кг</b></div>');
-  if(w.note)lines.push('<div class="tl-notes">📝 '+esc(w.note)+'</div>');
-  events.push({date:w.date||'',type:'weigh',tag:'⚖ Взвешивание',html:lines.join('')});
+  var rows='<p class="dossier-weight-value">'+fmtNum(w.weightKg,1)+' <small>кг</small></p>';
+  if(w.note)rows+='<p class="dossier-note">'+esc(w.note)+'</p>';
+  events.push({date:w.date||'',type:'weight',label:'КОНТРОЛЬ ВЕСА',body:rows});
  });
  if(h.queenReplaced){
-  var ql=[];
-  ql.push('<div class="tl-row">'+(h.queenBreed?'Порода матки: <b>'+esc(h.queenBreed)+'</b>':'Матка заменена')+'</div>');
-  if(h.queenNote)ql.push('<div class="tl-notes">📝 '+esc(h.queenNote)+'</div>');
-  events.push({date:h.queenReplaced,type:'queen',tag:'👑 Замена матки',html:ql.join('')});
+  events.push({date:h.queenReplaced,type:'queen',label:'МАТКА',body:'<p class="dossier-note">'+(h.queenBreed?'Порода: <b>'+esc(h.queenBreed)+'</b>':'Матка заменена')+(h.queenNote?' · '+esc(h.queenNote):'')+'</p>'});
  }
- events.sort(function(a,b){var c=(b.date||'').localeCompare(a.date||'');return c||(a.type<b.type?-1:a.type>b.type?1:0);});
- var timelineHtml=events.length?events.map(function(ev){
-  return '<div class="tl-item '+ev.type+'"><div class="tl-head"><span class="tl-date">'+fd(ev.date)+'</span><span class="tl-tag">'+ev.tag+'</span></div><div class="tl-card">'+ev.html+'</div></div>';
- }).join(''):'<div class="tl-empty">Записей пока нет — добавьте первый осмотр или обработку</div>';
- var badges=h.control?'<span class="hive-badge">⚖ Контрольный</span>':'';
- if(h.archived===true)badges+='<span class="hive-badge arch">🗂 В архиве</span>';
- var meta=[];
- if(h.location)meta.push('📍 '+esc(h.location));
- if(h.type)meta.push('🏠 '+esc(h.type));
- if(h.queenBreed)meta.push('🐝 '+esc(h.queenBreed));
- var pp=[];
- if(h.queenBreed)pp.push('Порода: '+esc(h.queenBreed));
- if(h.queenYear)pp.push('Год: '+esc(h.queenYear));
- if(h.queenMarked==='Да')pp.push('Меченая: да');
- if(h.queenOrigin&&h.queenOrigin!=='Неизвестно')pp.push('Происхождение: '+esc(h.queenOrigin));
- if(h.queenReplaced)pp.push('Дата замены: '+fd(h.queenReplaced));
- if(h.queenNote)pp.push('Примечание: '+esc(h.queenNote));
- var extracted=0;insList.forEach(function(i){extracted+=Number(i.extractedKg)||0;});
- var m=document.createElement('div');m.className='modal';
- m.innerHTML='<div class="inner" onclick="event.stopPropagation()">'
-  +'<h3>📜 История улья</h3>'
-  +'<div class="hist-head"><span class="hive-name" style="font-size:18px">'+esc(h.name)+'</span>'+badges+'</div>'
-  +'<div class="hist-meta">'+(meta.length?meta.join(' · '):'Место и тип не указаны')+'</div>'
-  +'<div class="hist-passport"><b>🐝 Паспорт матки</b><br>'+(pp.length?pp.join(' · '):'не заполнен')+'</div>'
-  +'<div class="hist-sum">Осмотров: '+insList.length+' · Обработок: '+trList.length+(wList.length?' · Взвешиваний: '+wList.length:'')+' · Откачано: '+extracted.toFixed(1).replace('.',',')+' кг</div>'
-  +'<div class="timeline">'+timelineHtml+'</div>'
-  +'<div class="tl-actions"><button class="btn" onclick="openHiveInspections(\''+id+'\')">Все осмотры по улью</button><button class="btn primary" onclick="closeModal()">Закрыть</button></div>'
-  +'</div>';
+ events.sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+ var timeline=events.length?events.map(function(ev){return '<article class="dossier-event '+ev.type+'"><div class="dossier-event-date"><b>'+fd(ev.date)+'</b><span>'+ev.label+'</span></div><div class="dossier-event-body">'+ev.body+'</div></article>';}).join(''):'<div class="dossier-empty"><b>История пока пуста</b><span>Первый осмотр станет началом летописи этой семьи.</span></div>';
+ var meta=[h.owner==='mine'?'МОЯ ПАСЕКА':'ПАСЕКА ДЕДА',h.location,h.type].filter(Boolean).map(esc).join(' / ');
+ var m=document.createElement('div');m.className='modal hive-dossier-modal';
+ m.innerHTML='<div class="inner dossier-inner" onclick="event.stopPropagation()">'
+ +'<div class="dossier-topline"><span>COLONY RECORD / '+(h.owner==='mine'?'MY APIARY':'FAMILY APIARY')+'</span><button type="button" class="dossier-close" onclick="closeModal()" aria-label="Закрыть">×</button></div>'
+ +'<header class="dossier-hero"><div><span class="dossier-kicker">'+meta+'</span><h2>'+esc(h.name)+'</h2><div class="dossier-status '+stateClass+'"><i></i>'+esc(status)+'</div></div><div class="dossier-hero-index">'+String(h.name||'').slice(0,1).toUpperCase()+'</div></header>'
+ +'<div class="dossier-action-row"><button onclick="openHiveInspectionForm(\''+id+'\')">＋ Записать осмотр</button>'+(h.control?'<button onclick="closeModal();openWeighModal(\''+id+'\')">⚖ Взвесить</button>':'')+'<button onclick="closeModal();openHiveModal(\''+id+'\')">Изменить паспорт ↗</button></div>'
+ +'<section class="dossier-metrics"><div><span>МЁД В УЛЬЕ</span><b>'+(last?fmtNum(honey,1)+' кг':'—')+'</b></div><div><span>ПЧЁЛЫ</span><b>'+(last?fmtNum(bees,0)+' рам.':'—')+'</b></div><div><span>РАСПЛОД</span><b>'+(last?fmtNum(brood,0)+' рам.':'—')+'</b></div><div><span>ОТКАЧАНО ВСЕГО</span><b>'+fmtNum(extracted,1)+' кг</b></div></section>'
+ +'<div class="dossier-columns"><section class="dossier-panel"><div class="dossier-section-label">01 / ПАСПОРТ МАТКИ</div><h3>Генетика и происхождение</h3><div class="dossier-queen">'+(queen.length?queen.map(function(x){return '<span>'+x+'</span>';}).join(''):'<span>Данные о матке ещё не заполнены</span>')+'</div></section>'
+ +'<section class="dossier-panel"><div class="dossier-section-label">02 / КОНТРОЛЬ ВЕСА</div><h3>'+(h.control?'Контрольный улей':'Весовые записи')+'</h3>'+(lastW?'<div class="dossier-current-weight">'+fmtNum(weight,1)+' <small>кг</small></div><p class="dossier-muted">Последнее взвешивание · '+fd(lastW.date)+'</p>':'<p class="dossier-muted">Пока нет записей о весе.</p>')+(target>0?'<div class="dossier-target"><div><span>ЦЕЛЬ К ЗИМЕ</span><b>'+fmtNum(target,1)+' кг</b></div><strong>'+progress+'%</strong></div><div class="dossier-target-track"><i style="width:'+progress+'%"></i></div>':'')+'</section></div>'
+ +'<section class="dossier-history"><div class="dossier-history-head"><div><span class="dossier-section-label">03 / ЛЕТОПИСЬ СЕМЬИ</span><h3>Все события</h3></div><div class="dossier-counts"><b>'+insList.length+'</b> осмотров · <b>'+trList.length+'</b> обработок · <b>'+wList.length+'</b> взвешиваний</div></div><div class="dossier-timeline">'+timeline+'</div></section>'
+ +'<footer class="dossier-footer"><span>Данные хранятся в локальной базе приложения</span><button onclick="closeModal();openHiveInspections(\''+id+'\')">Открыть журнал осмотров ↗</button></footer>'
+ +'</div>';
  m.onclick=function(e){if(e.target===m)closeModal();};
  document.body.appendChild(m);
 }
