@@ -215,6 +215,25 @@
       device.deviceId
     );
     var ownBaseline = baselineUpload.existing;
+    var baselineWatermark = Number(ownBaseline.sequenceAtCreation) || 0;
+    if (sequenceAtStart < baselineWatermark) {
+      var sequenceReport = {
+        generatedAt: new Date().toISOString(),
+        deviceId: device.deviceId,
+        baselineCount: 1,
+        operationFileCount: 0,
+        uploadedOperationCount: 0,
+        conflictCount: 0,
+        conflicts: [],
+        rejectedOperations: [],
+        duplicateOperationIds: [],
+        blocked: true,
+        reason: 'device-sequence-behind-baseline'
+      };
+      await saveReport(storage, sequenceReport);
+      status('Синхронизация остановлена: локальная копия устройства старее облачного baseline. Данные не перезаписаны.', 'err');
+      return false;
+    }
 
     // One-time import of the previous single-file Yandex sync format.
     // The old file is never overwritten or deleted.
@@ -243,8 +262,6 @@
         );
       }
     }
-
-    var baselineWatermark = Number(ownBaseline.sequenceAtCreation) || 0;
 
     var pendingToUpload = localPending.filter(function (operation) {
       return Number(operation.sequence) > baselineWatermark;
