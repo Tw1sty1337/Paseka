@@ -1663,8 +1663,8 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <div><label>Тип ёмкости</label><select id="pfType"><option>Стеклянная банка</option><option>Пластиковая банка</option><option>ПЭТ-бутылка</option><option>Ведро</option><option>Саше</option><option>Другая тара</option></select></div>
 <div><label>Чистый вес мёда в одной единице, кг</label><input id="pfFillKg" type="number" min="0.001" step="0.001" placeholder="Например, 0.5"></div>
 <div><label>Банка / тара со склада</label><select id="pfStockItem" onchange="packageMaterialCostFromStock('container')"></select><input id="pfContainerCost" type="number" min="0" step="0.01" placeholder="Стоимость одной единицы, ₽"></div>
-<div><label>Крышка со склада (необязательно)</label><select id="pfLidStockItem" onchange="packageMaterialCostFromStock('lid')"></select><input id="pfLidCost" type="number" min="0" step="0.01" placeholder="Стоимость крышки, ₽"></div>
-<div><label>Этикетка со склада (необязательно)</label><select id="pfLabelStockItem" onchange="packageMaterialCostFromStock('label')"></select><input id="pfLabelCost" type="number" min="0" step="0.01" placeholder="Стоимость этикетки, ₽"></div>
+<div><label>Крышка со склада (необязательно)</label><select id="pfLidStockItem" onchange="packageMaterialCostFromStock('lid')"></select><input id="pfLidCost" type="number" min="0" step="0.01" placeholder="Стоимость крышки, ₽ (0, если не нужна)"></div>
+<div><label>Этикетка со склада (необязательно)</label><select id="pfLabelStockItem" onchange="packageMaterialCostFromStock('label')"></select><input id="pfLabelCost" type="number" min="0" step="0.01" placeholder="Стоимость этикетки, ₽ (0, если не нужна)"></div>
 <div><label>Работа на одну единицу, ₽</label><input id="pfLaborCost" type="number" min="0" step="0.01" placeholder="Укажи 0, если не учитывается"></div>
 <div><label>Дополнительные расходы на единицу, ₽</label><input id="pfOtherCost" type="number" min="0" step="0.01" placeholder="Укажи 0, если не учитываются"></div>
 <div style="grid-column:1/-1"><label>Заметки / маркировка</label><input id="pfNotes" type="text" placeholder="Например, крышка твист-офф, этикетка 500 г"></div>
@@ -5031,7 +5031,7 @@ function packageCostValue(value,itemId,optional){
   if(item&&Number(item.unitCost)>0)return Number(item.unitCost);
   return null;
  }
- return optional?0:null;
+ return null;
 }
 function packagingCostSnapshot(batch,format,fillKg){
  var honeyPerKg=batch&&batch.honeyCostPerKg!==undefined&&batch.honeyCostPerKg!==null&&batch.honeyCostPerKg!==''?Number(batch.honeyCostPerKg):null;
