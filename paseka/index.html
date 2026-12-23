@@ -899,6 +899,13 @@ table{background:#1b241d!important;color:#f2eddf!important}th{background:#2d392d
 .entry-actions{position:sticky;bottom:0;z-index:4;padding:10px 0 4px;background:#fff;border-top:1px solid #eee}
 .entry-actions .btn{min-height:42px;touch-action:manipulation}
 @media(max-width:480px){.entry-actions{margin-top:4px}.entry-actions .btn{flex:1 1 120px}}
+
+/* Monthly revenue chart, styled to match the original honey palette. */
+.sales-chart-card{margin:14px 0 16px;padding:14px 14px 10px;background:var(--card,#fffdf8);border:1px solid var(--line,#e8ddc8);border-radius:var(--r-md,14px);box-shadow:var(--shadow-sm);}
+.sales-chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;color:var(--brown,#4a3620);}
+.sales-chart-head span{font-size:11px;color:var(--muted,#7a6c57);font-weight:500;}
+#salesRevenueChart{display:block;width:100%;height:210px;}
+.sales-chart-empty{padding:28px 8px;text-align:center;color:var(--muted,#7a6c57);font-size:13px;}
 </style>
 </head>
 <body>
@@ -1168,6 +1175,7 @@ table{background:#1b241d!important;color:#f2eddf!important}th{background:#2d392d
 <div class="sales-filters"><input id="salesSearch" type="search" placeholder="Покупатель, продукт или заметка" oninput="renderSales()" aria-label="Поиск продаж"><input id="salesMonth" type="month" onchange="renderSales()" aria-label="Фильтр продаж по месяцу"><button class="btn small" type="button" onclick="clearSalesFilters()">Сбросить</button></div>
 <div id="salesCount" class="muted" style="font-size:12px;margin:0 2px 8px"></div>
 <div class="summary" id="salesSummary" style="margin-top:12px"></div>
+<div class="sales-chart-card"><div class="sales-chart-head"><b>Выручка по месяцам</b><span>Все продажи</span></div><canvas id="salesRevenueChart" role="img" aria-label="Столбчатый график выручки по месяцам"></canvas><div id="salesChartEmpty" class="sales-chart-empty" hidden>Добавь продажи — здесь появится график выручки.</div></div>
 <div class="table-wrap">
 <table id="salesTable"><thead><tr><th>Дата</th><th>Покупатель</th><th>Продукт</th><th>Кг</th><th>Цена, ₽/кг</th><th>Сумма, ₽</th><th>Заметки</th><th></th></tr></thead><tbody></tbody></table>
 </div>
@@ -2384,11 +2392,37 @@ function refreshClientsViews(){
  if(clientSheetId&&(data.clients||[]).some(function(c){return c.id===clientSheetId;}))openClientDetails(clientSheetId);
 }
 function clearSalesFilters(){var q=document.getElementById('salesSearch'),m=document.getElementById('salesMonth');if(q)q.value='';if(m)m.value='';renderSales();}
+
+function drawSalesRevenueChart(){
+ var canvas=document.getElementById('salesRevenueChart');
+ var empty=document.getElementById('salesChartEmpty');
+ if(!canvas)return;
+ var sales=(data.sales||[]).filter(function(x){return x.date&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.date));});
+ if(!sales.length){canvas.style.display='none';if(empty)empty.hidden=false;return;}
+ canvas.style.display='block';if(empty)empty.hidden=true;
+ var latest=sales.reduce(function(max,x){return x.date>max?x.date:max;},sales[0].date);
+ var end=new Date(Number(latest.slice(0,4)),Number(latest.slice(5,7)),1);
+ var months=[];
+ for(var k=11;k>=0;k--){var d=new Date(end.getFullYear(),end.getMonth()-k,1);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'][d.getMonth()],value:0});}
+ sales.forEach(function(x){var key=String(x.date).slice(0,7),item=months.find(function(m){return m.key===key;});if(item)item.value+=(Number(x.kg)||0)*(Number(x.price)||0);});
+ var rect=canvas.getBoundingClientRect(),width=Math.max(280,Math.round(rect.width)),height=210,dpr=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+ var c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,width,height);
+ var left=52,right=10,top=12,bottom=32,plotW=width-left-right,plotH=height-top-bottom;
+ var max=Math.max.apply(null,months.map(function(m){return m.value;}));if(max<=0)max=1;
+ var step=Math.pow(10,Math.floor(Math.log10(max)));var cap=Math.ceil(max/(step/2))*(step/2);if(cap<=0)cap=1;
+ c.font='10px system-ui,sans-serif';c.textAlign='right';c.textBaseline='middle';c.fillStyle='#8a7b64';
+ for(var j=0;j<=4;j++){var val=cap*j/4,y=top+plotH-(plotH*j/4);c.strokeStyle='#eee5d5';c.lineWidth=1;c.beginPath();c.moveTo(left,y);c.lineTo(width-right,y);c.stroke();c.fillText(val>=1000?(val/1000).toFixed(val>=10000?0:1)+'к':Math.round(val).toString(),left-7,y);}
+ var gap=5,bw=Math.max(5,(plotW-gap*11)/12);
+ months.forEach(function(m,index){var x=left+index*(plotW/12)+(plotW/12-bw)/2;var bh=m.value/cap*plotH;if(m.value>0){var grad=c.createLinearGradient(0,top+plotH-bh,0,top+plotH);grad.addColorStop(0,'#f5c65a');grad.addColorStop(1,'#c9871d');c.fillStyle=grad;c.beginPath();var radius=Math.min(5,bw/2);c.roundRect?c.roundRect(x,top+plotH-bh,bw,bh,[radius,radius,0,0]):c.rect(x,top+plotH-bh,bw,bh);c.fill();}c.fillStyle='#75664f';c.font='10px system-ui,sans-serif';c.textAlign='center';c.textBaseline='top';c.fillText(m.label,left+index*(plotW/12)+plotW/24,top+plotH+8);});
+}
+
 function renderSales(){
 if(!data.sales)data.sales=[];
 var totalKg=0,revenue=0;
 data.sales.forEach(function(s){var kg=Number(s.kg)||0,p=Number(s.price)||0;totalKg+=kg;revenue+=kg*p;});
 document.getElementById('salesSummary').innerHTML='<div class="sumcard"><span class="val">'+totalKg.toFixed(1)+'</span><span class="lab">Продано, кг</span></div><div class="sumcard"><span class="val">'+revenue.toFixed(0)+' ₽</span><span class="lab">Выручка, ₽</span></div><div class="sumcard"><span class="val">'+(totalKg?(revenue/totalKg).toFixed(0):'0')+' ₽</span><span class="lab">Средняя цена, ₽/кг</span></div>';
+drawSalesRevenueChart();
 var t=document.querySelector('#salesTable tbody');t.innerHTML='';
 var query=normName((document.getElementById('salesSearch')||{}).value||'');
 var month=(document.getElementById('salesMonth')||{}).value||'';
