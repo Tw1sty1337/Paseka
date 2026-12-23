@@ -4255,10 +4255,10 @@ function exportHarvestAnalyticsCSV(){
 
 function exportHarvestCSV(){
  var names={};(data.hives||[]).forEach(function(h){names[h.id]=h.name;});
- var csv=BOM+'Дата,Партия,Улей,Медонос,Рамок,Брутто кг,Тара кг,Чистый мёд кг,Продано из партии кг,Списано из партии кг,Остаток кг,Влажность %,Качество,Заметки\n';
+ var csv=BOM+'Дата,Партия,Улей,Медонос,Рамок,Брутто кг,Тара кг,Чистый мёд кг,Продано напрямую кг,Фасовано кг,Списано кг,Свободно кг,Влажность %,Качество,Заметки\n';
  (data.harvestBatches||[]).slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));}).forEach(function(batch){
-  var sold=harvestSoldKg(batch.id),writtenOff=harvestWriteOffKg(batch.id),net=harvestNetKg(batch);
-  csv+=[csvCell(batch.date),csvCell(batch.code||''),csvCell(names[batch.hiveId]||(batch.hiveId?'Удалённый улей':'Вся пасека')),csvCell(batch.source||''),csvCell(batch.frames||0),csvCell(batch.grossKg||0),csvCell(batch.tareKg||0),csvCell(net),csvCell(sold),csvCell(writtenOff),csvCell(Math.max(0,net-sold-writtenOff)),csvCell(batch.moisturePercent||''),csvCell(batch.quality||''),csvCell(batch.notes||'')].join(',')+'\n';
+  var sold=harvestSoldKg(batch.id),packaged=harvestPackagedKg(batch.id),writtenOff=harvestWriteOffKg(batch.id),net=harvestNetKg(batch);
+  csv+=[csvCell(batch.date),csvCell(batch.code||''),csvCell(names[batch.hiveId]||(batch.hiveId?'Удалённый улей':'Вся пасека')),csvCell(batch.source||''),csvCell(batch.frames||0),csvCell(batch.grossKg||0),csvCell(batch.tareKg||0),csvCell(net),csvCell(sold),csvCell(packaged),csvCell(writtenOff),csvCell(Math.max(0,net-sold-packaged-writtenOff)),csvCell(batch.moisturePercent||''),csvCell(batch.quality||''),csvCell(batch.notes||'')].join(',')+'\n';
  });
  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-medosbor.csv';a.click();
 }
