@@ -2498,13 +2498,15 @@ if(!save())return;closeModal();renderHives();renderDream();toast('Улей со�
 }
 async function deleteHive(id){
  if(!confirm('Удалить улей и все его осмотры, обработки и фото? Это нельзя отменить.'))return;
+ var previousData=JSON.parse(JSON.stringify(data));
  var removedIds=data.inspections.filter(function(i){return i.hiveId===id;}).map(function(i){return i.id;});
  data.hives=data.hives.filter(function(x){return x.id!==id;});
  data.inspections=data.inspections.filter(function(i){return i.hiveId!==id;});
  data.treatments=data.treatments.filter(function(t){return t.hiveId!==id;});
  updateLastInspections();
+ if(!save()){data=previousData;return;}
  for(var k=0;k<removedIds.length;k++){try{await idbDelPhotos(removedIds[k]);}catch(e){}}
- if(!save())return;renderHives();renderInspections();renderFin();renderSeasonTotals();renderDream();toast('Удалено');
+ renderHives();renderInspections();renderFin();renderSeasonTotals();renderDream();toast('Удалено');
 }
 
 /* Inspections */
@@ -2702,11 +2704,15 @@ async function openPhotosModal(id){
 }
 async function deletePhoto(id,idx){
  var ins=data.inspections.find(function(i){return i.id===id;});if(!ins)return;
- var photos=await idbGetPhotos(id);
+ var photos=await idbGetPhotos(id),previousPhotos=photos.slice(),previousCount=ins.photoCount;
  photos.splice(idx,1);
  try{await idbSetPhotos(id,photos);}catch(e){toast('Не удалось удалить фото');return;}
  ins.photoCount=photos.length;
- if(!save())return;
+ if(!save()){
+  ins.photoCount=previousCount;
+  try{await idbSetPhotos(id,previousPhotos);}catch(e){toast('Не удалось восстановить фото после ошибки сохранения');}
+  return;
+ }
  closeModal();renderInspections();openPhotosModal(id);toast('Фото удалено');
 }
 function renderInspections(){
@@ -2722,7 +2728,15 @@ function renderInspections(){
  t.appendChild(tr);
  });
 }
-async function deleteInspection(id){if(!confirm('Удалить запись?'))return;data.inspections=data.inspections.filter(function(i){return i.id!==id;});try{await idbDelPhotos(id);}catch(e){}updateLastInspections();if(!save())return;renderInspections();toast('Удалено');}
+async function deleteInspection(id){
+ if(!confirm('Удалить запись?'))return;
+ var previousData=JSON.parse(JSON.stringify(data));
+ data.inspections=data.inspections.filter(function(i){return i.id!==id;});
+ updateLastInspections();
+ if(!save()){data=previousData;return;}
+ try{await idbDelPhotos(id);}catch(e){}
+ renderInspections();renderFin();renderSeasonTotals();toast('Удалено');
+}
 
 /* Compare/Fin/Data: reuse simplified logic from previous file (same functions names) */
 function initCompareDates(){var f=document.getElementById('cmpFrom');var t=document.getElementById('cmpTo');if(!f.value)f.value=monthsAgoISO(6);if(!t.value)t.value=todayISO();}
