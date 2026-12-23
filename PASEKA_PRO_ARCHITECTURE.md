@@ -34,7 +34,7 @@
 - После каждого успешного синхронного сохранения в `paseka5` создаётся асинхронная последовательная запись снимка в IndexedDB. Очередь не меняет порядок быстрых последовательных сохранений.
 - `paseka5` пока не удаляется: это совместимый синхронный write-ahead/fallback слой. Поэтому Storage v1 — безопасный dual-write мост, а не завершённый перевод всех операций на IndexedDB.
 - Если IndexedDB недоступна или заблокирована, приложение продолжает читать и сохранять данные через прежний `paseka5`; интерфейс не должен блокировать запуск.
-- Файл `pro/storage-v1.js` добавлен в precache Service Worker; текущая версия кэша — `paseka-pwa-pro-v8`.
+- Файл `pro/storage-v1.js` добавлен в precache Service Worker; текущая версия кэша — `paseka-pwa-pro-v9`.
 
 ## Реализовано в журнале операций и Sync Engine v1 foundation
 - IndexedDB обновлена до версии 2; добавлены object stores `outbox` и `tombstones` с индексами по времени/устройству/операции.
@@ -45,7 +45,7 @@
 - Добавлены методы чтения pending операций, подтверждения доставленных operationId и чтения идентификатора устройства.
 - Добавлен отдельный чистый merge helper: удаляет дубликаты operationId, сортирует операции детерминированно, применяет upserts/deletions/root changes и возвращает подробный список конфликтов. Для записей без id используется помеченная временная идентичность по позиции.
 - Добавлена JSON Schema для формата операции v1. Merge helper подключён к отдельному Yandex Disk transport, использующему per-device baseline и immutable operation files.
-- Service Worker precache включает storage, merge и Yandex sync модули; cache namespace обновлён до `paseka-pwa-pro-v8`.
+- Service Worker precache включает storage, merge и Yandex sync модули; cache namespace обновлён до `paseka-pwa-pro-v9`.
 
 ## Новый Yandex Disk transport v1
 - Используется app-folder `app:/paseka-pro-sync` с подпапками `baselines` и `operations`.
