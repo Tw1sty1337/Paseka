@@ -4270,7 +4270,7 @@ function renderSalesAnalytics(year){
   '<div class="sumcard"><span class="val">'+fmtNum(report.averageCheck,2)+' ₽</span><span class="lab">Средний чек</span></div>'+
   '<div class="sumcard"><span class="val">'+report.repeatCustomers+' / '+report.identifiedCustomers+'</span><span class="lab">Повторные покупатели</span></div>';
  var note=document.getElementById('analyticsSalesNote');
- if(note)note.textContent='Продано '+fmtNum(report.totalKg,2)+' кг всех продуктов. Без имени/карточки покупателя: '+report.anonymous.count+' продаж на '+fmtNum(report.anonymous.revenue,2)+' ₽ — они входят в выручку и структуру продуктов, но не в рейтинг покупателей.';
+ if(note)note.textContent='Продано '+fmtNum(report.totalKg,2)+' кг всех продуктов. Без имени/карточки покупателя: '+report.anonymous.count+' продаж на '+fmtNum(report.anonymous.revenue,2)+' ₽ — они входят в выручку и структуру продуктов, но не в рейтинг покупателей. В таблице покупателей показаны первые 10 по выручке; полный список попадает в CSV.';
  var maxRevenue=report.productRows.length?Math.max.apply(null,report.productRows.map(function(p){return p.revenue;})):0;
  mix.innerHTML=report.productRows.length?report.productRows.map(function(p){
   var width=maxRevenue>0?Math.max(2,p.revenue/maxRevenue*100):0;
@@ -4285,7 +4285,7 @@ function renderSalesAnalytics(year){
 }
 function exportSalesAnalyticsCSV(){
  var year=(document.getElementById('analyticsYear')||{}).value||String(new Date().getFullYear()),report=analyticsSalesRows(year);
- var csv=BOM+'Раздел,Показатель,Количество,Объём кг,Средняя цена или чек ₽,Выручка ₽,Доля %,Последняя покупка\n';
+ var csv='Раздел,Показатель,Количество,Объём кг,Средняя цена или чек ₽,Выручка ₽,Доля %,Последняя покупка\n';
  report.productRows.forEach(function(p){csv+=[csvCell('Продукты'),csvCell(p.name),csvCell(p.count),csvCell(p.kg),csvCell(p.averagePrice===null?'':p.averagePrice),csvCell(p.revenue),csvCell(p.share),csvCell('')].join(',')+'\n';});
  report.customerRows.forEach(function(c){csv+=[csvCell('Покупатели'),csvCell(c.name),csvCell(c.count),csvCell(c.kg),csvCell(c.averageCheck),csvCell(c.revenue),csvCell(''),csvCell(c.lastDate)].join(',')+'\n';});
  csv+=[csvCell('ИТОГО'),csvCell('Выручка'),csvCell(report.validSales),csvCell(report.totalKg),csvCell(report.averageCheck),csvCell(report.totalRevenue),csvCell(''),csvCell(year)].join(',')+'\n';
