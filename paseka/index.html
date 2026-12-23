@@ -1658,6 +1658,40 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(49,94,251,.12)!im
  .finance-new-panel{padding:15px}
 }
 </style>
+<style id="paseka-v54-analytics-studio">
+#page-compare .page-title{display:none!important}
+.analysis-intro{padding-bottom:19px;margin-bottom:17px;border-bottom:1px solid var(--p-line)}
+.analysis-intro h2{margin:6px 0 5px;font-size:clamp(29px,3.5vw,42px);letter-spacing:-1.6px;line-height:1.05}
+.analysis-intro p{margin:0;color:var(--p-muted);font-size:12px}
+.analysis-control-panel,.analysis-chart-panel,.analysis-table-panel{padding:18px;margin-bottom:13px;border:1px solid var(--p-line);border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(25,32,46,.035)}
+.analysis-control-title{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}.analysis-control-title b{font-size:13px}.analysis-control-title span{color:#929aa7;font-size:9px}
+#page-compare .controls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#page-compare .ctrl-group{min-width:0!important;padding:0!important}
+#page-compare .ctrl-group>label{display:block;margin-bottom:6px;color:#707a8a;font-size:9px!important;font-weight:850!important;letter-spacing:.4px}
+#page-compare #cmpHives{display:flex;flex-wrap:wrap;gap:6px}
+#page-compare #cmpHives label{padding:7px 9px;border:1px solid #e3e7ee;border-radius:7px;background:#f8f9fb;font-size:10px}
+#page-compare .trow{display:flex;flex-wrap:wrap;gap:4px}
+#page-compare .tbtn{min-height:32px;padding:0 10px;border:1px solid #e1e5eb;border-radius:7px;background:#f7f8fa;color:#697385;font-size:9px;font-weight:800}
+#page-compare .tbtn.active{border-color:#dce3ff;background:#e9edff;color:var(--p-blue)}
+.analysis-results-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:22px 0 10px}
+.analysis-results-head h3{margin:4px 0 0;font-size:18px;letter-spacing:-.5px}
+#page-compare #cmpSummary{display:flex;gap:6px;flex-wrap:wrap;margin:0}
+#page-compare #cmpSummary .sumcard{padding:8px 11px!important;min-width:80px;border:1px solid var(--p-line)!important;border-radius:8px!important;background:#fff!important;box-shadow:none!important}
+#page-compare #cmpSummary .val{font-size:15px!important;color:var(--p-ink)!important}
+#page-compare #cmpSummary .lab{font-size:8px!important;color:#858e9d!important}
+.analysis-chart-panel{padding-bottom:12px}
+.analysis-chart-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.analysis-chart-head b{font-size:12px}.analysis-chart-head span{color:#929aa7;font-size:9px}
+#page-compare .chart-box{margin:0!important;padding:8px!important;border:0!important;box-shadow:none!important;overflow:hidden}
+#page-compare #cmpChart{max-width:100%;height:auto}
+.analysis-table-panel .table-wrap{border:0!important;box-shadow:none!important}
+@media(max-width:700px){
+ #page-compare .controls{grid-template-columns:1fr!important}
+ .analysis-results-head{align-items:flex-start;flex-direction:column}
+ .analysis-control-panel,.analysis-chart-panel,.analysis-table-panel{padding:13px}
+ .analysis-chart-head{align-items:flex-start;flex-direction:column;gap:3px}
+}
+</style>
 </head>
 <body>
 <div class="box">
@@ -1824,19 +1858,17 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(49,94,251,.12)!im
 </section>
 
 <section id="page-compare" class="tab">
-<h2 class="page-title">Сравнение</h2>
-<div class="controls">
-<div class="ctrl-group"><label>Ульи (отметьте)</label><div id="cmpHives"></div></div>
-<div class="ctrl-group"><label>Дата с</label><input type="date" id="cmpFrom" onchange="renderCompare()" style="width:100%;padding:10px;font-size:16px"></div>
-<div class="ctrl-group"><label>Дата по</label><input type="date" id="cmpTo" onchange="renderCompare()" style="width:100%;padding:10px;font-size:16px"></div>
-<div class="ctrl-group"><label>График</label><div class="trow"><button class="tbtn active" id="gt-line" onclick="setCmpType('line',this)">Линия</button><button class="tbtn" id="gt-bar" onclick="setCmpType('bar',this)">Столбцы</button><button class="tbtn" id="gt-radar" onclick="setCmpType('radar',this)">Радар</button></div></div>
-<div class="ctrl-group"><label>Показатель</label><div class="trow"><button class="tbtn active" id="gm-honey" onclick="setCmpMetric('honey',this)">Мёд</button><button class="tbtn" id="gm-bees" onclick="setCmpMetric('bees',this)">Пчёлы</button><button class="tbtn" id="gm-brood" onclick="setCmpMetric('brood',this)">Расплод</button><button class="tbtn" id="gm-weight" onclick="setCmpMetric('weight',this)">Вес</button></div></div>
-</div>
-<div class="summary" id="cmpSummary"></div>
-<div class="chart-box"><canvas id="cmpChart" width="900" height="280"></canvas></div>
-<div class="table-wrap">
-<table id="cmpTable"><thead><tr><th>Улей</th><th>Дата</th><th>Мёд, кг</th><th>Пчёлы, рамок</th><th>Расплод, рамок</th><th>Матка</th><th>Состояние</th></tr></thead><tbody></tbody></table>
-</div>
+ <div class="analysis-intro"><span class="eyebrow">ANALYTICS / FAMILY PERFORMANCE</span><h2>Сравнение семей</h2><p>Сопоставляй динамику ульев по ключевым показателям и выбранному периоду.</p></div>
+ <div class="analysis-control-panel"><div class="analysis-control-title"><b>Параметры анализа</b><span>Настрой выборку</span></div><div class="controls">
+ <div class="ctrl-group"><label>Семьи для сравнения</label><div id="cmpHives"></div></div>
+ <div class="ctrl-group"><label>Начало периода</label><input type="date" id="cmpFrom" onchange="renderCompare()"></div>
+ <div class="ctrl-group"><label>Конец периода</label><input type="date" id="cmpTo" onchange="renderCompare()"></div>
+ <div class="ctrl-group"><label>Тип визуализации</label><div class="trow"><button class="tbtn active" id="gt-line" onclick="setCmpType('line',this)">Линия</button><button class="tbtn" id="gt-bar" onclick="setCmpType('bar',this)">Столбцы</button><button class="tbtn" id="gt-radar" onclick="setCmpType('radar',this)">Радар</button></div></div>
+ <div class="ctrl-group"><label>Показатель</label><div class="trow"><button class="tbtn active" id="gm-honey" onclick="setCmpMetric('honey',this)">Мёд</button><button class="tbtn" id="gm-bees" onclick="setCmpMetric('bees',this)">Пчёлы</button><button class="tbtn" id="gm-brood" onclick="setCmpMetric('brood',this)">Расплод</button><button class="tbtn" id="gm-weight" onclick="setCmpMetric('weight',this)">Вес</button></div></div>
+ </div></div>
+ <div class="analysis-results-head"><div><span class="eyebrow">RESULTS / SELECTED RANGE</span><h3>Картина по семьям</h3></div><div id="cmpSummary" class="summary"></div></div>
+ <div class="analysis-chart-panel"><div class="analysis-chart-head"><b>Динамика показателей</b><span>График обновляется при изменении фильтров</span></div><div class="chart-box"><canvas id="cmpChart" width="900" height="280"></canvas></div></div>
+ <div class="analysis-table-panel"><div class="analysis-chart-head"><b>Исходные записи</b><span>Значения из журнала осмотров</span></div><div class="table-wrap"><table id="cmpTable"><thead><tr><th>Улей</th><th>Дата</th><th>Мёд, кг</th><th>Пчёлы, рамок</th><th>Расплод, рамок</th><th>Матка</th><th>Состояние</th></tr></thead><tbody></tbody></table></div></div>
 </section>
 
 <section id="page-calendar" class="tab">
