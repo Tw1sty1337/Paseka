@@ -1351,6 +1351,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <button onclick="showTab('hives')" class="active" id="nav-hives"><span class="ic">📋</span><span class="lb">Ульи</span></button>
 <button onclick="showTab('inspections')" id="nav-inspections"><span class="ic">🔍</span><span class="lb">Осмотры</span></button>
 <button onclick="showTab('treatments')" id="nav-treatments"><span class="ic">🛡</span><span class="lb">Обработки</span></button>
+<button onclick="showTab('queens')" id="nav-queens"><span class="ic">👑</span><span class="lb">Матководство</span></button>
 <button onclick="showTab('compare')" id="nav-compare"><span class="ic">📊</span><span class="lb">Сравнение</span></button>
 <button onclick="showTab('calendar')" id="nav-calendar"><span class="ic">🗓</span><span class="lb">Календарь</span></button>
 <button onclick="showTab('tasks')" id="nav-tasks"><span class="ic">✓</span><span class="lb">Задачи</span></button>
@@ -1399,6 +1400,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
  <div class="work-shortcuts">
   <button onclick="showTab('inspections')"><span>⌕</span><b>Осмотры</b><small>Журнал семей</small></button>
   <button onclick="showTab('treatments')"><span>✚</span><b>Обработки</b><small>Здоровье пчёл</small></button>
+  <button onclick="showTab('queens')"><span>👑</span><b>Матководство</b><small>История маток</small></button>
   <button onclick="showTab('tasks')"><span>✓</span><b>Задачи</b><small>Список дел</small></button>
   <button onclick="showTab('season')"><span>❄</span><b>Зимовка</b><small>Итоги сезона</small></button>
  </div>
@@ -1475,6 +1477,40 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 </div>
 <div class="table-wrap">
 <table id="trTable" style="min-width:800px"><thead><tr><th>Дата</th><th>Улей</th><th>Препарат</th><th>Способ</th><th>Клещ до</th><th>Клещ после</th><th>Заметки</th><th></th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<section id="page-queens" class="tab">
+<h2 class="page-title">Матководство</h2>
+<div class="summary" id="queenSummary"></div>
+<div class="card" style="margin-bottom:14px">
+ <div style="font-weight:700;margin-bottom:5px">История маток по семьям</div>
+ <div style="color:var(--muted);font-size:13px;line-height:1.5">Фиксируй подсадку, замену, вывод и контроль. Текущие сведения о матке также остаются в карточке соответствующего улья.</div>
+</div>
+<button class="btn primary" onclick="openQueenEventModal()">+ Записать событие с маткой</button>
+<div id="queenEventForm" style="display:none;margin-top:10px">
+ <div class="form">
+  <div><label>Дата события</label><input type="date" id="qeDate"></div>
+  <div><label>Улей</label><select id="qeHive"></select></div>
+  <div><label>Событие</label><select id="qeType"><option>Подсадка</option><option>Замена</option><option>Вывод</option><option>Контроль</option><option>Потеря</option><option>Другое</option></select></div>
+  <div><label>Год рождения матки</label><input type="number" id="qeYear" min="1990" max="2100" placeholder="Например, 2026"></div>
+  <div><label>Порода</label><input type="text" id="qeBreed" placeholder="Например, Карника"></div>
+  <div><label>Происхождение</label><select id="qeOrigin"><option>Неизвестно</option><option>От деда</option><option>Отводок свой</option><option>Рой</option><option>Купленная</option></select></div>
+  <div><label>Материнская семья</label><select id="qeMother"></select></div>
+  <div><label>Линия / племенная группа</label><input type="text" id="qeLine" placeholder="Название линии или номер"></div>
+  <div><label>Метка на матке</label><select id="qeMarked"><option>Нет</option><option>Да</option></select></div>
+  <div style="grid-column:1/-1"><label>Заметки</label><textarea id="qeNotes" rows="2" placeholder="Результат подсадки, поведение семьи, особенности..."></textarea></div>
+  <div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+   <button class="btn" onclick="closeQueenEventModal()">Отмена</button>
+   <button class="btn primary" onclick="saveQueenEvent()">Сохранить событие</button>
+  </div>
+ </div>
+</div>
+<div class="table-wrap" style="margin-top:14px">
+ <table id="queenTable" style="min-width:980px">
+  <thead><tr><th>Дата</th><th>Улей</th><th>Событие</th><th>Год матки</th><th>Порода</th><th>Линия</th><th>Происхождение</th><th>Материнская семья</th><th>Метка</th><th>Заметки</th><th></th></tr></thead>
+  <tbody></tbody>
+ </table>
 </div>
 </section>
 
@@ -1687,6 +1723,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <button class="btn" onclick="exportClientsCSV()">Экспорт покупателей CSV</button>
 <button class="btn" onclick="exportExpensesCSV()">Экспорт расходов CSV</button>
 <button class="btn" onclick="exportTreatmentsCSV()">Экспорт обработок CSV</button>
+<button class="btn" onclick="exportQueenEventsCSV()">Экспорт матководства CSV</button>
 <button class="btn" onclick="exportWeighingsCSV()">Экспорт взвешиваний CSV</button>
 <button class="btn" onclick="document.getElementById('fimp').click()">Импорт JSON</button>
 <input type="file" id="fimp" style="display:none" accept=".json" onchange="importJSON(this)">
@@ -1725,7 +1762,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <script src="pro/sync-v1.js"></script>
 <script src="pro/yandex-sync-v1.js"></script>
 <script>
-var data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],seeded:false};
+var data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],queenEvents:[],seeded:false};
 var savedChecked=[];var cmpType='line';var cmpMetric='honey';var editingInspectionId=null;var editingSaleId=null;
 var editingExpenseId=null;var editingTreatmentId=null;var editingTaskId=null;var editingWinterId=null;
 var archiveOpen=false;var INSPECT_DAYS=10;var WEIGH_DAYS=5;
@@ -1847,7 +1884,7 @@ function esc(t){if(t==null)return '';return String(t).replace(/&/g,'&amp;').repl
 function fd(iso){if(!iso)return '—';return new Date(iso).toLocaleDateString('ru-RU');}
 function normalize(){
  if(!Array.isArray(data.hives))data.hives=[];
- ['inspections','sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut'].forEach(function(k){if(!Array.isArray(data[k]))data[k]=[];});
+ ['inspections','sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents'].forEach(function(k){if(!Array.isArray(data[k]))data[k]=[];});
  if(typeof data.seeded!=='boolean')data.seeded=true;
  data.hives.forEach(function(h){
   if(h.queenYear===undefined||h.queenYear===null)h.queenYear='';
@@ -1898,6 +1935,19 @@ function normalize(){
  });
  if(!data.goal)data.goal={salesKg:25};
  data.tasks.forEach(function(t){if(typeof t.done!=='boolean')t.done=false;if(!t.due)t.due='';if(!t.text)t.text='';});
+ data.queenEvents.forEach(function(q){
+  if(!q.id)q.id='qe'+Math.random().toString(36).substr(2,9);
+  if(!q.date)q.date='';
+  if(!q.hiveId)q.hiveId='';
+  if(!q.type)q.type='Контроль';
+  if(q.queenYear===undefined||q.queenYear===null)q.queenYear='';
+  if(!q.breed)q.breed='';
+  if(!q.origin)q.origin='Неизвестно';
+  if(!q.motherHiveId)q.motherHiveId='';
+  if(!q.lineage)q.lineage='';
+  if(!q.marked)q.marked='Нет';
+  if(!q.notes)q.notes='';
+ });
  if(!data.updatedAt)data.updatedAt=new Date().toISOString();
 }
 
@@ -2019,12 +2069,13 @@ function mountPremiumWorkspaces(){
  var side=document.createElement('aside');side.className='app-sidebar';side.setAttribute('aria-label','Навигация по разделам');
  var main=document.createElement('main');main.className='app-main';
  box.insertBefore(shell,nav);shell.appendChild(side);shell.appendChild(main);side.appendChild(nav);
- var ids=['home','hives','work','inspections','treatments','compare','calendar','tasks','season','fin','sales','clients','expenses','dream','data'];
+ var ids=['home','hives','work','inspections','treatments','queens','compare','calendar','tasks','season','fin','sales','clients','expenses','dream','data'];
  var meta={
  work:['▦','ПЛАНИРОВАНИЕ','Работа на пасеке','Календарь, осмотры, обработки и задачи в одном месте.'],
  hives:['🏡','ПАСЕКА / УПРАВЛЕНИЕ','Состав пасеки','Все семьи, владельцы и состояние каждого улья.'],
  inspections:['🔎','ПАСЕКА / НАБЛЮДЕНИЯ','История осмотров','Фиксируй состояние семей и отслеживай изменения со временем.'],
  treatments:['🛡️','ЗДОРОВЬЕ ПАСЕКИ','Профилактика и лечение','Журнал обработок и контроль результатов по каждому улью.'],
+ queens:['👑','МАТКОВОДСТВО','История маток','Подсадка, замена, вывод и происхождение маток по каждой семье.'],
  compare:['📈','АНАЛИТИКА','Сравнение семей','Сопоставляй показатели ульев за выбранный период.'],
  calendar:['🗓️','ПЛАНИРОВАНИЕ','Календарь сезона','Сезонные этапы, рекомендации и работы по месяцам.'],
  tasks:['☑️','ПЛАНИРОВАНИЕ','Задачи пасеки','Список дел, сроки и контроль выполненной работы.'],
@@ -2037,13 +2088,13 @@ function mountPremiumWorkspaces(){
  data:['⚙️','СИСТЕМА','Настройки','Резервные копии, перенос данных и управление приложением.']
  };
  var groups={
- work:['work','calendar','tasks','inspections','treatments','season'],
- hives:['hives','inspections','treatments'],inspections:['hives','inspections','treatments'],treatments:['hives','inspections','treatments'],
+ work:['work','calendar','tasks','inspections','treatments','queens','season'],
+ hives:['hives','inspections','treatments','queens'],inspections:['hives','inspections','treatments','queens'],treatments:['hives','inspections','treatments','queens'],queens:['hives','queens','inspections','treatments'],
  compare:['compare','season','fin'],calendar:['calendar','tasks','season'],tasks:['calendar','tasks','season'],season:['calendar','tasks','season'],
  fin:['fin','sales','expenses','clients'],sales:['fin','sales','expenses','clients'],expenses:['fin','sales','expenses','clients'],clients:['fin','sales','expenses','clients'],
  dream:['dream','hives','season'],data:['data','dream']
  };
- var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',compare:'Сравнение',calendar:'Календарь',tasks:'Задачи',season:'Сезон',fin:'Финансы',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
+ var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',queens:'Матководство',compare:'Сравнение',calendar:'Календарь',tasks:'Задачи',season:'Сезон',fin:'Финансы',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
  ids.forEach(function(id){
   var page=document.getElementById('page-'+id);if(!page)return;main.appendChild(page);
   if(id==='home')return;
@@ -2074,7 +2125,7 @@ document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('acti
 document.getElementById('page-'+tab).classList.add('active');
 document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active');});
 var navBtn=document.getElementById('nav-'+tab);if(navBtn)navBtn.classList.add('active');
-var dockTab=tab;if(['calendar','tasks','inspections','treatments','season'].indexOf(tab)>=0)dockTab='work';if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
+var dockTab=tab;if(['calendar','tasks','inspections','treatments','queens','season'].indexOf(tab)>=0)dockTab='work';if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
 document.querySelectorAll('.workspace-subnav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===tab);});
 if(tab==='home')renderDashboard();
 if(tab==='work')renderWorkHub();
@@ -2083,6 +2134,7 @@ if(tab==='dream')renderDream();
 if(tab==='data'){renderBackupDate();renderPrevImport();renderStorageInfo();renderSyncStatus();}
 if(tab==='inspections')renderInspections();
 if(tab==='treatments')renderTreatments();
+if(tab==='queens')renderQueens();
 if(tab==='compare'){initCompareDates();renderCompare();}
 if(tab==='calendar')renderCalendar();
 if(tab==='tasks')renderTasks();
@@ -2395,6 +2447,7 @@ async function deleteHive(id){
  data.hives=data.hives.filter(function(x){return x.id!==id;});
  data.inspections=data.inspections.filter(function(i){return i.hiveId!==id;});
  data.treatments=data.treatments.filter(function(t){return t.hiveId!==id;});
+ data.queenEvents=(data.queenEvents||[]).filter(function(q){return q.hiveId!==id;});
  updateLastInspections();
  if(!save())return;
  /* Photos are removed only after the hive deletion is safely stored. */
@@ -3175,6 +3228,150 @@ var t=document.querySelector('#trTable tbody');t.innerHTML='';
 data.treatments.slice().sort(function(a,b){return a.date<b.date?1:-1;}).forEach(function(x){var tr=document.createElement('tr');tr.innerHTML='<td>'+fd(x.date)+'</td><td>'+esc(nm[x.hiveId]||'—')+'</td><td>'+esc(x.drug||'')+'</td><td>'+esc(x.method||'')+'</td><td>'+(x.before||0)+'</td><td>'+(x.after||0)+'</td><td>'+esc(x.notes||'')+'</td><td><button class="btn small" onclick="openTreatmentModal(\''+x.id+'\')">✎</button> <button class="btn small danger" onclick="deleteTreatment(\''+x.id+'\')">×</button></td>';t.appendChild(tr);});
 }
 
+/* Queen events / breeding history */
+var editingQueenEventId=null;
+function openQueenEventModal(id){
+ editingQueenEventId=id||null;
+ var form=document.getElementById('queenEventForm');
+ var hiveSelect=document.getElementById('qeHive');
+ var motherSelect=document.getElementById('qeMother');
+ var current=id?(data.queenEvents||[]).find(function(x){return x.id===id;}):null;
+ var active=data.hives.filter(function(h){return h.archived!==true;});
+ if(!current&&active.length===0){toast('Сначала добавьте улей');return;}
+ hiveSelect.innerHTML='';
+ motherSelect.innerHTML='';
+ function addOption(select,value,label){var option=document.createElement('option');option.value=value;option.textContent=label;select.appendChild(option);}
+ addOption(motherSelect,'','Не указана');
+ (current?data.hives:active).forEach(function(h){
+  addOption(hiveSelect,h.id,h.name+(h.archived===true?' (архив)':''));
+ });
+ data.hives.forEach(function(h){addOption(motherSelect,h.id,h.name+(h.archived===true?' (архив)':''));});
+ if(current){
+  document.getElementById('qeDate').value=current.date||todayISO();
+  hiveSelect.value=current.hiveId||'';
+  hiveSelect.disabled=true;
+  document.getElementById('qeType').value=current.type||'Контроль';
+  document.getElementById('qeYear').value=current.queenYear||'';
+  document.getElementById('qeBreed').value=current.breed||'';
+  document.getElementById('qeOrigin').value=current.origin||'Неизвестно';
+  motherSelect.value=current.motherHiveId||'';
+  document.getElementById('qeLine').value=current.lineage||'';
+  document.getElementById('qeMarked').value=current.marked||'Нет';
+  document.getElementById('qeNotes').value=current.notes||'';
+ }else{
+  document.getElementById('qeDate').value=todayISO();
+  hiveSelect.disabled=false;
+  hiveSelect.value=active[0].id;
+  document.getElementById('qeType').value='Подсадка';
+  document.getElementById('qeYear').value=new Date().getFullYear();
+  document.getElementById('qeBreed').value='';
+  document.getElementById('qeOrigin').value='Неизвестно';
+  motherSelect.value='';
+  document.getElementById('qeLine').value='';
+  document.getElementById('qeMarked').value='Нет';
+  document.getElementById('qeNotes').value='';
+ }
+ form.style.display='block';
+}
+function closeQueenEventModal(){
+ var form=document.getElementById('queenEventForm');
+ if(form)form.style.display='none';
+ var hive=document.getElementById('qeHive');if(hive)hive.disabled=false;
+ editingQueenEventId=null;
+}
+function saveQueenEvent(){
+ var date=document.getElementById('qeDate').value;
+ var hiveId=document.getElementById('qeHive').value;
+ if(!date){toast('Укажите дату события');return;}
+ var hive=data.hives.find(function(h){return h.id===hiveId;});
+ if(!hive){toast('Выберите существующий улей');return;}
+ var yearRaw=document.getElementById('qeYear').value;
+ var year=yearRaw?Number(yearRaw):'';
+ if(yearRaw&&(!Number.isInteger(year)||year<1990||year>2100)){toast('Проверьте год матки');return;}
+ var record={
+  date:date,
+  hiveId:hiveId,
+  type:document.getElementById('qeType').value,
+  queenYear:year,
+  breed:document.getElementById('qeBreed').value.trim(),
+  origin:document.getElementById('qeOrigin').value,
+  motherHiveId:document.getElementById('qeMother').value,
+  lineage:document.getElementById('qeLine').value.trim(),
+  marked:document.getElementById('qeMarked').value,
+  notes:document.getElementById('qeNotes').value.trim()
+ };
+ if(editingQueenEventId){
+  var existing=(data.queenEvents||[]).find(function(x){return x.id===editingQueenEventId;});
+  if(existing)Object.assign(existing,record);
+ }else{
+  if(!Array.isArray(data.queenEvents))data.queenEvents=[];
+  record.id='qe'+Math.random().toString(36).substr(2,9);
+  data.queenEvents.push(record);
+ }
+ if(record.type==='Подсадка'||record.type==='Замена'){
+  hive.queenYear=record.queenYear;
+  hive.queenBreed=record.breed;
+  hive.queenOrigin=record.origin;
+  hive.queenMarked=record.marked;
+  hive.queenNote=record.notes;
+  if(record.type==='Замена')hive.queenReplaced=record.date;
+ }
+ if(!save())return;
+ closeQueenEventModal();renderQueens();renderHives();
+ toast('Событие с маткой сохранено');
+}
+function deleteQueenEvent(id){
+ if(!confirm('Удалить запись из истории матки?'))return;
+ data.queenEvents=(data.queenEvents||[]).filter(function(q){return q.id!==id;});
+ if(!save())return;
+ renderQueens();toast('Запись удалена');
+}
+function renderQueens(){
+ if(!Array.isArray(data.queenEvents))data.queenEvents=[];
+ var events=data.queenEvents.slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''))?-1:1;});
+ var hives=(data.hives||[]).filter(function(h){return h.archived!==true;});
+ var withProfile=hives.filter(function(h){return !!(h.queenYear||h.queenBreed||h.queenOrigin&&h.queenOrigin!=='Неизвестно');}).length;
+ var latest=events.length?events[0]:null;
+ var summary=document.getElementById('queenSummary');
+ if(summary){
+  summary.innerHTML=
+   '<div class="sumcard"><span class="val">'+events.length+'</span><span class="lab">Записей в истории</span></div>'+
+   '<div class="sumcard"><span class="val">'+withProfile+' / '+hives.length+'</span><span class="lab">Семей с данными о матке</span></div>'+
+   '<div class="sumcard"><span class="val">'+(latest?fd(latest.date):'—')+'</span><span class="lab">Последнее событие</span></div>';
+ }
+ var names={};(data.hives||[]).forEach(function(h){names[h.id]=h.name;});
+ var body=document.querySelector('#queenTable tbody');if(!body)return;
+ body.innerHTML='';
+ events.forEach(function(q){
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+fd(q.date)+'</td>'+
+   '<td>'+esc(names[q.hiveId]||'Удалённый улей')+'</td>'+
+   '<td>'+esc(q.type||'')+'</td>'+
+   '<td>'+(q.queenYear||'—')+'</td>'+
+   '<td>'+esc(q.breed||'—')+'</td>'+
+   '<td>'+esc(q.lineage||'—')+'</td>'+
+   '<td>'+esc(q.origin||'—')+'</td>'+
+   '<td>'+esc(names[q.motherHiveId]||'—')+'</td>'+
+   '<td>'+esc(q.marked||'—')+'</td>'+
+   '<td>'+esc(q.notes||'')+'</td>'+
+   '<td><button class="btn small" onclick="openQueenEventModal(\''+q.id+'\')">✎</button> <button class="btn small danger" onclick="deleteQueenEvent(\''+q.id+'\')">×</button></td>';
+  body.appendChild(tr);
+ });
+ if(!events.length){
+  var empty=document.createElement('tr');
+  empty.innerHTML='<td colspan="11" style="text-align:center;color:var(--muted);padding:24px">История пока пустая. Добавь первое событие, чтобы вести происхождение и смену маток.</td>';
+  body.appendChild(empty);
+ }
+}
+function exportQueenEventsCSV(){
+ var csv=BOM+'Дата,Улей,Событие,Год матки,Порода,Происхождение,Материнская семья,Линия,Метка,Заметки\n';
+ var names={};(data.hives||[]).forEach(function(h){names[h.id]=h.name;});
+ (data.queenEvents||[]).slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));}).forEach(function(q){
+  csv+=[csvCell(q.date),csvCell(names[q.hiveId]||'—'),csvCell(q.type||''),csvCell(q.queenYear||''),csvCell(q.breed||''),csvCell(q.origin||''),csvCell(names[q.motherHiveId]||''),csvCell(q.lineage||''),csvCell(q.marked||''),csvCell(q.notes||'')].join(',')+'\n';
+ });
+ var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-matkovodstvo.csv';a.click();
+}
+
 /* Tasks */
 function openTaskModal(id){
 editingTaskId=id||null;var f=document.getElementById('taskForm');
@@ -3861,7 +4058,7 @@ reader.onload=function(e){
   imp=JSON.parse(e.target.result);
   if(!imp||!Array.isArray(imp.hives)||!Array.isArray(imp.inspections))throw new Error('bad-format');
   imp=JSON.parse(JSON.stringify(imp));
-  ['sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut'].forEach(function(k){if(!Array.isArray(imp[k]))imp[k]=[];});
+  ['sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents'].forEach(function(k){if(!Array.isArray(imp[k]))imp[k]=[];});
  }catch(err){toast('Файл резервной копии повреждён или имеет неверный формат');input.value='';return;}
  var photoIns=imp.inspections.filter(function(ins){return ins&&ins.id&&Array.isArray(ins.photos)&&ins.photos.length;});
  function commitImport(){
@@ -4034,10 +4231,10 @@ function renderDream(){
 function clearAll(){
  if(!confirm('Очистить ВСЕ данные?'))return;
  var previous=data;
- data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],seeded:true};
+ data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],queenEvents:[],seeded:true};
  if(!save()){data=previous;toast('Не удалось очистить данные. Ничего не удалено');return;}
  archiveOpen=false;clientSheetId=null;closeModal();
- renderHives();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderClients();renderExpenses();renderSeasonTotals();renderDream();
+ renderHives();renderInspections();renderTreatments();renderQueens();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderClients();renderExpenses();renderSeasonTotals();renderDream();
  if(idbSupport){idbOpen().then(function(db){
   if(!db)return;
   try{var t=db.transaction('photos','readwrite');t.objectStore('photos').clear();
