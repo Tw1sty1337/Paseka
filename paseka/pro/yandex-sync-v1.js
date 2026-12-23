@@ -71,8 +71,9 @@
       if (!existing || existing.type !== expectedType) {
         throw new Error('Файл синхронизации уже существует, но имеет неизвестный формат: ' + path);
       }
-      if (expectedType === 'operation' && existing.operationId !== expectedId) {
-        throw new Error('Коллизия operationId в облачной папке');
+      if (expectedType === 'operation' &&
+          (existing.operationId !== expectedId || JSON.stringify(existing) !== JSON.stringify(payload))) {
+        throw new Error('Коллизия operationId в облачной папке: содержимое операции отличается');
       }
       if (expectedType === 'baseline' && existing.deviceId !== expectedId) {
         throw new Error('Коллизия идентификатора устройства в облачной папке');
