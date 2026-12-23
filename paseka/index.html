@@ -1461,6 +1461,27 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffcf68!important;outline
 .field-summary-four{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin:16px 0!important}.field-crm-filter{display:grid;grid-template-columns:1.5fr 1fr auto;gap:12px;align-items:end;background:#f1f5f9;border:1px solid #dce5ef;padding:14px;border-radius:15px;margin:16px 0}.field-crm-filter>div{min-width:0}.field-crm-filter input,.field-crm-filter select{width:100%;box-sizing:border-box;padding:11px;border:1px solid #d2dfeb;border-radius:9px;background:#fff;font-size:14px;margin-top:6px}.field-archive-toggle{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 0}.field-archive-toggle label{letter-spacing:0;font-size:12px}.field-archive-toggle span{font-size:10px;color:#75889a}
 @media(max-width:760px){.field-page-head{padding:20px;border-radius:17px}.field-head-symbol{width:60px;height:60px;flex-basis:60px;border-radius:15px;font-size:24px}.field-calendar-layout{grid-template-columns:1fr}.field-side-note{position:static}.field-task-columns{grid-template-columns:1fr}.field-action-line,.field-sales-top,.field-health-banner,.field-journal-tools{align-items:stretch;flex-direction:column}.field-journal-actions>*{flex:1}.field-summary-four{grid-template-columns:repeat(2,minmax(0,1fr))!important}.field-crm-filter{grid-template-columns:1fr}.field-season-toolbar{align-items:flex-start;flex-direction:column}.field-goal-edit{grid-template-columns:1fr 110px}.field-goal-edit>div{grid-column:1/-1}.field-table-heading{align-items:flex-start;flex-direction:column}}
 
+
+/* RADICAL EDITION — editorial field console */
+:root{--radical-ink:#18201d;--radical-paper:#f0efe7;--radical-white:#fffef9;--radical-lime:#d2f36b;--radical-coral:#fa795b;--radical-muted:#858b80}
+body{background:#dfe1d8!important;color:var(--radical-ink)!important}
+.box{width:min(1500px,100%)!important;max-width:none!important;margin:0 auto!important;padding:0 28px 48px!important;background:transparent!important;box-shadow:none!important;border:0!important}
+.radical-shell{background:var(--radical-paper);min-height:100vh;overflow:hidden;border-left:1px solid #d3d4ca;border-right:1px solid #d3d4ca}
+.radical-mast{height:78px;padding:0 34px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--radical-ink);color:#fff}
+.radical-brand{display:flex;align-items:center;gap:12px}.radical-monogram{width:39px;height:39px;display:grid;place-items:center;background:var(--radical-lime);color:var(--radical-ink);font-size:22px;font-weight:950;border-radius:3px}.radical-brand b{display:block;font-size:14px;letter-spacing:.16em}.radical-brand small{display:block;color:#aeb7aa;font-size:8px;letter-spacing:.14em;margin-top:3px}.radical-mast-center{display:flex;align-items:center;gap:8px;color:#c1c7bc;font-size:9px;letter-spacing:.14em}.radical-live{width:7px;height:7px;border-radius:50%;background:var(--radical-lime);box-shadow:0 0 0 4px #d2f36b20}.radical-settings{background:transparent;color:var(--radical-lime);border:1px solid #566157;padding:10px 13px;font-size:9px;letter-spacing:.1em;font-weight:850;cursor:pointer}
+.radical-navigation{background:var(--radical-white);border-bottom:1px solid #d9d9cf;padding:0 34px}.radical-nav-label{font-size:8px;letter-spacing:.18em;color:#92978c;padding-top:13px}.radical-primary-nav{display:flex;gap:5px;align-items:center;overflow-x:auto;padding:9px 0 0}.radical-primary-nav button{border:0;background:transparent;color:#7c8278;padding:13px 16px 15px;font-size:10px;font-weight:900;letter-spacing:.12em;white-space:nowrap;cursor:pointer;border-bottom:3px solid transparent}.radical-primary-nav button.active{color:var(--radical-ink);border-bottom-color:var(--radical-coral)}.radical-secondary-nav{display:flex;gap:7px;overflow-x:auto;padding:9px 0 13px;border-top:1px solid #f0f0e9}.radical-secondary-nav button{border:1px solid #e1e2d9;background:#f8f8f1;color:#646c62;border-radius:2px;padding:8px 13px;font-size:11px;white-space:nowrap;cursor:pointer}.radical-secondary-nav button.active{background:var(--radical-ink);border-color:var(--radical-ink);color:var(--radical-lime)}
+.radical-main{padding:30px 34px 54px;max-width:1420px;margin:0 auto}.radical-shell .workspace-head,.radical-shell .workspace-subnav{display:none!important}.radical-shell .tab{max-width:none!important}.radical-shell h2,.radical-shell h3{letter-spacing:-.04em}
+.radical-welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:18px 0 27px;border-bottom:1px solid #d1d3c8}.radical-overline,.radical-board-head>div>span,.radical-progress-band>div>span{font-size:9px;font-weight:900;letter-spacing:.17em;color:#747c70}.radical-welcome h1{font-size:clamp(44px,6vw,78px);line-height:.92;letter-spacing:-.075em;margin:17px 0 14px;color:var(--radical-ink)}.radical-welcome h1 em{font-style:normal;color:#7c8b52}.radical-welcome p{font-size:14px;color:#71786e;margin:0;max-width:490px}.radical-date-stamp{min-width:190px;border-left:3px solid var(--radical-coral);padding:8px 0 8px 17px}.radical-date-stamp span,.radical-date-stamp small{display:block;font-size:8px;letter-spacing:.15em;color:#7d8578}.radical-date-stamp b{display:block;font-size:25px;letter-spacing:-.05em;margin:5px 0}.radical-command-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:16px 0 20px;border-bottom:1px solid #d1d3c8}.radical-command-strip>span{font-size:8px;letter-spacing:.15em;font-weight:900;color:#81877b;margin-right:12px}.radical-command-strip button{background:var(--radical-white);border:1px solid #d9dbd0;color:#303a30;padding:11px 14px;font-size:11px;cursor:pointer}.radical-command-strip button b{color:#8b9d51;font-size:15px;margin-right:5px}
+.radical-overview-grid{display:grid;grid-template-columns:1.35fr repeat(3,minmax(0,1fr));margin:22px 0 28px;border:1px solid #d4d6cb;background:var(--radical-white)}.radical-overview-grid>div{padding:19px 22px;border-right:1px solid #e1e2d9;min-width:0}.radical-overview-grid>div:last-child{border-right:0}.radical-overview-grid span{display:block;font-size:8px;font-weight:900;letter-spacing:.14em;color:#838a7e}.radical-overview-grid strong{display:block;font-size:clamp(27px,3vw,42px);line-height:1.1;letter-spacing:-.06em;margin:12px 0 5px;color:var(--radical-ink)}.radical-overview-grid small{font-size:10px;color:#858b80}.radical-primary-stat{background:var(--radical-lime)}.radical-primary-stat span{color:#59663a}.radical-primary-stat button{display:block;margin-top:12px;border:0;background:transparent;padding:0;color:#39452a;font-size:8px;font-weight:950;letter-spacing:.1em;cursor:pointer}
+.radical-dashboard-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}.radical-board{background:var(--radical-white);border:1px solid #d6d8cd;padding:21px;min-width:0}.radical-board-dark{background:#222d28;color:#f4f4e9;border-color:#222d28}.radical-board-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:17px}.radical-board-head h2{font-size:20px;margin:7px 0 0}.radical-board-head button{border:0;background:transparent;color:#7f8d58;font-size:8px;font-weight:950;letter-spacing:.1em;cursor:pointer;white-space:nowrap}.radical-board-dark .radical-board-head>div>span{color:#a9b29f}.radical-board-dark .radical-board-head h2{color:#f5f4e9}.radical-board-dark .muted,.radical-board-dark p{color:#c2c9bd}
+.radical-progress-band{display:grid;grid-template-columns:1.2fr 1fr auto;gap:24px;align-items:center;margin-top:15px;padding:22px;background:var(--radical-ink);color:#fff}.radical-progress-band h2{font-size:20px;margin:7px 0;color:#fff}.radical-progress-band small{font-size:10px;color:#c2c8bc}.radical-progress-track{height:9px;background:#455047;overflow:hidden}.radical-progress-track i{display:block;height:100%;background:var(--radical-lime);width:0;transition:width .3s}.radical-progress-band button{background:var(--radical-lime);color:var(--radical-ink);border:0;padding:12px 15px;font-size:9px;font-weight:950;cursor:pointer;white-space:nowrap}
+.radical-bottom-links{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#d3d5ca;border:1px solid #d3d5ca;margin-top:15px}.radical-bottom-links button{border:0;background:var(--radical-white);text-align:left;padding:17px 20px;cursor:pointer}.radical-bottom-links span{display:block;color:#9aa08e;font-size:9px;font-weight:900}.radical-bottom-links b{display:block;font-size:15px;margin:7px 0 4px}.radical-bottom-links small{font-size:10px;color:#858b80}
+.radical-shell .field-page-head,.radical-shell .section-hero-head,.radical-shell .ops-page-intro{background:transparent!important;border:0!important;border-bottom:1px solid #d1d3c8!important;border-radius:0!important;padding:8px 0 25px!important;margin:0 0 22px!important;color:var(--radical-ink)!important;box-shadow:none!important}.radical-shell .field-page-head h2,.radical-shell .section-hero-head h2,.radical-shell .ops-page-intro h2{font-size:clamp(34px,4vw,54px)!important;letter-spacing:-.065em!important;color:var(--radical-ink)!important}.radical-shell .field-page-head p,.radical-shell .section-hero-head p,.radical-shell .ops-page-intro p{color:#737a70!important}.radical-shell .field-head-symbol,.radical-shell .section-head-emoji{background:var(--radical-lime)!important;color:var(--radical-ink)!important;border-radius:2px!important;box-shadow:none!important}
+.radical-shell .card,.radical-shell .field-list-panel,.radical-shell .field-season-results,.radical-shell .field-action-line,.radical-shell .field-sales-top,.radical-shell .field-health-banner,.radical-shell .field-journal-tools,.radical-shell .ops-panel,.radical-shell .finance-overview-grid>div,.radical-shell .dream-overview-grid>div{border-radius:3px!important;box-shadow:none!important;border:1px solid #d7d9ce!important;background:var(--radical-white)!important}
+.radical-shell button{border-radius:3px!important;box-shadow:none!important}.radical-shell .field-action-primary,.radical-shell .hive-add-action,.radical-shell .home-primary-action{background:var(--radical-ink)!important;color:var(--radical-lime)!important;border:0!important}.radical-shell input,.radical-shell select,.radical-shell textarea{border-radius:3px!important;box-shadow:none!important;border:1px solid #d1d5ca!important;background:#fffef9!important;color:#202a23!important}.radical-shell .table-wrap{border-radius:3px!important;border:1px solid #d5d8cc!important}.radical-shell table th{background:#222d28!important;color:#e8eddf!important}.radical-shell table td{background:#fffef9!important}
+.radical-shell .workspace-content{display:block}.radical-shell .field-page-head+.field-journal-tools{margin-top:0}.radical-shell .premium-bottom-nav{display:none!important}
+@media(max-width:760px){.box{padding:0!important}.radical-mast{height:auto;min-height:65px;padding:12px 17px}.radical-mast-center{display:none}.radical-settings{font-size:8px;padding:9px}.radical-navigation{padding:0 15px}.radical-primary-nav{margin-right:-15px}.radical-primary-nav button{padding:12px 12px 13px;font-size:9px}.radical-secondary-nav{margin-right:-15px}.radical-main{padding:20px 15px 38px}.radical-welcome{align-items:flex-start;flex-direction:column}.radical-welcome h1{font-size:48px}.radical-date-stamp{min-width:0}.radical-command-strip{gap:6px}.radical-command-strip>span{width:100%;margin:0 0 4px}.radical-command-strip button{flex:1;min-width:135px;padding:10px 8px}.radical-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.radical-overview-grid>div{padding:15px;border-bottom:1px solid #e1e2d9}.radical-overview-grid>div:nth-child(2){border-right:0}.radical-overview-grid>div:nth-child(3),.radical-overview-grid>div:nth-child(4){border-bottom:0}.radical-dashboard-grid{grid-template-columns:1fr}.radical-progress-band{grid-template-columns:1fr;gap:12px}.radical-bottom-links{grid-template-columns:1fr}.radical-board{padding:16px}.radical-board-head{flex-direction:column}.radical-shell .field-page-head,.radical-shell .section-hero-head{padding-bottom:18px!important}}
+
 </style>
 <style id="paseka-v51-new-product-system">
 :root{--p-bg:#f1f2f4;--p-surface:#fff;--p-ink:#171b25;--p-muted:#707786;--p-line:#e1e4e9;--p-blue:#315efb;--p-blue-dark:#2447c7;--p-orange:#ff8a3d;--p-navy:#171d2b;--p-radius:18px}
@@ -1751,46 +1772,20 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(49,94,251,.12)!im
 </div>
 
 <section id="page-home" class="tab active">
- <div class="home-dashboard-head">
-  <div><span class="home-eyebrow">ЛИЧНЫЙ КАБИНЕТ ПАСЕКИ</span><h2>Обзор пасеки</h2><p>Всё важное — на одном экране.</p></div>
-  <span class="home-season-pill">🐝 СЕЗОН 2027</span>
+ <div class="radical-welcome"><div><span class="radical-overline">ЛИЧНЫЙ ПУЛЬТ / СЕЗОН 2027</span><h1>Пасека.<br><em>Под контролем.</em></h1><p>Состояние семей, ход работ и экономика — без лишних экранов.</p></div><div class="radical-date-stamp"><span>СЕГОДНЯ</span><b id="radicalToday">—</b><small>ДАННЫЕ СОХРАНЯЮТСЯ ЛОКАЛЬНО</small></div></div>
+ <div class="radical-command-strip"><span>БЫСТРОЕ ДЕЙСТВИЕ</span><button onclick="openQuickInspect()"><b>＋</b> Зафиксировать осмотр</button><button onclick="openHiveModal()"><b>＋</b> Добавить семью</button><button onclick="openTaskModal()"><b>＋</b> Поставить задачу</button></div>
+ <div class="radical-overview-grid">
+  <div class="radical-primary-stat"><span>АКТИВНЫЕ СЕМЬИ</span><strong id="dashHives">—</strong><small id="dashOwners">Мои и деда</small><button onclick="showTab('hives')">ОТКРЫТЬ ПАСЕКУ ↗</button></div>
+  <div class="radical-stat"><span>ОТКАЧАНО МЁДА</span><strong id="dashHoney">—</strong><small>По журналу осмотров</small></div>
+  <div class="radical-stat"><span>ВЫРУЧКА</span><strong id="dashRevenue">—</strong><small>По журналу продаж</small></div>
+  <div class="radical-stat"><span>ОТКРЫТЫЕ ЗАДАЧИ</span><strong id="dashTasks">—</strong><small>Требуют внимания</small></div>
  </div>
- <div class="home-hero">
-  <div class="home-hero-main">
-   <span class="home-hero-label">ТВОЯ ПАСЕКА · ТВОЙ ПРОГРЕСС</span>
-   <h2>Каждая семья<br>приближает к мечте</h2>
-   <p>Следи за состоянием ульев, результатами сезона и развитием собственной пасеки.</p>
-   <div class="home-hero-actions"><button class="home-primary-action" onclick="openQuickInspect()">⚡ Быстрый осмотр</button><button class="home-secondary-action" onclick="openHiveModal()">＋ Добавить улей</button></div>
-  </div>
-  <div class="home-hero-art" aria-hidden="true"><span>🐝</span><i>✦</i></div>
+ <div class="radical-dashboard-grid">
+  <section class="radical-board"><div class="radical-board-head"><div><span>01 / ВНИМАНИЕ</span><h2>Что происходит на пасеке</h2></div><button onclick="showTab('tasks')">ПЛАН РАБОТ ↗</button></div><div id="apiaryInsights"><p class="muted">Анализируем записи…</p></div></section>
+  <section class="radical-board radical-board-dark"><div class="radical-board-head"><div><span>02 / БЛИЖАЙШЕЕ</span><h2>Следующие действия</h2></div><button onclick="showTab('tasks')">ВСЕ ЗАДАЧИ ↗</button></div><div id="dashTaskList"><p class="muted">Загрузка задач…</p></div></section>
  </div>
- <div class="home-section-heading"><div><span>СЕЙЧАС</span><h3>Показатели пасеки</h3></div><button onclick="showTab('season')">Итоги сезона ↗</button></div>
- <div class="premium-metrics home-metrics">
-  <button class="premium-metric" onclick="showTab('hives')"><span class="premium-metric-icon">🏡</span><span class="premium-metric-value" id="dashHives">—</span><span class="premium-metric-label">Активных ульев</span><span class="premium-metric-note" id="dashOwners">Мои и деда</span></button>
-  <button class="premium-metric" onclick="showTab('season')"><span class="premium-metric-icon">🍯</span><span class="premium-metric-value" id="dashHoney">—</span><span class="premium-metric-label">Откачано мёда</span><span class="premium-metric-note">По журналу осмотров</span></button>
-  <button class="premium-metric" onclick="showTab('sales')"><span class="premium-metric-icon">₽</span><span class="premium-metric-value" id="dashRevenue">—</span><span class="premium-metric-label">Выручка</span><span class="premium-metric-note">По журналу продаж</span></button>
-  <button class="premium-metric" onclick="showTab('tasks')"><span class="premium-metric-icon">✓</span><span class="premium-metric-value" id="dashTasks">—</span><span class="premium-metric-label">Открытых задач</span><span class="premium-metric-note">Нажми, чтобы открыть</span></button>
- </div>
- <div class="home-middle-grid">
-  <button class="premium-dream home-dream-card" onclick="showTab('dream')">
-   <span class="premium-dream-icon">🎯</span><span class="premium-dream-copy"><b>Мой путь к мечте</b><small>Собственная пасека · прогресс по реальным данным</small><span class="premium-progress"><i id="dashDreamFill"></i></span><small id="dashDreamText">—</small></span><span class="premium-dream-arrow">↗</span>
-  </button>
-  <div class="card premium-goal home-goal-card" onclick="showTab('dream')" role="button" tabindex="0">
-   <div class="premium-goal-head"><span>🏆</span><div><b>Цель сезона 2027</b><small id="dashGoalLabel">Продать 25 кг мёда</small></div><strong id="dashGoalPct">0%</strong></div>
-   <div class="premium-progress"><i id="dashGoalFill"></i></div><div class="premium-goal-foot"><span id="dashGoalText">0 / 25 кг продано</span><span>Открыть продажи →</span></div>
-  </div>
- </div>
- <div class="home-section-heading"><div><span>ПЛАН ДЕЙСТВИЙ</span><h3>Что требует внимания</h3></div><button onclick="showTab('tasks')">Все задачи ↗</button></div>
- <div class="home-lower-grid">
-  <div class="card premium-tasks home-panel-card"><div class="premium-section-head"><h3>Ближайшие задачи</h3><button class="link-btn" onclick="showTab('tasks')">Все задачи →</button></div><div id="dashTaskList"><p class="muted">Загрузка задач…</p></div></div>
-  <div class="card apiary-insights-card home-panel-card"><div class="apiary-insights-head"><div><span class="apiary-insights-kicker">АВТОКОНТРОЛЬ</span><h3>Состояние пасеки</h3><p>Подсказки по твоим записям — без выдуманных данных.</p></div><span class="apiary-insights-icon">🧭</span></div><div id="apiaryInsights"><p class="muted">Анализируем записи…</p></div></div>
- </div>
- <div class="home-bottom-actions">
-  <button onclick="showTab('hives')"><span>🏡</span><b>Ульи</b><small>Список семей</small></button>
-  <button onclick="showTab('inspections')"><span>🔍</span><b>Осмотры</b><small>Журнал наблюдений</small></button>
-  <button onclick="showTab('sales')"><span>🍯</span><b>Продажи</b><small>Учёт мёда</small></button>
-  <button onclick="showTab('fin')"><span>📊</span><b>Финансы</b><small>Доходы и расходы</small></button>
- </div>
+ <div class="radical-progress-band"><div><span>03 / ЛИЧНАЯ ЦЕЛЬ</span><h2>Собственная пасека — шаг за шагом</h2><small id="dashDreamText">—</small></div><div class="radical-progress-track"><i id="dashDreamFill"></i></div><button onclick="showTab('dream')">МОЙ ПУТЬ ↗</button></div>
+ <div class="radical-bottom-links"><button onclick="showTab('compare')"><span>04</span><b>Аналитика</b><small>Сравнить семьи и результаты</small></button><button onclick="showTab('fin')"><span>05</span><b>Экономика</b><small>Доходы, расходы, прибыль</small></button><button onclick="showTab('season')"><span>06</span><b>Сезон</b><small>Итоги и зимовка</small></button></div>
 </section>
 
 <section id="page-work" class="tab">
@@ -2262,64 +2257,37 @@ function renderDashboard(){
 
 /* v26 UX composition: reorganize the existing screens without changing their data logic. */
 function mountPremiumWorkspaces(){
-
- var nav=document.querySelector('.box>nav');
- var box=document.querySelector('.box');
- if(!nav||!box||document.querySelector('.app-shell'))return;
- var shell=document.createElement('div');shell.className='app-shell';
- var side=document.createElement('aside');side.className='app-sidebar';side.setAttribute('aria-label','Навигация по разделам');
- var sideBrand=document.createElement('div');sideBrand.className='rail-brand';sideBrand.innerHTML='<span class="rail-brand-mark">P</span><span><b>ПАСЕКА</b><small>FIELD OPERATIONS</small></span>';side.appendChild(sideBrand);
-
- var main=document.createElement('main');main.className='app-main';
- box.insertBefore(shell,nav);shell.appendChild(side);shell.appendChild(main);side.appendChild(nav);
+ var box=document.querySelector('.box');if(!box||document.querySelector('.radical-shell'))return;
+ var shell=document.createElement('div');shell.className='radical-shell';
+ var mast=document.createElement('header');mast.className='radical-mast';
+ mast.innerHTML='<div class="radical-brand"><span class="radical-monogram">П.</span><span><b>ПАСЕКА</b><small>ЛИЧНАЯ СИСТЕМА УПРАВЛЕНИЯ</small></span></div><div class="radical-mast-center"><span class="radical-live"></span><span>БАЗА НА ЭТОМ УСТРОЙСТВЕ</span></div><button class="radical-settings" type="button" onclick="showTab(\'data\')">ДАННЫЕ И РЕЗЕРВ ↗</button>';
+ var nav=document.createElement('div');nav.className='radical-navigation';
+ nav.innerHTML='<div class="radical-nav-label">РАЗДЕЛЫ</div><div class="radical-primary-nav" id="radicalPrimaryNav"></div><div class="radical-secondary-nav" id="radicalSecondaryNav"></div>';
+ var main=document.createElement('main');main.className='radical-main';
+ var oldHeader=box.querySelector('.app-header'),oldNav=box.querySelector(':scope > nav'),bottom=box.querySelector('#premiumBottomNav');
+ if(oldHeader)oldHeader.style.display='none';if(oldNav)oldNav.style.display='none';if(bottom)bottom.style.display='none';
+ box.insertBefore(shell,oldHeader||box.firstChild);shell.appendChild(mast);shell.appendChild(nav);shell.appendChild(main);
+ if(oldNav)shell.appendChild(oldNav);if(bottom)shell.appendChild(bottom);
  var ids=['home','hives','work','inspections','treatments','compare','calendar','tasks','season','fin','sales','clients','expenses','dream','data'];
- var meta={
- work:['▦','ПЛАНИРОВАНИЕ','Работа на пасеке','Календарь, осмотры, обработки и задачи в одном месте.'],
- hives:['🏡','ПАСЕКА / УПРАВЛЕНИЕ','Состав пасеки','Все семьи, владельцы и состояние каждого улья.'],
- inspections:['🔎','ПАСЕКА / НАБЛЮДЕНИЯ','История осмотров','Фиксируй состояние семей и отслеживай изменения со временем.'],
- treatments:['🛡️','ЗДОРОВЬЕ ПАСЕКИ','Профилактика и лечение','Журнал обработок и контроль результатов по каждому улью.'],
- compare:['📈','АНАЛИТИКА','Сравнение семей','Сопоставляй показатели ульев за выбранный период.'],
- calendar:['🗓️','ПЛАНИРОВАНИЕ','Календарь сезона','Сезонные этапы, рекомендации и работы по месяцам.'],
- tasks:['☑️','ПЛАНИРОВАНИЕ','Задачи пасеки','Список дел, сроки и контроль выполненной работы.'],
- season:['❄️','СЕЗОН','Зимовка и итоги','Сводные результаты сезона и состояние семей после зимы.'],
- fin:['₽','УПРАВЛЕНИЕ ДЕНЬГАМИ','Финансовая картина','Доходы, расходы и результат работы пасеки.'],
- sales:['🍯','КОММЕРЦИЯ','Журнал продаж','Учёт реализованной продукции, количества и выручки.'],
- clients:['👥','КОММЕРЦИЯ','Покупатели','История покупок и база постоянных клиентов.'],
- expenses:['🧾','КОММЕРЦИЯ','Расходы пасеки','Затраты на содержание, инвентарь и развитие.'],
- dream:['🎯','МОЁ РАЗВИТИЕ','Мой путь к мечте','Личный прогресс к собственной пасеке — по реальным результатам.'],
- data:['⚙️','СИСТЕМА','Настройки','Резервные копии, перенос данных и управление приложением.']
+ ids.forEach(function(id){var p=document.getElementById('page-'+id);if(p){main.appendChild(p);p.setAttribute('data-workspace',id)}});
+ var groups=[
+ {id:'home',label:'ОБЗОР',pages:[['home','Сводка']]},
+ {id:'hives',label:'ПАСЕКА',pages:[['hives','Семьи'],['inspections','Осмотры'],['treatments','Здоровье']]},
+ {id:'work',label:'РАБОТА',pages:[['work','Сегодня'],['calendar','Календарь'],['tasks','Задачи'],['season','Сезон']]},
+ {id:'compare',label:'АНАЛИТИКА',pages:[['compare','Сравнение'],['fin','Финансы']]},
+ {id:'sales',label:'КОММЕРЦИЯ',pages:[['sales','Продажи'],['clients','Покупатели'],['expenses','Расходы']]},
+ {id:'dream',label:'МОЙ ПУТЬ',pages:[['dream','Цели'],['data','Резерв и данные']]}
+ ];
+ window.__radicalGroups=groups;
+ var primary=document.getElementById('radicalPrimaryNav');
+ groups.forEach(function(g){var b=document.createElement('button');b.type='button';b.textContent=g.label;b.setAttribute('data-group',g.id);b.onclick=function(){showTab(g.id)};primary.appendChild(b)});
+ window.__radicalRenderNav=function(tab){
+  var group=groups.find(function(g){return g.pages.some(function(p){return p[0]===tab})})||groups[0];
+  primary.querySelectorAll('button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-group')===group.id)});
+  var secondary=document.getElementById('radicalSecondaryNav');secondary.innerHTML='';
+  group.pages.forEach(function(p){var b=document.createElement('button');b.type='button';b.textContent=p[1];b.className=p[0]===tab?'active':'';b.onclick=function(){showTab(p[0])};secondary.appendChild(b)});
  };
- var groups={
- work:['work','calendar','tasks','inspections','treatments','season'],
- hives:['hives','inspections','treatments'],inspections:['hives','inspections','treatments'],treatments:['hives','inspections','treatments'],
- compare:['compare','season','fin'],calendar:['calendar','tasks','season'],tasks:['calendar','tasks','season'],season:['calendar','tasks','season'],
- fin:['fin','sales','expenses','clients'],sales:['fin','sales','expenses','clients'],expenses:['fin','sales','expenses','clients'],clients:['fin','sales','expenses','clients'],
- dream:['dream','hives','season'],data:['data','dream']
- };
- var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',compare:'Сравнение',calendar:'Календарь',tasks:'Задачи',season:'Сезон',fin:'Финансы',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
- ids.forEach(function(id){
-  var page=document.getElementById('page-'+id);if(!page)return;main.appendChild(page);
-  if(id==='home')return;
-  var m=meta[id];if(!m)return;
-  var old=page.querySelector(':scope > .page-title');
-  var head=document.createElement('div');head.className='workspace-head';
-  var ico=document.createElement('div');ico.className='workspace-icon';ico.textContent=m[0];
-  var wrap=document.createElement('div');wrap.className='workspace-title-wrap';
-  var eye=document.createElement('div');eye.className='workspace-eyebrow';eye.textContent=m[1];
-  var h=document.createElement('h2');h.textContent=m[2];
-  var p=document.createElement('p');p.textContent=m[3];
-  wrap.appendChild(eye);wrap.appendChild(h);wrap.appendChild(p);head.appendChild(ico);head.appendChild(wrap);
-  if(old)old.remove();page.insertBefore(head,page.firstChild);
-  var tabs=document.createElement('div');tabs.className='workspace-subnav';tabs.setAttribute('aria-label','Связанные разделы');
-  (groups[id]||[]).forEach(function(key){var b=document.createElement('button');b.type='button';b.setAttribute('data-tab',key);b.textContent=labels[key];b.className=key===id?'active':'';b.setAttribute('aria-current',key===id?'page':'false');b.addEventListener('click',function(){showTab(key)});tabs.appendChild(b)});
-  page.insertBefore(tabs,head.nextSibling);
-  var content=document.createElement('div');content.className='workspace-content';
-  while(tabs.nextSibling){content.appendChild(tabs.nextSibling)}
-  page.appendChild(content);
-  page.setAttribute('data-workspace',id);
- });
- nav.setAttribute('aria-label','Все разделы приложения');
- var railFoot=document.createElement('div');railFoot.className='rail-foot';railFoot.innerHTML='<span class="rail-live-dot"></span><span><b>Локальная база</b><small>Данные на этом устройстве</small></span>';side.appendChild(railFoot);
+ window.__radicalRenderNav('home');
 }
 mountPremiumWorkspaces();
 
