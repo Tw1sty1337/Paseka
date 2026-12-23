@@ -296,10 +296,16 @@
       blocked: !!baselineMerge.blocked
     };
 
-    if (baselineMerge.blocked) {
-      report.reason = baselineMerge.reason || 'baseline-merge-blocked';
+    if (baselineMerge.blocked || report.rejectedBaselines.length) {
+      report.blocked = true;
+      report.reason = baselineMerge.reason || 'invalid-remote-baseline';
       await saveReport(storage, report);
-      status('Синхронизация остановлена: несколько устройств содержат старые записи без стабильных ID. Данные не перезаписаны.', 'err');
+      status(
+        baselineMerge.reason === 'provisional-identities-across-devices'
+          ? 'Синхронизация остановлена: у старых записей нет стабильных ID. Данные не перезаписаны.'
+          : 'Синхронизация остановлена: облачный baseline повреждён или имеет неизвестную версию. Локальные данные и очередь сохранены.',
+        'err'
+      );
       return false;
     }
 
@@ -308,6 +314,13 @@
     report.conflictCount = report.conflicts.length;
     report.rejectedOperations = applied.rejected || [];
     report.duplicateOperationIds = applied.duplicateOperationIds || [];
+    if (report.rejectedOperations.length) {
+      report.blocked = true;
+      report.reason = 'invalid-remote-operations';
+      await saveReport(storage, report);
+      status('Синхронизация остановлена: найдены повреждённые облачные операции. Локальная очередь не очищена.', 'err');
+      return false;
+    }
 
     // Never replace edits that were made while the network exchange was running.
     var currentNow = stripLocalPhotos(options.getLocalData());
