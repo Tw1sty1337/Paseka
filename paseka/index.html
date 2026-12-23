@@ -3572,8 +3572,9 @@ function saveHealthCheck(){
  var mites=Number(document.getElementById('hcMites').value);
  if(!date||!hiveId){toast('Укажите дату и улей');return;}
  if(!Number.isInteger(sample)||sample<0||!Number.isInteger(mites)||mites<0){toast('Размер пробы и число клещей должны быть целыми неотрицательными числами');return;}
- if((method==='Смыв взрослых пчёл'||method==='Сахарная пудра')&&sample<=0){toast('Для этого метода укажите размер пробы пчёл');return;}
- if(sample>0&&mites>sample){toast('Число клещей не может быть больше размера пробы');return;}
+ var usesBeeSample=healthUsesBeeSample(method);
+ if(usesBeeSample&&sample<=0){toast('Для этого метода укажите размер пробы пчёл');return;}
+ if(usesBeeSample&&mites>sample){toast('Число клещей не может быть больше размера пробы');return;}
  var record={
   date:date,hiveId:hiveId,method:method,sampleBees:sample,miteCount:mites,
   broodState:document.getElementById('hcBrood').value,
@@ -3601,7 +3602,11 @@ function deleteHealthCheck(id){
  data.healthChecks=(data.healthChecks||[]).filter(function(x){return x.id!==id;});
  if(!save())return;renderHealth();toast('Запись удалена');
 }
+function healthUsesBeeSample(method){
+ return method==='Смыв взрослых пчёл'||method==='Сахарная пудра';
+}
 function healthMiteRate(check){
+ if(!check||!healthUsesBeeSample(check.method))return null;
  var sample=Number(check.sampleBees)||0;
  return sample>0?(Number(check.miteCount)||0)/sample*100:null;
 }
@@ -3644,7 +3649,7 @@ function renderHealth(){
   tr.innerHTML='<td>'+fd(c.date)+'</td>'+
    '<td>'+esc(names[c.hiveId]||'Удалённый улей')+'</td>'+
    '<td>'+esc(c.method||'')+'</td>'+
-   '<td>'+(Number(c.sampleBees)>0?Number(c.sampleBees):'—')+'</td>'+
+   '<td>'+(rate!==null?Number(c.sampleBees):'—')+'</td>'+
    '<td>'+Number(c.miteCount||0)+'</td>'+
    '<td>'+(rate===null?'—':fmtNum(rate,2))+'</td>'+
    '<td>'+esc(c.broodState||'—')+'</td>'+
@@ -3662,7 +3667,7 @@ function exportHealthCSV(){
  var csv=BOM+'Дата,Улей,Метод,Проба пчёл,Клещей,Клещей на 100 пчёл,Расплод,Матка,Оценка,Следующий контроль,Признаки,Действия,Заметки\n';
  (data.healthChecks||[]).slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));}).forEach(function(c){
   var rate=healthMiteRate(c);
-  csv+=[csvCell(c.date),csvCell(names[c.hiveId]||''),csvCell(c.method||''),csvCell(c.sampleBees||''),csvCell(c.miteCount||0),csvCell(rate===null?'':fmtNum(rate,2)),csvCell(c.broodState||''),csvCell(c.queenState||''),csvCell(c.assessment||''),csvCell(c.followUpDate||''),csvCell(c.findings||''),csvCell(c.action||''),csvCell(c.notes||'')].join(',')+'\n';
+  csv+=[csvCell(c.date),csvCell(names[c.hiveId]||''),csvCell(c.method||''),csvCell(rate===null?'':c.sampleBees),csvCell(c.miteCount||0),csvCell(rate===null?'':fmtNum(rate,2)),csvCell(c.broodState||''),csvCell(c.queenState||''),csvCell(c.assessment||''),csvCell(c.followUpDate||''),csvCell(c.findings||''),csvCell(c.action||''),csvCell(c.notes||'')].join(',')+'\n';
  });
  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paseka-zdorovye.csv';a.click();
 }
