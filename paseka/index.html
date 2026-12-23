@@ -2850,7 +2850,7 @@ var profit=salesRevenue-expensesTotal;
 var s=document.getElementById('finSummary');
 s.innerHTML='<div class="sumcard"><span class="val">'+honeyNow.toFixed(1)+'</span><span class="lab">Мёда в ульях сейчас</span></div>'+
  '<div class="sumcard"><span class="val">'+extractedTotal.toFixed(1)+' кг</span><span class="lab">Откачано всего</span></div>'+
- '<div class="sumcard"><span class="val">'+incomeExtracted.toFixed(0)+' ₽</span><span class="lab">Доход, ₽</span></div>'+
+ '<div class="sumcard"><span class="val">'+incomeExtracted.toFixed(0)+' ₽</span><span class="lab">Оценка стоимости откачанного мёда, ₽</span></div>'+
  '<div class="sumcard"><span class="val">'+salesRevenue.toFixed(0)+' ₽</span><span class="lab">Выручка с продаж, ₽</span></div>'+
  '<div class="sumcard"><span class="val'+(profit<0?' neg':'')+'">'+profit.toFixed(0)+' ₽</span><span class="lab">Прибыль, ₽</span></div>';
 var r=document.getElementById('reminders');r.innerHTML='';
@@ -3305,7 +3305,7 @@ function renderSeasonTotals(){
  sel.value=years.indexOf(prev)>=0?prev:(years.indexOf(curY)>=0?curY:years[0]);
  var y=sel.value;
  var salesKg=0,revenue=0;
- (data.sales||[]).forEach(function(s){if(String(s.date||'').slice(0,4)!==y)return;var kg=Number(s.kg)||0;var p=Number(s.price)||0;salesKg+=kg;revenue+=kg*p;});
+ (data.sales||[]).forEach(function(s){if(String(s.date||'').slice(0,4)!==y)return;var kg=Number(s.kg)||0;var p=Number(s.price)||0;if((s.product||'Мёд')==='Мёд')salesKg+=kg;revenue+=kg*p;});
  var extracted=0,bestName='—',bestHarvest=-1,bestByHive={};
  (data.inspections||[]).forEach(function(i){
   if(String(i.date||'').slice(0,4)!==y)return;
@@ -3329,7 +3329,7 @@ function renderSeasonTotals(){
   '<div class="sumcard"><span class="val">'+expTotal.toFixed(0)+' ₽</span><span class="lab">Расходы</span></div>'+
   '<div class="sumcard"><span class="val'+(profit<0?' neg':'')+'">'+profit.toFixed(0)+' ₽</span><span class="lab">Прибыль</span></div>'+
   '<div class="sumcard"><span class="val">'+extracted.toFixed(1)+' кг</span><span class="lab">Откачано</span></div>'+
-  '<div class="sumcard"><span class="val">'+esc(bestName)+'</span><span class="lab">Лучший улей'+(bestHoney>=0?' ('+bestHoney.toFixed(1)+' кг)':'')+'</span></div>';
+  '<div class="sumcard"><span class="val">'+esc(bestName)+'</span><span class="lab">Лучший улей'+(bestHarvest>=0?' ('+bestHarvest.toFixed(1)+' кг)':'')+'</span></div>';
  var goal=Number((data.goal||{}).salesKg)||0;
  var gi=document.getElementById('seasonGoal');if(gi&&document.activeElement!==gi)gi.value=goal;
  var pct=goal>0?Math.min(100,Math.round(salesKg/goal*100)):0;
