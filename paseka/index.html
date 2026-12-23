@@ -511,7 +511,7 @@ nav button.active{background:var(--premium-honey-dark);border-color:var(--premiu
 .tab{animation:premiumIn .22s ease}@keyframes premiumIn{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}
 .box:has(#page-home.active)>nav{display:none}.premium-hero{position:relative;min-height:158px;overflow:hidden;border-radius:22px;padding:22px 20px;margin:4px 0 14px;color:#f3dfb6;background-image:linear-gradient(90deg,rgba(58,45,24,.94),rgba(115,72,24,.78) 48%,rgba(103,91,50,.18)),url('premium-hero.jpg');background-size:cover;background-position:center;box-shadow:0 12px 26px rgba(106,66,22,.2)}
 .premium-hero:after{content:'✿  ✧  ✿';position:absolute;right:10px;bottom:8px;color:rgba(255,227,164,.42);font-size:28px;letter-spacing:12px;transform:rotate(-12deg)}
-.premium-hero-copy{position:relative;z-index:1}.premium-kicker{font-size:10px;font-weight:800;letter-spacing:.16em;color:#f4ca70;margin-bottom:9px}.premium-hero h2{font-size:24px;line-height:1.15;letter-spacing:-.035em;margin:0 0 8px;color:#f3dfb6}.premium-hero p{font-size:12px;color:#e8dec6;margin:0}.premium-hero-art{position:absolute;right:15px;top:10px;font-size:78px;opacity:.3;filter:sepia(.3)}
+.premium-hero-copy{position:relative;z-index:1}.premium-kicker{font-size:10px;font-weight:800;letter-spacing:.16em;color:#f4ca70;margin-bottom:9px}.premium-hero h2{font-size:24px;line-height:1.15;letter-spacing:-.035em;margin:0 0 8px;color:#f3dfb6}.premium-hero p{font-size:12px;color:#e8dec6;margin:0}
 .premium-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .premium-metric{min-width:0;text-align:left;position:relative;border:1px solid #75501b;border-radius:18px;padding:13px 14px 12px;background:linear-gradient(145deg,#21180e,#21180e);box-shadow:0 5px 14px rgba(82,59,27,.07);color:#302719;cursor:pointer;font-family:inherit}
 .premium-metric:active{transform:scale(.985)}.premium-metric-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#21180e;color:#8c5c1c;font-size:19px;margin-bottom:8px}.premium-metric-value{display:block;font-size:24px;line-height:1.1;font-weight:850;letter-spacing:-.04em;overflow-wrap:anywhere;color:#2c291f}.premium-metric-label{display:block;font-size:12px;font-weight:700;color:#66583f;margin-top:4px}.premium-metric-note{display:block;font-size:10px;color:#91816a;margin-top:3px}
@@ -1296,19 +1296,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 
 /* Keep the hero illustration above decorative overlays; remove the overlapping ornament. */
 #page-home .premium-hero:after{display:none!important;content:none!important}
-#page-home .premium-hero-art{
- position:absolute!important;
- z-index:2!important;
- right:15px!important;
- top:10px!important;
- display:block!important;
- background:transparent!important;
- opacity:.58!important;
- filter:none!important;
- line-height:1!important;
- pointer-events:none!important;
- mix-blend-mode:normal!important;
-}
+#page-home 
 #page-home .premium-hero-copy{position:relative!important;z-index:1!important}
 </style>
 </head>
@@ -1352,7 +1340,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <section id="page-home" class="tab active">
 <div class="premium-hero">
  <div class="premium-hero-copy"><div class="premium-kicker">🐝 СЕЗОН 2027</div><h2>Пасека начинается<br>с заботы о каждом улье</h2><p>Шаг за шагом — к своей пасеке</p></div>
- <div class="premium-hero-art" aria-hidden="true">🌅</div>
+ 
 </div>
 <div class="premium-metrics">
  <button class="premium-metric" onclick="showTab('hives')"><span class="premium-metric-icon">🏡</span><span class="premium-metric-value" id="dashHives">—</span><span class="premium-metric-label">Активных ульев</span><span class="premium-metric-note" id="dashOwners">Мои и деда</span></button>
