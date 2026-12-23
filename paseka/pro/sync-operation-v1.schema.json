@@ -77,7 +77,8 @@
                   "queenEvents",
                   "queenEvents",
                   "stockItems",
-                  "stockMoves"
+                  "stockMoves",
+                  "healthChecks"
                 ]
               },
               "entityId": {
