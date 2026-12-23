@@ -515,6 +515,41 @@
     });
   }
 
+  function setSyncReport(report) {
+    var safeReport;
+    try { safeReport = clone(report || {}); } catch (error) { return Promise.reject(error); }
+    return openDatabase().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var tx = db.transaction('meta', 'readwrite');
+          tx.objectStore('meta').put({
+            key: 'last-sync-report',
+            savedAt: new Date().toISOString(),
+            report: safeReport
+          });
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { reject(tx.error || new Error('Не удалось сохранить отчёт синхронизации')); };
+          tx.onabort = function () { reject(tx.error || new Error('Сохранение отчёта синхронизации прервано')); };
+        } catch (error) { reject(error); }
+      });
+    });
+  }
+
+  function getSyncReport() {
+    return openDatabase().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var tx = db.transaction('meta', 'readonly');
+          var request = tx.objectStore('meta').get('last-sync-report');
+          request.onsuccess = function () {
+            resolve(request.result && request.result.report ? clone(request.result.report) : null);
+          };
+          request.onerror = function () { reject(request.error || new Error('Не удалось прочитать отчёт синхронизации')); };
+        } catch (error) { reject(error); }
+      });
+    });
+  }
+
   function flush() {
     return writeQueue;
   }
@@ -539,6 +574,8 @@
     getStatus: getStatus,
     listPendingOperations: listPendingOperations,
     acknowledgeOperations: acknowledgeOperations,
-    getDeviceInfo: getDeviceInfo
+    getDeviceInfo: getDeviceInfo,
+    setSyncReport: setSyncReport,
+    getSyncReport: getSyncReport
   };
 }(window));
