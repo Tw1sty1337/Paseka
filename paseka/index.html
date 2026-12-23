@@ -2962,6 +2962,7 @@ function saveSale(){
  var prodEl=document.getElementById('saleProduct');
  var product=prodEl&&prodEl.value?prodEl.value:'Мёд';
  if(SALE_PRODUCTS.indexOf(product)<0)product='Мёд';
+ var previousData=JSON.parse(JSON.stringify(data));
  if(!Array.isArray(data.clients))data.clients=[];
  var clientId='';var buyer=rawBuyer;
  if(rawBuyer){
@@ -2973,10 +2974,9 @@ function saveSale(){
   clientId=c.id;buyer=c.name;
  }
  var r={date:d,buyer:buyer,clientId:clientId,product:product,kg:kg,price:price,notes:document.getElementById('saleNotes').value.trim()};
- var previousData=JSON.parse(JSON.stringify(data));
  if(editingSaleId){var s=data.sales.find(function(x){return x.id===editingSaleId;});if(s)Object.assign(s,r);}
  else{r.id='s'+Math.random().toString(36).substr(2,9);data.sales.push(r);}
- if(!save())return;
+ if(!save()){data=previousData;return;}
  closeSaleModal();renderSales();renderFin();renderSeasonTotals();renderDream();
  refreshClientsViews();
  toast('Продажа сохранена');
