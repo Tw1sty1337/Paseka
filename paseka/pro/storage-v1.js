@@ -2,8 +2,12 @@
   'use strict';
 
   var DB_NAME = 'paseka-pro-local';
-  var DB_VERSION = 1;
+  var DB_VERSION = 2;
   var SNAPSHOT_ID = 'current';
+  var COLLECTIONS = [
+    'hives', 'inspections', 'sales', 'expenses', 'treatments',
+    'tasks', 'winters', 'weighings', 'clients', 'honeyOut'
+  ];
   var dbPromise = null;
   var writeQueue = Promise.resolve();
   var status = {
@@ -12,6 +16,8 @@
     revision: 0,
     updatedAt: null,
     lastSavedAt: null,
+    pendingOperations: 0,
+    deviceId: null,
     lastError: ''
   };
 
@@ -26,6 +32,21 @@
   function timeOf(value) {
     var n = value ? Date.parse(value) : 0;
     return isFinite(n) ? n : 0;
+  }
+
+  function makeId(prefix) {
+    var random = '';
+    try {
+      if (root.crypto && typeof root.crypto.randomUUID === 'function') {
+        random = root.crypto.randomUUID();
+      }
+    } catch (error) {}
+    if (!random) {
+      random = Date.now().toString(36) + '-' +
+        Math.random().toString(36).slice(2) + '-' +
+        Math.random().toString(36).slice(2);
+    }
+    return (prefix || '') + random;
   }
 
   function openDatabase() {
@@ -51,6 +72,15 @@
         }
         if (!db.objectStoreNames.contains('meta')) {
           db.createObjectStore('meta', { keyPath: 'key' });
+        }
+        if (!db.objectStoreNames.contains('outbox')) {
+          var outbox = db.createObjectStore('outbox', { keyPath: 'operationId' });
+          outbox.createIndex('createdAt', 'createdAt', { unique: false });
+          outbox.createIndex('deviceSequence', ['deviceId', 'sequence'], { unique: true });
+        }
+        if (!db.objectStoreNames.contains('tombstones')) {
+          var tombstones = db.createObjectStore('tombstones', { keyPath: 'tombstoneId' });
+          tombstones.createIndex('operationId', 'operationId', { unique: false });
         }
       };
       request.onsuccess = function () {
@@ -79,25 +109,110 @@
     return dbPromise;
   }
 
+  function stableRecordId(record, index) {
+    if (record && record.id !== undefined && record.id !== null && String(record.id) !== '') {
+      return String(record.id);
+    }
+    // Legacy records without ids use their array position. The operation carries
+    // this flag so a future sync layer can treat such identity as provisional.
+    return '__legacy_index__' + index;
+  }
+
+  function equalJson(a, b) {
+    try { return JSON.stringify(a) === JSON.stringify(b); } catch (error) { return false; }
+  }
+
+  function collectionMap(list) {
+    var map = Object.create(null);
+    (Array.isArray(list) ? list : []).forEach(function (item, index) {
+      map[stableRecordId(item, index)] = { value: item, index: index, provisional: !(item && item.id !== undefined && item.id !== null && String(item.id) !== '') };
+    });
+    return map;
+  }
+
+  function buildChanges(previous, next) {
+    var before = validPayload(previous) ? previous : {};
+    var after = validPayload(next) ? next : {};
+    var changes = {
+      upserts: [],
+      deletions: [],
+      rootSet: {},
+      rootDelete: []
+    };
+
+    COLLECTIONS.forEach(function (collection) {
+      var oldMap = collectionMap(before[collection]);
+      var newMap = collectionMap(after[collection]);
+      Object.keys(newMap).forEach(function (id) {
+        var current = newMap[id];
+        var old = oldMap[id];
+        if (!old || !equalJson(old.value, current.value)) {
+          changes.upserts.push({
+            collection: collection,
+            entityId: id,
+            value: clone(current.value),
+            provisionalIdentity: current.provisional
+          });
+        }
+      });
+      Object.keys(oldMap).forEach(function (id) {
+        if (!newMap[id]) {
+          changes.deletions.push({
+            collection: collection,
+            entityId: id,
+            provisionalIdentity: oldMap[id].provisional
+          });
+        }
+      });
+    });
+
+    var keys = Object.keys(after);
+    keys.forEach(function (key) {
+      if (key === 'updatedAt' || COLLECTIONS.indexOf(key) >= 0) return;
+      if (!Object.prototype.hasOwnProperty.call(before, key) || !equalJson(before[key], after[key])) {
+        changes.rootSet[key] = clone(after[key]);
+      }
+    });
+    Object.keys(before).forEach(function (key) {
+      if (key === 'updatedAt' || COLLECTIONS.indexOf(key) >= 0) return;
+      if (!Object.prototype.hasOwnProperty.call(after, key)) changes.rootDelete.push(key);
+    });
+
+    return changes;
+  }
+
+  function hasChanges(changes) {
+    return !!(
+      changes.upserts.length ||
+      changes.deletions.length ||
+      Object.keys(changes.rootSet).length ||
+      changes.rootDelete.length
+    );
+  }
+
   function readCurrent() {
     return openDatabase().then(function (db) {
       return new Promise(function (resolve, reject) {
         var tx;
-        var snapshotRequest;
-        var metaRequest;
-        var result = { snapshot: null, meta: null };
+        var result = { snapshot: null, meta: null, device: null, pendingCount: 0 };
         try {
-          tx = db.transaction(['snapshots', 'meta'], 'readonly');
-          snapshotRequest = tx.objectStore('snapshots').get(SNAPSHOT_ID);
-          metaRequest = tx.objectStore('meta').get('storage');
+          tx = db.transaction(['snapshots', 'meta', 'outbox'], 'readonly');
+          var snapshotRequest = tx.objectStore('snapshots').get(SNAPSHOT_ID);
+          var metaRequest = tx.objectStore('meta').get('storage');
+          var deviceRequest = tx.objectStore('meta').get('device');
+          var countRequest = tx.objectStore('outbox').count();
           snapshotRequest.onsuccess = function () { result.snapshot = snapshotRequest.result || null; };
           metaRequest.onsuccess = function () { result.meta = metaRequest.result || null; };
+          deviceRequest.onsuccess = function () { result.device = deviceRequest.result || null; };
+          countRequest.onsuccess = function () { result.pendingCount = countRequest.result || 0; };
           tx.oncomplete = function () {
             if (result.meta && result.meta.revision) status.revision = result.meta.revision;
             if (result.snapshot) {
               status.updatedAt = result.snapshot.updatedAt || null;
               status.lastSavedAt = result.snapshot.savedAt || null;
             }
+            status.pendingOperations = result.pendingCount;
+            if (result.device) status.deviceId = result.device.deviceId || null;
             resolve(result);
           };
           tx.onerror = function () { reject(tx.error || new Error('Не удалось прочитать локальную базу')); };
@@ -112,38 +227,122 @@
   function writeCurrent(payload, source) {
     var safePayload = clone(payload);
     var updatedAt = safePayload.updatedAt || new Date().toISOString();
+    var origin = source || 'application-save';
+    var journalChange = origin === 'application-save' || origin === 'legacy-reconcile';
 
     return openDatabase().then(function (db) {
       return new Promise(function (resolve, reject) {
         var tx;
         var envelope = null;
+        var pendingCount = null;
         try {
-          tx = db.transaction(['snapshots', 'meta'], 'readwrite');
+          tx = db.transaction(['snapshots', 'meta', 'outbox', 'tombstones'], 'readwrite');
           var snapshots = tx.objectStore('snapshots');
           var meta = tx.objectStore('meta');
+          var outbox = tx.objectStore('outbox');
+          var tombstones = tx.objectStore('tombstones');
+          var snapshotRequest = snapshots.get(SNAPSHOT_ID);
           var metaRequest = meta.get('storage');
+          var deviceRequest = meta.get('device');
+          var loaded = { snapshot: false, meta: false, device: false };
+          var previousEnvelope = null;
+          var previousMeta = null;
+          var deviceMeta = null;
+          var failed = false;
 
+          function prepareWrite() {
+            if (failed || !loaded.snapshot || !loaded.meta || !loaded.device) return;
+            try {
+              var previousPayload = previousEnvelope && validPayload(previousEnvelope.payload)
+                ? previousEnvelope.payload : null;
+              var revision = (Number(previousMeta && previousMeta.revision) || 0) + 1;
+              var now = new Date().toISOString();
+              var deviceId = deviceMeta && deviceMeta.deviceId ? deviceMeta.deviceId : makeId('device-');
+              var sequence = Number(deviceMeta && deviceMeta.sequence) || 0;
+              var changes = previousPayload ? buildChanges(previousPayload, safePayload) : {
+                upserts: [], deletions: [], rootSet: {}, rootDelete: []
+              };
+              var operation = null;
+
+              if (journalChange && previousPayload && hasChanges(changes)) {
+                sequence += 1;
+                operation = {
+                  operationId: deviceId + ':' + sequence,
+                  deviceId: deviceId,
+                  sequence: sequence,
+                  baseRevision: Number(previousMeta && previousMeta.revision) || 0,
+                  revision: revision,
+                  createdAt: now,
+                  payloadUpdatedAt: updatedAt,
+                  schemaVersion: 1,
+                  changes: changes
+                };
+                outbox.put(operation);
+                changes.deletions.forEach(function (item) {
+                  var tombstoneId = item.collection + '::' + item.entityId;
+                  tombstones.put({
+                    tombstoneId: tombstoneId,
+                    collection: item.collection,
+                    entityId: item.entityId,
+                    provisionalIdentity: item.provisionalIdentity,
+                    operationId: operation.operationId,
+                    deviceId: deviceId,
+                    sequence: sequence,
+                    deletedAt: now
+                  });
+                });
+                changes.upserts.forEach(function (item) {
+                  tombstones.delete(item.collection + '::' + item.entityId);
+                });
+              }
+
+              envelope = {
+                id: SNAPSHOT_ID,
+                schemaVersion: 1,
+                revision: revision,
+                updatedAt: updatedAt,
+                savedAt: now,
+                source: origin,
+                payload: safePayload
+              };
+              snapshots.put(envelope);
+              meta.put({
+                key: 'storage',
+                schemaVersion: 1,
+                revision: revision,
+                migratedFromPaseka5: !!(previousMeta && previousMeta.migratedFromPaseka5) || origin === 'legacy-migration',
+                lastSavedAt: now
+              });
+              deviceMeta = {
+                key: 'device',
+                deviceId: deviceId,
+                sequence: sequence,
+                createdAt: deviceMeta && deviceMeta.createdAt ? deviceMeta.createdAt : now
+              };
+              meta.put(deviceMeta);
+              var countRequest = outbox.count();
+              countRequest.onsuccess = function () { pendingCount = countRequest.result || 0; };
+            } catch (error) {
+              failed = true;
+              try { tx.abort(); } catch (abortError) {}
+              reject(error);
+            }
+          }
+
+          snapshotRequest.onsuccess = function () {
+            previousEnvelope = snapshotRequest.result || null;
+            loaded.snapshot = true;
+            prepareWrite();
+          };
           metaRequest.onsuccess = function () {
-            var previous = metaRequest.result || {};
-            var revision = (Number(previous.revision) || 0) + 1;
-            var now = new Date().toISOString();
-            envelope = {
-              id: SNAPSHOT_ID,
-              schemaVersion: 1,
-              revision: revision,
-              updatedAt: updatedAt,
-              savedAt: now,
-              source: source || 'application-save',
-              payload: safePayload
-            };
-            snapshots.put(envelope);
-            meta.put({
-              key: 'storage',
-              schemaVersion: 1,
-              revision: revision,
-              migratedFromPaseka5: previous.migratedFromPaseka5 === true || source === 'legacy-migration',
-              lastSavedAt: now
-            });
+            previousMeta = metaRequest.result || null;
+            loaded.meta = true;
+            prepareWrite();
+          };
+          deviceRequest.onsuccess = function () {
+            deviceMeta = deviceRequest.result || null;
+            loaded.device = true;
+            prepareWrite();
           };
 
           tx.oncomplete = function () {
@@ -152,11 +351,16 @@
             status.revision = envelope ? envelope.revision : status.revision;
             status.updatedAt = updatedAt;
             status.lastSavedAt = envelope ? envelope.savedAt : new Date().toISOString();
+            status.pendingOperations = pendingCount === null ? status.pendingOperations : pendingCount;
             status.lastError = '';
             resolve(envelope);
           };
-          tx.onerror = function () { reject(tx.error || new Error('Не удалось сохранить локальную базу')); };
-          tx.onabort = function () { reject(tx.error || new Error('Сохранение локальной базы прервано')); };
+          tx.onerror = function () {
+            reject(tx.error || new Error('Не удалось сохранить локальную базу'));
+          };
+          tx.onabort = function () {
+            if (!failed) reject(tx.error || new Error('Сохранение локальной базы прервано'));
+          };
         } catch (error) {
           reject(error);
         }
@@ -188,8 +392,6 @@
         try { legacyJson = JSON.stringify(legacyPayload); } catch (error) {}
         try { currentJson = JSON.stringify(current.payload); } catch (error) {}
 
-        // localStorage is the synchronous write-ahead fallback. On equal timestamps,
-        // prefer it when content differs so a just-saved edit is never rolled back.
         if (legacyTime > currentTime || (legacyTime === currentTime && legacyJson !== currentJson)) {
           return writeCurrent(legacyPayload, 'legacy-reconcile').then(function () {
             return { data: clone(legacyPayload), source: 'legacy', available: true };
@@ -208,16 +410,12 @@
       status.ready = false;
       status.lastError = error && error.message ? error.message : 'Локальная база недоступна';
       return {
-        data: hasLegacyPayload(legacyPayload) ? clone(legacyPayload) : null,
+        data: validPayload(legacyPayload) ? clone(legacyPayload) : null,
         source: 'legacy-fallback',
         available: false,
         error: status.lastError
       };
     });
-  }
-
-  function hasLegacyPayload(value) {
-    return validPayload(value);
   }
 
   function save(payload) {
@@ -234,6 +432,88 @@
     return operation;
   }
 
+  function listPendingOperations(limit) {
+    return openDatabase().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var tx = db.transaction('outbox', 'readonly');
+          var request = tx.objectStore('outbox').getAll();
+          request.onsuccess = function () {
+            var items = request.result || [];
+            items.sort(function (a, b) {
+              if (a.createdAt !== b.createdAt) return String(a.createdAt).localeCompare(String(b.createdAt));
+              if (a.deviceId !== b.deviceId) return String(a.deviceId).localeCompare(String(b.deviceId));
+              return (Number(a.sequence) || 0) - (Number(b.sequence) || 0);
+            });
+            if (Number(limit) > 0) items = items.slice(0, Number(limit));
+            resolve(items);
+          };
+          request.onerror = function () { reject(request.error || new Error('Не удалось прочитать очередь изменений')); };
+        } catch (error) { reject(error); }
+      });
+    });
+  }
+
+  function acknowledgeOperations(operationIds) {
+    var ids = Array.isArray(operationIds) ? operationIds.filter(function (id) { return typeof id === 'string' && id; }) : [];
+    if (!ids.length) return Promise.resolve(0);
+
+    return openDatabase().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var removed = 0;
+        try {
+          var tx = db.transaction(['outbox', 'tombstones'], 'readwrite');
+          var outbox = tx.objectStore('outbox');
+          var tombstones = tx.objectStore('tombstones');
+          ids.forEach(function (operationId) {
+            var getRequest = outbox.get(operationId);
+            getRequest.onsuccess = function () {
+              var operation = getRequest.result;
+              if (!operation) return;
+              outbox.delete(operationId);
+              removed += 1;
+              var deletions = operation.changes && operation.changes.deletions || [];
+              deletions.forEach(function (item) {
+                var id = item.collection + '::' + item.entityId;
+                var tombRequest = tombstones.get(id);
+                tombRequest.onsuccess = function () {
+                  var tombstone = tombRequest.result;
+                  if (tombstone && tombstone.operationId === operationId) tombstones.delete(id);
+                };
+              });
+            };
+          });
+          tx.oncomplete = function () {
+            status.pendingOperations = Math.max(0, status.pendingOperations - removed);
+            resolve(removed);
+          };
+          tx.onerror = function () { reject(tx.error || new Error('Не удалось подтвердить отправленные изменения')); };
+          tx.onabort = function () { reject(tx.error || new Error('Подтверждение отправленных изменений прервано')); };
+        } catch (error) { reject(error); }
+      });
+    });
+  }
+
+  function getDeviceInfo() {
+    return openDatabase().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var tx = db.transaction('meta', 'readonly');
+          var request = tx.objectStore('meta').get('device');
+          request.onsuccess = function () {
+            var value = request.result || null;
+            resolve(value ? {
+              deviceId: value.deviceId,
+              sequence: Number(value.sequence) || 0,
+              createdAt: value.createdAt || null
+            } : null);
+          };
+          request.onerror = function () { reject(request.error || new Error('Не удалось прочитать ID устройства')); };
+        } catch (error) { reject(error); }
+      });
+    });
+  }
+
   function flush() {
     return writeQueue;
   }
@@ -245,6 +525,8 @@
       revision: status.revision,
       updatedAt: status.updatedAt,
       lastSavedAt: status.lastSavedAt,
+      pendingOperations: status.pendingOperations,
+      deviceId: status.deviceId,
       lastError: status.lastError
     };
   }
@@ -253,6 +535,9 @@
     load: load,
     save: save,
     flush: flush,
-    getStatus: getStatus
+    getStatus: getStatus,
+    listPendingOperations: listPendingOperations,
+    acknowledgeOperations: acknowledgeOperations,
+    getDeviceInfo: getDeviceInfo
   };
 }(window));
