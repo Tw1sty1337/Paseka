@@ -3472,14 +3472,30 @@ async function undoImport(){
 
 function renderStorageInfo(){
  var el=document.getElementById('storageInfo');if(!el)return;
- if(!(navigator.storage&&navigator.storage.estimate)){el.innerHTML='';return;}
- try{
-  navigator.storage.estimate().then(function(est){
-   if(!est||typeof est.usage!=='number'||!isFinite(est.usage)){el.innerHTML='';return;}
-   var mb=est.usage/1048576;
-   el.textContent='Хранилище: занято '+mb.toFixed(2).replace('.',',')+' МБ';
-  }).catch(function(){el.innerHTML='';});
- }catch(e){el.innerHTML='';}
+ function paint(usage){
+  var parts=[];
+  var pro=window.PasekaProStorage&&typeof window.PasekaProStorage.getStatus==='function'?window.PasekaProStorage.getStatus():null;
+  if(pro&&pro.ready){
+   parts.push('Локальная база PRO активна · ревизия '+(pro.revision||0));
+  }else if(pro&&pro.lastError){
+   parts.push('PRO-база временно недоступна · данные остаются в основном хранилище');
+  }else{
+   parts.push('Локальное хранение включено');
+  }
+  if(typeof usage==='number'&&isFinite(usage)){
+   parts.push('занято '+(usage/1048576).toFixed(2).replace('.',',')+' МБ');
+  }
+  el.textContent=parts.join(' · ');
+ }
+ if(navigator.storage&&navigator.storage.estimate){
+  try{
+   navigator.storage.estimate().then(function(est){
+    paint(est&&typeof est.usage==='number'?est.usage:null);
+   }).catch(function(){paint(null);});
+  }catch(e){paint(null);}
+ }else{
+  paint(null);
+ }
 }
 /* === Яндекс.Диск синхронизация (только data, без фото) === */
 var SYNC_API='https://cloud-api.yandex.net/v1/disk/resources/';
@@ -3957,7 +3973,7 @@ function clearAll(){
 }
 
 document.getElementById('calendarMonth').value = String(new Date().getMonth()+1);
-load().then(function(){showTab('home');renderHives();renderBackupDate();renderSeasonTotals();});
+load().then(function(){showTab('home');renderHives();renderBackupDate();renderSeasonTotals();renderStorageInfo();});
 renderPrevImport();renderStorageInfo();syncHandleHash();renderSyncInputs();
 if('serviceWorker' in navigator && location.protocol!=='file:'){
  window.addEventListener('load',function(){
