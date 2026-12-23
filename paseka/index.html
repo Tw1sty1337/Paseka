@@ -2238,11 +2238,12 @@ function saveWeigh(hiveId){
  if(!d){toast('Укажите дату');return;}
  if(wRaw===''||!isFinite(w)||w<=0){toast('Укажите вес');return;}
  var note=document.getElementById('wNote').value.trim();
+ var previousData=JSON.parse(JSON.stringify(data));
  if(!Array.isArray(data.weighings))data.weighings=[];
  var ex=data.weighings.find(function(x){return x.hiveId===hiveId&&x.date===d;});
  if(ex){ex.weightKg=w;ex.note=note;}
  else data.weighings.push({id:'w'+Math.random().toString(36).substr(2,9),hiveId:hiveId,date:d,weightKg:w,note:note});
- if(!save())return;
+ if(!save()){data=previousData;return;}
  closeModal();renderHives();renderFin();
  toast('Взвешивание сохранено');
 }
@@ -2667,8 +2668,9 @@ function saveQuickInspect(){
  var d=document.getElementById('qiDate').value;if(!d){toast('Укажите дату');return;}
  function num(id){var raw=String(document.getElementById(id).value).replace(',','.');var n=Number(raw);return isFinite(n)&&n>0?n:0;}
  var r={id:'i'+Math.random().toString(36).substr(2,9),hiveId:hiveId,date:d,framesBees:num('qiBees'),framesBrood:num('qiBrood'),honeyKg:num('qiHoney'),extractedKg:0,feedFrames:num('qiFeed'),weightKg:null,treatment:'',swarm:quickSwarm,queen:quickQueen,health:quickHealth,notes:(document.getElementById('qiNotes').value||'').trim(),photoCount:0};
+ var previousData=JSON.parse(JSON.stringify(data));
  data.inspections.push(r);
- updateLastInspections();if(!save())return;
+ updateLastInspections();if(!save()){data=previousData;return;}
  closeModal();renderInspections();renderHives();renderFin();renderSeasonTotals();renderCompare();
  toast('Осмотр сохранён');
 }
