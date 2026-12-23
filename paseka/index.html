@@ -2551,7 +2551,7 @@ function renderInspections(){
  t.appendChild(tr);
  });
 }
-async async function deleteInspection(id){
+async function deleteInspection(id){
  if(!confirm('Удалить запись?'))return;
  data.inspections=data.inspections.filter(function(i){return i.id!==id;});
  updateLastInspections();
