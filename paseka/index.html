@@ -4794,7 +4794,7 @@ function saveTask(){
  var returnToCalendar=calendarReturnAfterTask;
  if(!save())return;
  closeTaskModal(false);renderTasks();toast('Задача сохранена');
- if(remind&&typeof Notification!=='undefined'&&Notification.permission==='default')enableCalendarNotifications();
+ if(remind&&typeof Notification!=='undefined'){if(Notification.permission==='default')enableCalendarNotifications();else if(Notification.permission==='granted')checkTaskReminders();}
  if(returnToCalendar){calendarReturnAfterTask=false;showTab('calendar');}
 }
 function toggleTask(id){
