@@ -2857,8 +2857,9 @@ function addInspectTask(){
  var text='Осмотреть: '+names.join(', ')+(overdue.length>3?' и ещё '+(overdue.length-3):'');
  if(!data.tasks)data.tasks=[];
  if(data.tasks.some(function(t){return !t.done && t.text===text;})){toast('Такая задача уже есть');return;}
+ var previousData=JSON.parse(JSON.stringify(data));
  data.tasks.push({id:'t'+Math.random().toString(36).substr(2,9),text:text,due:todayISO(),done:false});
- if(!save())return;
+ if(!save()){data=previousData;return;}
  toast('Задача добавлена');
  var pt=document.getElementById('page-tasks');
  if(pt&&pt.classList.contains('active'))renderTasks();
