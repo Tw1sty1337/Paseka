@@ -36,7 +36,8 @@
         "winters",
         "weighings",
         "clients",
-        "honeyOut"
+        "honeyOut",
+        "queenEvents"
       ],
       "properties": {
         "hives": {
