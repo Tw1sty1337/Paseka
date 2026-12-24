@@ -2486,7 +2486,7 @@ function save(){
 function updateLastInspections(){var map={};data.inspections.forEach(function(i){if(!map[i.hiveId]||i.date>map[i.hiveId])map[i.hiveId]=i.date;});data.hives.forEach(function(h){h.lastInspection=map[h.id]||null;});}
 
 function careDaysBetween(olderIso,newerIso){
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(olderIso||''))||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(newerIso||'')))return null;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(olderIso||''))||!/^\d{4}-\d{2}-\d{2}$/.test(String(newerIso||'')))return null;
  var a=olderIso.split('-').map(Number),b=newerIso.split('-').map(Number);
  return Math.floor((Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2]))/86400000);
 }
@@ -2496,9 +2496,9 @@ function buildApiaryCareSummary(){
  var rows=[],critical=0,watch=0,routine=0;
  (data.hives||[]).filter(function(h){return h.archived!==true;}).forEach(function(h){
   var reasons=[],priority=0;
-  var inspections=(data.inspections||[]).filter(function(i){return i.hiveId===h.id&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(i.date||''));}).sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+  var inspections=(data.inspections||[]).filter(function(i){return i.hiveId===h.id&&/^\d{4}-\d{2}-\d{2}$/.test(String(i.date||''));}).sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
   var lastInspection=inspections[0]||null;
-  var checks=(data.healthChecks||[]).filter(function(c){return c.hiveId===h.id&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(c.date||''));}).sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+  var checks=(data.healthChecks||[]).filter(function(c){return c.hiveId===h.id&&/^\d{4}-\d{2}-\d{2}$/.test(String(c.date||''));}).sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
   var latestCheck=checks[0]||null;
   var unresolvedChecks=checks.filter(function(check){
    if(!check.followUpDate||check.followUpDate>weekEndIso)return false;
