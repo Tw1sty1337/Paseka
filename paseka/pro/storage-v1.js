@@ -10,6 +10,7 @@
   ];
   var dbPromise = null;
   var writeQueue = Promise.resolve();
+  var recoveryResetPending = false;
   var status = {
     available: false,
     ready: false,
@@ -278,7 +279,7 @@ function timeOf(value) {
     var safePayload = clone(payload);
     var updatedAt = safePayload.updatedAt || new Date().toISOString();
     var origin = source || 'application-save';
-    var journalChange = origin === 'application-save' || origin === 'legacy-reconcile';
+    var journalChange = !recoveryResetPending && (origin === 'application-save' || origin === 'legacy-reconcile');
 
     return openDatabase().then(function (db) {
       return new Promise(function (resolve, reject) {
@@ -404,6 +405,7 @@ function timeOf(value) {
             status.lastSavedAt = envelope ? envelope.savedAt : new Date().toISOString();
             status.pendingOperations = pendingCount === null ? status.pendingOperations : pendingCount;
             status.lastError = '';
+            if (envelope && recoveryResetPending) recoveryResetPending = false;
             resolve(envelope);
           };
           tx.onerror = function () {
@@ -700,6 +702,7 @@ function flush() {
   function resumeAfterRecovery() {
     if (!status.recoveryRequired) return false;
     status.recoveryRequired = false;
+    recoveryResetPending = true;
     status.lastError = '';
     status.available = true;
     status.ready = true;
