@@ -5820,7 +5820,7 @@ function resolveSyncConflict(index,side){
   report.resolutions[index]={side:side,resolvedAt:new Date().toISOString(),key:key};
   report.resolvedCount=Object.keys(report.resolutions).length;
   return storage.setSyncReport(report);
- }).then(function(){renderSyncReport();toast('Решение сохранено и добавлено в очередь синхронизации');}).catch(function(){toast('Не удалось сохранить решение конфликта');});
+ }).then(function(saved){if(saved===true){renderSyncReport();toast('Решение сохранено и добавлено в очередь синхронизации');}}).catch(function(){toast('Не удалось сохранить решение конфликта');});
 }
 
 function exportSyncReport(){
