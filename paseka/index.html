@@ -1665,6 +1665,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .nature-bloom-row-actions{display:flex;gap:6px;margin-top:9px}
 .nature-bloom-row-actions .btn{min-height:30px;padding:5px 9px;font-size:9px}
 @media(max-width:560px){.nature-weather-settings{grid-template-columns:1fr}.nature-weather-actions{grid-column:1}.nature-local-key-note{grid-column:1}.nature-current{align-items:flex-start;flex-direction:column}.nature-weather-days{grid-template-columns:1fr}.nature-helper-item{align-items:flex-start;flex-direction:column}.nature-helper-item button{align-self:flex-start}.nature-bloom-row-top{flex-direction:column}.nature-intro,.nature-helper,.nature-weather,.nature-bloom{padding:12px}}
+.agenda-dot.bloom{background:#e6b755}
 </style>
 </head>
 <body>
@@ -7037,8 +7038,9 @@ function calendarPlannerHtml(){
   var queenCount=(data.queenEvents||[]).filter(function(q){return q.date===iso;}).length;
   var weighingCount=(data.weighings||[]).filter(function(w){return w.date===iso;}).length;
   var harvestCount=(data.harvestBatches||[]).filter(function(batch){return batch.date===iso;}).length;
+  var bloomCount=(data.bloomRecords||[]).filter(function(record){return record.startDate===iso||(record.endDate&&record.startDate<iso&&record.endDate>=iso);}).length;
   var classes='agenda-day'+(iso===calendarSelectedDate?' selected':'')+(iso===today?' today':'');
-  html+='<button type="button" class="'+classes+'" onclick="calendarSelectDate(\''+iso+'\')" aria-pressed="'+(iso===calendarSelectedDate?'true':'false')+'" aria-label="'+day+' '+monthNames[month]+', задач '+taskCount+', осмотров '+inspectionCount+', повторных проверок '+healthCount+', обработок '+treatmentCount+', событий маток '+queenCount+', взвешиваний '+weighingCount+', партий медосбора '+harvestCount+'"><span class="day-num">'+day+'</span><span class="day-marks">';
+  html+='<button type="button" class="'+classes+'" onclick="calendarSelectDate(\''+iso+'\')" aria-pressed="'+(iso===calendarSelectedDate?'true':'false')+'" aria-label="'+day+' '+monthNames[month]+', задач '+taskCount+', осмотров '+inspectionCount+', повторных проверок '+healthCount+', обработок '+treatmentCount+', событий маток '+queenCount+', взвешиваний '+weighingCount+', партий медосбора '+harvestCount+', периодов цветения '+bloomCount+'"><span class="day-num">'+day+'</span><span class="day-marks">';
   if(taskCount)html+='<i class="agenda-dot" title="Задачи"></i>';
   if(inspectionCount)html+='<i class="agenda-dot inspect" title="Осмотры"></i>';
   if(healthCount)html+='<i class="agenda-dot health" title="Повторный контроль здоровья"></i>';
@@ -7046,6 +7048,7 @@ function calendarPlannerHtml(){
   if(queenCount)html+='<i class="agenda-dot queen" title="События маток"></i>';
   if(weighingCount)html+='<i class="agenda-dot weight" title="Взвешивания"></i>';
   if(harvestCount)html+='<i class="agenda-dot harvest" title="Медосбор"></i>';
+  if(bloomCount)html+='<i class="agenda-dot bloom" title="Цветение медоносов"></i>';
   html+='</span>'+(iso===today?'<span class="day-today">СЕГОДНЯ</span>':'')+'</button>';
  }
  html+='</div>';
@@ -7103,8 +7106,15 @@ function calendarPlannerHtml(){
   harvestCards.push(calendarEventCard('🍯 Медосбор',details,actions));
  });
  html+=calendarEventSection('Медосбор и партии',harvestCards,'Партий медосбора на эту дату нет.');
+ var bloomCards=[];
+ (data.bloomRecords||[]).filter(function(record){return record.startDate===selected||(record.endDate&&record.startDate<selected&&record.endDate>=selected);}).forEach(function(record){
+  var detail=[record.stage||'Наблюдение',record.startDate&&record.endDate?'Период: '+fd(record.startDate)+' — '+fd(record.endDate):'Дата наблюдения: '+fd(record.startDate),record.location||'',record.notes||''];
+  var actions=[calendarRecordAction('Изменить наблюдение',record.id,"showTab('nature');openBloomRecordForm")];
+  bloomCards.push(calendarEventCard('🌼 '+(record.plant||'Медонос'),detail,actions));
+ });
+ html+=calendarEventSection('Медоносы и цветение',bloomCards,'Записей о цветении на эту дату нет.');
  html+='<div class="agenda-actions"><button type="button" class="btn small" onclick="showTab(\'inspections\')">Журнал осмотров</button><button type="button" class="btn small" onclick="showTab(\'treatments\')">Журнал обработок</button><button type="button" class="btn small" onclick="showTab(\'queens\')">История маток</button><button type="button" class="btn small" onclick="showTab(\'harvest\')">Партии мёда</button></div>';
- html+='<div class="agenda-legend"><span><i class="agenda-dot"></i> Задачи</span><span><i class="agenda-dot inspect"></i> Осмотры</span><span><i class="agenda-dot health"></i> Контроль</span><span><i class="agenda-dot treatment"></i> Обработки</span><span><i class="agenda-dot queen"></i> Матки</span><span><i class="agenda-dot weight"></i> Вес</span><span><i class="agenda-dot harvest"></i> Медосбор</span></div>';
+ html+='<div class="agenda-legend"><span><i class="agenda-dot"></i> Задачи</span><span><i class="agenda-dot inspect"></i> Осмотры</span><span><i class="agenda-dot health"></i> Контроль</span><span><i class="agenda-dot treatment"></i> Обработки</span><span><i class="agenda-dot queen"></i> Матки</span><span><i class="agenda-dot weight"></i> Вес</span><span><i class="agenda-dot harvest"></i> Медосбор</span><span><i class="agenda-dot bloom"></i> Цветение</span></div>';
  var notificationState=typeof Notification==='undefined'?'недоступны в этом браузере':Notification.permission==='granted'?'включены':Notification.permission==='denied'?'запрещены браузером':'не включены';
  html+='<div class="agenda-notice"><span>🔔 Напоминания браузера: '+notificationState+'. Они срабатывают, пока приложение открыто.</span>'+(typeof Notification!=='undefined'&&Notification.permission!=='granted'&&Notification.permission!=='denied'?'<button type="button" onclick="enableCalendarNotifications()">Включить</button>':'')+'</div>';
  html+='</div></div>';
