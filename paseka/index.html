@@ -2614,7 +2614,7 @@ function renderDashboard(){
  var list=document.getElementById('dashTaskList');if(list){
   var sorted=openTasks.slice().sort(function(a,b){return String(a.due||'9999').localeCompare(String(b.due||'9999'));}).slice(0,3);
   list.innerHTML=sorted.length?sorted.map(function(t){var date=t.due?fd(t.due):'Без срока';return '<div class="premium-task-row"><i class="premium-task-dot"></i><span>'+esc(t.text||'Задача')+'</span><small class="premium-task-date">'+esc(date)+'</small></div>';}).join(''):'<div class="premium-task-row"><i class="premium-task-dot" style="background:#ef8618"></i><span>Пока нет открытых задач</span></div>';
- } renderApiaryCarePulse();
+ }
  renderApiaryCarePulse();
 }
 
