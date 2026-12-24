@@ -1393,6 +1393,19 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .task-meta-line{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .task-meta-pill{display:inline-flex;align-items:center;border:1px solid #72511e;background:#35230d;color:#e8c36a;border-radius:20px;padding:2px 7px;font-size:10px}
 @media(max-width:390px){.agenda-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.agenda-shell{padding:10px}.agenda-day,.agenda-empty{min-height:51px}.agenda-month-label{min-width:110px}.agenda-metric{padding:7px 3px}.agenda-metric strong{font-size:16px}}
+
+/* Form action rows must override the generic .form div column layout. */
+.form div[style*="display:flex"],
+.form .form-actions{
+ flex-direction:row!important;
+ align-items:center;
+}
+.form .form-actions{justify-content:flex-end}
+.form .form-actions>.btn{min-height:46px!important;align-self:center}
+@media(max-width:420px){
+ .form .form-actions{flex-direction:row!important;align-items:center}
+ .form .form-actions>.btn{flex:1 1 100%!important;min-height:46px!important}
+}
 </style>
 </head>
 <body>
