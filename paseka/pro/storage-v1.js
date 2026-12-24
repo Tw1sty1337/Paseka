@@ -60,19 +60,31 @@
 
   function quarantineSnapshot(snapshot) {
     if (!snapshot) return Promise.resolve(null);
-    var key = 'recovery-snapshot-' + Date.now().toString(36) + '-' + makeId('');
-    var safeCopy;
-    try { safeCopy = clone(snapshot); } catch (error) { return Promise.reject(error); }
+    var safeCopy, key;
+    try {
+      safeCopy = clone(snapshot);
+      key = 'recovery-snapshot-' + payloadChecksum(snapshot).replace(/[^a-z0-9_-]/gi, '-');
+    } catch (error) { return Promise.reject(error); }
     return openDatabase().then(function (db) {
       return new Promise(function (resolve, reject) {
         try {
           var tx = db.transaction('meta', 'readwrite');
-          tx.objectStore('meta').put({
-            key: key,
-            kind: 'corrupt-snapshot-quarantine',
-            quarantinedAt: new Date().toISOString(),
-            snapshot: safeCopy
-          });
+          var store = tx.objectStore('meta');
+          var existingRequest = store.get(key);
+          existingRequest.onsuccess = function () {
+            if (existingRequest.result &&
+                existingRequest.result.kind === 'corrupt-snapshot-quarantine') return;
+            store.put({
+              key: key,
+              kind: 'corrupt-snapshot-quarantine',
+              quarantinedAt: new Date().toISOString(),
+              snapshot: safeCopy
+            });
+          };
+          existingRequest.onerror = function () {
+            try { tx.abort(); } catch (abortError) {}
+            reject(existingRequest.error || new Error('Не удалось проверить архив восстановления'));
+          };
           tx.oncomplete = function () { resolve(key); };
           tx.onerror = function () { reject(tx.error || new Error('Не удалось сохранить повреждённый снимок в карантин')); };
           tx.onabort = function () { reject(tx.error || new Error('Сохранение снимка в карантин прервано')); };
