@@ -1597,6 +1597,9 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .sync-conflict-actions .btn{flex:1 1 150px}
 .sync-conflict-resolved{padding:0 10px 10px;color:#e4bd62;font-size:10px}
 @media(max-width:480px){.sync-conflict-versions{grid-template-columns:1fr}.sync-conflict-versions pre{max-height:130px}}
+
+.sync-conflict-card.photo-conflict{border-color:#85622b}
+.sync-conflict-card.photo-conflict summary small{color:#e8b65b}
 </style>
 </head>
 <body>
@@ -5773,17 +5776,19 @@ function renderSyncReport(){
  if(!block||!text||!window.PasekaProStorage||typeof window.PasekaProStorage.getSyncReport!=='function')return;
  window.PasekaProStorage.getSyncReport().then(function(report){
   var conflicts=report&&Array.isArray(report.conflicts)?report.conflicts:[];
+  var photoConflicts=report&&Array.isArray(report.photoConflicts)?report.photoConflicts:[];
   var resolutions=report&&report.resolutions&&typeof report.resolutions==='object'?report.resolutions:{};
   var pending=conflicts.filter(function(item,index){return !resolutions[index]&&!item.resolvedAt;}).length;
   var rejected=(report&&Array.isArray(report.rejectedOperations)?report.rejectedOperations.length:0)+
    (report&&Array.isArray(report.rejectedBaselines)?report.rejectedBaselines.length:0);
   var blocked=!!(report&&report.blocked);
-  if(!conflicts.length&&!rejected&&!blocked){block.style.display='none';return;}
+  if(!conflicts.length&&!photoConflicts.length&&!rejected&&!blocked){block.style.display='none';return;}
   block.style.display='block';
   text.textContent=(blocked?'Синхронизация остановлена. ':'')+
-   'Конфликтов: '+conflicts.length+'. Требуют выбора: '+pending+'. Отклонённых записей: '+rejected+'.';
+   'Конфликтов записей: '+conflicts.length+'. Требуют выбора: '+pending+
+   '. Конфликтов фотографий: '+photoConflicts.length+'. Отклонённых записей: '+rejected+'.';
   if(!list)return;
-  list.innerHTML=conflicts.map(function(item,index){
+  var recordHtml=conflicts.map(function(item,index){
    var resolution=resolutions[index]||null;
    var key=String(item.key||('Конфликт '+(index+1)));
    var kind=String(item.kind||'изменение');
@@ -5797,6 +5802,12 @@ function renderSyncReport(){
      '<div class="sync-conflict-actions"><button type="button" class="btn small primary" data-conflict="'+index+'" onclick="resolveSyncConflict(Number(this.dataset.conflict),\'chosen\')">Оставить применённую</button><button type="button" class="btn small" data-conflict="'+index+'" onclick="resolveSyncConflict(Number(this.dataset.conflict),\'preserved\')">Применить альтернативную</button></div>')+
    '</details>';
   }).join('');
+  var photoHtml=photoConflicts.map(function(item){
+   return '<details class="sync-conflict-card photo-conflict"><summary><span>Фото осмотра · '+esc(item.recordId)+'</span><small>Выбрана версия '+esc(item.chosenDeviceId)+'</small></summary>'+
+    '<div class="sync-conflict-resolved">Устройства: '+esc((item.devices||[]).join(', '))+' · одинаковая дата версии: '+esc(item.updatedAt||'—')+
+    '. Обе неизменяемые версии сохранены в облаке; выбранная версия применена по детерминированному правилу. Контрольные суммы: '+esc((item.checksums||[]).join(' / '))+'. Подробности — в JSON-отчёте.</div></details>';
+  }).join('');
+  list.innerHTML=recordHtml+photoHtml;
  }).catch(function(){block.style.display='none';});
 }
 function resolveSyncConflict(index,side){
