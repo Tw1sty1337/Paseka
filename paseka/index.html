@@ -1574,6 +1574,15 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .agenda-task-linked>.agenda-actions{margin:5px 0 0 2px}
 .agenda-task-linked .agenda-actions .btn,
 .agenda-inspection .agenda-actions .btn{min-height:32px;padding:6px 10px;font-size:10px}
+
+/* Calendar event types: warm, distinct markers */
+.agenda-dot.treatment{background:#e58a36}
+.agenda-dot.queen{background:#d7a0d0}
+.agenda-dot.weight{background:#d6b866}
+.agenda-dot.harvest{background:#f0a51f}
+.agenda-legend{display:flex;flex-wrap:wrap;gap:8px 13px;margin-top:12px;padding:10px 11px;border:1px solid #5a411f;border-radius:11px;background:#1d150b}
+.agenda-legend span{display:inline-flex;align-items:center;gap:5px;color:#c5ad82;font-size:10px}
+.agenda-legend .agenda-dot{flex:0 0 7px}
 </style>
 </head>
 <body>
@@ -6610,6 +6619,22 @@ function calendarTaskHtml(task){
  if(!hive)return html;
  return '<div class="agenda-task-linked">'+html+'<div class="agenda-actions"><button type="button" class="btn small" data-hive="'+esc(hive.id)+'" onclick="openHiveHistory(this.dataset.hive)">История семьи · '+esc(hive.name)+'</button></div></div>';
 }
+function calendarRecordAction(label,recordId,action){
+ return '<button type="button" class="btn small" data-record="'+esc(recordId)+'" onclick="'+action+'(this.dataset.record)">'+esc(label)+'</button>';
+}
+function calendarFamilyAction(hiveId){
+ if(!hiveId||hiveId==='all')return '';
+ var hive=(data.hives||[]).find(function(item){return item.id===hiveId;});
+ if(!hive)return '';
+ return '<button type="button" class="btn small" data-hive="'+esc(hive.id)+'" onclick="openHiveHistory(this.dataset.hive)">История семьи · '+esc(hive.name)+'</button>';
+}
+function calendarEventCard(title,details,actions){
+ var lines=(details||[]).filter(function(value){return value!==null&&value!==undefined&&String(value).trim()!=='';});
+ return '<div class="agenda-inspection"><b>'+esc(title)+'</b>'+(lines.length?lines.map(function(line){return '<div>'+esc(line)+'</div>';}).join(''):'<div>Запись сохранена</div>')+(actions&&actions.length?'<div class="agenda-actions">'+actions.join('')+'</div>':'')+'</div>';
+}
+function calendarEventSection(label,items,emptyText){
+ return '<div class="agenda-section-label">'+esc(label)+'</div>'+(items&&items.length?items.join(''):'<div class="agenda-empty-note">'+esc(emptyText)+'</div>');
+}
 function calendarPlannerHtml(){
  var year=calendarViewDate.getFullYear(),month=calendarViewDate.getMonth();
  var monthNames=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
@@ -6633,38 +6658,78 @@ function calendarPlannerHtml(){
   var taskCount=active.filter(function(t){return t.due===iso;}).length;
   var inspectionCount=(data.inspections||[]).filter(function(i){return i.date===iso;}).length;
   var healthCount=healthFollowUps.filter(function(check){return check.followUpDate===iso;}).length;
+  var treatmentCount=(data.treatments||[]).filter(function(t){return t.date===iso;}).length;
+  var queenCount=(data.queenEvents||[]).filter(function(q){return q.date===iso;}).length;
+  var weighingCount=(data.weighings||[]).filter(function(w){return w.date===iso;}).length;
+  var harvestCount=(data.harvestBatches||[]).filter(function(batch){return batch.date===iso;}).length;
   var classes='agenda-day'+(iso===calendarSelectedDate?' selected':'')+(iso===today?' today':'');
-  html+='<button type="button" class="'+classes+'" onclick="calendarSelectDate(\''+iso+'\')" aria-pressed="'+(iso===calendarSelectedDate?'true':'false')+'" aria-label="'+day+' '+monthNames[month]+', задач '+taskCount+', осмотров '+inspectionCount+', повторных проверок '+healthCount+'"><span class="day-num">'+day+'</span><span class="day-marks">';
+  html+='<button type="button" class="'+classes+'" onclick="calendarSelectDate(\''+iso+'\')" aria-pressed="'+(iso===calendarSelectedDate?'true':'false')+'" aria-label="'+day+' '+monthNames[month]+', задач '+taskCount+', осмотров '+inspectionCount+', повторных проверок '+healthCount+', обработок '+treatmentCount+', событий маток '+queenCount+', взвешиваний '+weighingCount+', партий медосбора '+harvestCount+'"><span class="day-num">'+day+'</span><span class="day-marks">';
   if(taskCount)html+='<i class="agenda-dot" title="Задачи"></i>';
   if(inspectionCount)html+='<i class="agenda-dot inspect" title="Осмотры"></i>';
   if(healthCount)html+='<i class="agenda-dot health" title="Повторный контроль здоровья"></i>';
+  if(treatmentCount)html+='<i class="agenda-dot treatment" title="Обработки"></i>';
+  if(queenCount)html+='<i class="agenda-dot queen" title="События маток"></i>';
+  if(weighingCount)html+='<i class="agenda-dot weight" title="Взвешивания"></i>';
+  if(harvestCount)html+='<i class="agenda-dot harvest" title="Медосбор"></i>';
   html+='</span>'+(iso===today?'<span class="day-today">СЕГОДНЯ</span>':'')+'</button>';
  }
  html+='</div>';
  var selected=calendarSelectedDate,selectedDate=calendarValidISO(selected)||new Date(year,month,1);
+ var hiveNames={};(data.hives||[]).forEach(function(h){hiveNames[h.id]=h.name;});
  var selectedTasks=(data.tasks||[]).filter(function(t){return t.due===selected;}).sort(function(a,b){return (a.done===b.done?0:a.done?1:-1);});
  var selectedInspections=(data.inspections||[]).filter(function(i){return i.date===selected;}).sort(function(a,b){return String(a.hiveId).localeCompare(String(b.hiveId));});
  var selectedHealthFollowUps=healthFollowUps.filter(function(c){return c.followUpDate===selected;}).sort(function(a,b){return String(a.hiveId).localeCompare(String(b.hiveId));});
+ var selectedTreatments=(data.treatments||[]).filter(function(t){return t.date===selected;}).sort(function(a,b){return String(a.hiveId).localeCompare(String(b.hiveId));});
+ var selectedQueenEvents=(data.queenEvents||[]).filter(function(q){return q.date===selected;}).sort(function(a,b){return String(a.hiveId).localeCompare(String(b.hiveId));});
+ var selectedWeighings=(data.weighings||[]).filter(function(w){return w.date===selected;}).sort(function(a,b){return String(a.hiveId).localeCompare(String(b.hiveId));});
+ var selectedHarvestBatches=(data.harvestBatches||[]).filter(function(batch){return batch.date===selected;}).sort(function(a,b){return String(a.code||'').localeCompare(String(b.code||''));});
  html+='<div class="agenda-detail"><div class="agenda-detail-head"><h4>'+selectedDate.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</h4><button type="button" class="btn small primary" onclick="calendarOpenTask()">+ Задача</button></div>';
- html+='<div class="agenda-section-label">Задачи</div>';
- html+=selectedTasks.length?selectedTasks.map(calendarTaskHtml).join(''):'<div class="agenda-empty-note">На эту дату задач нет.</div>';
- html+='<div class="agenda-section-label">Осмотры ульев</div>';
- if(selectedInspections.length){
-  var hiveNames={};(data.hives||[]).forEach(function(h){hiveNames[h.id]=h.name;});
-  selectedInspections.forEach(function(i){
-   var notes=[i.framesBees!==undefined?'Пчёлы: '+i.framesBees+' рам.':'',i.framesBrood!==undefined?'Расплод: '+i.framesBrood+' рам.':'',i.honeyKg!==undefined?'Мёд: '+i.honeyKg+' кг':'',i.queen?'Матка: '+i.queen:'',i.health?'Состояние: '+i.health:''].filter(Boolean);
-   html+='<div class="agenda-inspection"><b>'+esc(hiveNames[i.hiveId]||'Улей')+'</b><div>'+esc(notes.join(' · ')||'Осмотр записан')+'</div>'+(i.notes?'<div style="color:#bca77f;margin-top:3px">'+esc(i.notes)+'</div>':'')+'<div class="agenda-actions"><button type="button" class="btn small" data-inspection="'+esc(i.id)+'" onclick="showTab(\'inspections\');openInspectionModal(this.dataset.inspection)">Открыть осмотр</button>'+(i.hiveId&&hiveNames[i.hiveId]?'<button type="button" class="btn small" data-hive="'+esc(i.hiveId)+'" onclick="openHiveHistory(this.dataset.hive)">История семьи</button>':'')+'</div>'+'</div>';
-  });
- }else html+='<div class="agenda-empty-note">На эту дату осмотров нет.</div>';
- html+='<div class="agenda-section-label">Повторный контроль здоровья</div>';
- if(selectedHealthFollowUps.length){
-  var healthHiveNames={};(data.hives||[]).forEach(function(h){healthHiveNames[h.id]=h.name;});
-  selectedHealthFollowUps.forEach(function(check){
-   html+='<div class="agenda-inspection"><b>🩺 '+esc(healthHiveNames[check.hiveId]||'Улей')+'</b><div>Повторный контроль по проверке от '+fd(check.date)+' · '+esc(check.assessment||'Без оценки')+'</div>'+(check.action?'<div>'+esc(check.action)+'</div>':'')+'<div class="agenda-actions"><button type="button" class="btn small" onclick="showTab(\'health\');openHealthCheckModal(\''+check.id+'\')">Открыть проверку</button>'+(healthHiveNames[check.hiveId]?'<button type="button" class="btn small" data-hive="'+esc(check.hiveId)+'" onclick="openHiveHistory(this.dataset.hive)">История семьи</button>':'')+'</div></div>';
-  });
- }else html+='<div class="agenda-empty-note">Повторных проверок на эту дату нет.</div>';
- html+='<div style="font-size:10px;color:#b99b64;margin-top:9px">Отметки: жёлтая — задача · оранжевая — осмотр · красно-оранжевая — открытый повторный контроль.</div>';
- html+='<div class="agenda-actions"><button type="button" class="btn small" onclick="showTab(\'inspections\')">Открыть журнал осмотров</button><button type="button" class="btn small" onclick="showTab(\'tasks\')">Все задачи</button></div>';
+ html+=calendarEventSection('Задачи',selectedTasks.map(calendarTaskHtml),'На эту дату задач нет.');
+ var inspectionCards=[];
+ selectedInspections.forEach(function(i){
+  var notes=[i.framesBees!==undefined?'Пчёлы: '+i.framesBees+' рам.':'',i.framesBrood!==undefined?'Расплод: '+i.framesBrood+' рам.':'',i.honeyKg!==undefined?'Мёд: '+i.honeyKg+' кг':'',i.queen?'Матка: '+i.queen:'',i.health?'Состояние: '+i.health:'',i.weightKg!==null&&i.weightKg!==undefined&&i.weightKg!==''?'Вес: '+fmtNum(i.weightKg,1)+' кг':''].filter(Boolean);
+  var actions=[calendarRecordAction('Открыть осмотр',i.id,"showTab('inspections');openInspectionModal"),calendarFamilyAction(i.hiveId)];
+  inspectionCards.push(calendarEventCard(hiveNames[i.hiveId]||'Улей',notes.concat(i.notes?[i.notes]:[]),actions));
+ });
+ html+=calendarEventSection('Осмотры ульев',inspectionCards,'На эту дату осмотров нет.');
+ var healthCards=[];
+ selectedHealthFollowUps.forEach(function(check){
+  var actions=[calendarRecordAction('Открыть проверку',check.id,"showTab('health');openHealthCheckModal"),calendarFamilyAction(check.hiveId)];
+  healthCards.push(calendarEventCard('🩺 '+(hiveNames[check.hiveId]||'Улей'),['Повторный контроль по проверке от '+fd(check.date),check.assessment||'Без оценки',check.action||''],actions));
+ });
+ html+=calendarEventSection('Повторный контроль здоровья',healthCards,'Повторных проверок на эту дату нет.');
+ var treatmentCards=[];
+ selectedTreatments.forEach(function(t){
+  var allApiary=t.hiveId==='all'||!t.hiveId;
+  var details=[allApiary?'Вся пасека':(hiveNames[t.hiveId]||'Удалённый улей'),t.drug||'Препарат не указан',t.method||'',(Number(t.before)||Number(t.after))?'До: '+(Number(t.before)||0)+' · после: '+(Number(t.after)||0):'',t.notes||''];
+  var actions=[calendarRecordAction('Изменить обработку',t.id,"showTab('treatments');openTreatmentModal")];
+  if(!allApiary)actions.push(calendarFamilyAction(t.hiveId));
+  treatmentCards.push(calendarEventCard('🛡 Обработка',details,actions));
+ });
+ html+=calendarEventSection('Обработки',treatmentCards,'На эту дату обработок нет.');
+ var queenCards=[];
+ selectedQueenEvents.forEach(function(q){
+  var details=[hiveNames[q.hiveId]||'Удалённый улей',q.type||'Событие матки',q.queenYear?'Год матки: '+q.queenYear:'',q.breed?'Порода: '+q.breed:'',q.origin||'',q.notes||''];
+  var actions=[calendarRecordAction('Изменить событие',q.id,"showTab('queens');openQueenEventModal"),calendarFamilyAction(q.hiveId)];
+  queenCards.push(calendarEventCard('👑 Событие матки',details,actions));
+ });
+ html+=calendarEventSection('События маток',queenCards,'Событий маток на эту дату нет.');
+ var weighingCards=[];
+ selectedWeighings.forEach(function(w){
+  var details=[hiveNames[w.hiveId]||'Удалённый улей',fmtNum(w.weightKg,1)+' кг',w.note||''];
+  weighingCards.push(calendarEventCard('⚖ Взвешивание',details,[calendarFamilyAction(w.hiveId)]));
+ });
+ html+=calendarEventSection('Взвешивания',weighingCards,'На эту дату взвешиваний нет.');
+ var harvestCards=[];
+ selectedHarvestBatches.forEach(function(batch){
+  var net=harvestNetKg(batch);
+  var details=[batch.code||'Партия медосбора',hiveNames[batch.hiveId]||(batch.hiveId?'Удалённый улей':'Вся пасека'),batch.source||'Источник не указан','Чистый вес: '+fmtNum(net,2)+' кг',batch.quality&&batch.quality!=='Не оценивалось'?'Качество: '+batch.quality:'',batch.notes||''];
+  var actions=[calendarRecordAction('Открыть партию',batch.id,"showTab('harvest');openHarvestBatchModal"),calendarFamilyAction(batch.hiveId)];
+  harvestCards.push(calendarEventCard('🍯 Медосбор',details,actions));
+ });
+ html+=calendarEventSection('Медосбор и партии',harvestCards,'Партий медосбора на эту дату нет.');
+ html+='<div class="agenda-actions"><button type="button" class="btn small" onclick="showTab(\'inspections\')">Журнал осмотров</button><button type="button" class="btn small" onclick="showTab(\'treatments\')">Журнал обработок</button><button type="button" class="btn small" onclick="showTab(\'queens\')">История маток</button><button type="button" class="btn small" onclick="showTab(\'harvest\')">Партии мёда</button></div>';
+ html+='<div class="agenda-legend"><span><i class="agenda-dot"></i> Задачи</span><span><i class="agenda-dot inspect"></i> Осмотры</span><span><i class="agenda-dot health"></i> Контроль</span><span><i class="agenda-dot treatment"></i> Обработки</span><span><i class="agenda-dot queen"></i> Матки</span><span><i class="agenda-dot weight"></i> Вес</span><span><i class="agenda-dot harvest"></i> Медосбор</span></div>';
  var notificationState=typeof Notification==='undefined'?'недоступны в этом браузере':Notification.permission==='granted'?'включены':Notification.permission==='denied'?'запрещены браузером':'не включены';
  html+='<div class="agenda-notice"><span>🔔 Напоминания браузера: '+notificationState+'. Они срабатывают, пока приложение открыто.</span>'+(typeof Notification!=='undefined'&&Notification.permission!=='granted'&&Notification.permission!=='denied'?'<button type="button" onclick="enableCalendarNotifications()">Включить</button>':'')+'</div>';
  html+='</div></div>';
