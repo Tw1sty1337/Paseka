@@ -1497,6 +1497,17 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .season-plan-empty{border:1px dashed #685027;border-radius:12px;padding:12px;color:#c4ae83;font-size:11px;line-height:1.5}
 .season-plan-foot{margin-top:11px;color:#99845e;font-size:10px;line-height:1.45}
 @media(max-width:480px){.season-plan{padding:12px}.season-plan-work{align-items:flex-start}.season-plan-work .btn{padding:6px 7px}.season-family-action{align-items:flex-start}.season-family-action .btn{font-size:9px}}
+
+/* Compact primary navigation: 8 top-level sections and contextual sub-navigation. */
+.app-sidebar nav button{min-height:44px}
+.app-sidebar nav button .lb{white-space:nowrap}
+.premium-bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.premium-bottom-nav button{min-width:0;font-size:9px!important}
+@media(max-width:390px){
+ .premium-bottom-nav{gap:1px!important;padding-left:5px!important;padding-right:5px!important}
+ .premium-bottom-nav button{font-size:8px!important;padding-left:1px!important;padding-right:1px!important}
+ .premium-bottom-nav button span:first-child{font-size:17px!important}
+}
 </style>
 </head>
 <body>
@@ -1511,33 +1522,21 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 </div>
 <div class="header-actions"><div class="header-badge" title="Все данные хранятся на устройстве"><span class="dot"></span>офлайн</div><button class="header-settings" type="button" onclick="showTab('data')" aria-label="Настройки и данные">⚙</button></div>
 </header>
-<nav>
+<nav aria-label="Основные разделы">
 <button onclick="showTab('home')" class="active" id="nav-home"><span class="ic">🏡</span><span class="lb">Главная</span></button>
+<button onclick="showTab('hives')" id="nav-hives"><span class="ic">📋</span><span class="lb">Ульи</span></button>
 <button onclick="showTab('work')" id="nav-work"><span class="ic">▦</span><span class="lb">Работа</span></button>
-<button onclick="showTab('hives')" class="active" id="nav-hives"><span class="ic">📋</span><span class="lb">Ульи</span></button>
-<button onclick="showTab('inspections')" id="nav-inspections"><span class="ic">🔍</span><span class="lb">Осмотры</span></button>
-<button onclick="showTab('treatments')" id="nav-treatments"><span class="ic">🛡</span><span class="lb">Обработки</span></button>
-<button onclick="showTab('health')" id="nav-health"><span class="ic">🩺</span><span class="lb">Здоровье</span></button>
-<button onclick="showTab('harvest')" id="nav-harvest"><span class="ic">🍯</span><span class="lb">Медосбор</span></button>
-<button onclick="showTab('packaging')" id="nav-packaging"><span class="ic">🫙</span><span class="lb">Фасовка</span></button>
+<button onclick="showTab('harvest')" id="nav-harvest"><span class="ic">🍯</span><span class="lb">Производство</span></button>
 <button onclick="showTab('analytics')" id="nav-analytics"><span class="ic">📈</span><span class="lb">Аналитика</span></button>
-<button onclick="showTab('queens')" id="nav-queens"><span class="ic">👑</span><span class="lb">Матководство</span></button>
-<button onclick="showTab('stock')" id="nav-stock"><span class="ic">📦</span><span class="lb">Склад</span></button>
-<button onclick="showTab('compare')" id="nav-compare"><span class="ic">📊</span><span class="lb">Сравнение</span></button>
-<button onclick="showTab('calendar')" id="nav-calendar"><span class="ic">🗓</span><span class="lb">Календарь</span></button>
-<button onclick="showTab('tasks')" id="nav-tasks"><span class="ic">✓</span><span class="lb">Задачи</span></button>
-<button onclick="showTab('season')" id="nav-season"><span class="ic">❄️</span><span class="lb">Сезон</span></button>
 <button onclick="showTab('fin')" id="nav-fin"><span class="ic">💰</span><span class="lb">Финансы</span></button>
-<button onclick="showTab('sales')" id="nav-sales"><span class="ic">💵</span><span class="lb">Продажи</span></button>
-<button onclick="showTab('clients')" id="nav-clients"><span class="ic">👥</span><span class="lb">Покупатели</span></button>
-<button onclick="showTab('expenses')" id="nav-expenses"><span class="ic">🧾</span><span class="lb">Расходы</span></button>
 <button onclick="showTab('dream')" id="nav-dream"><span class="ic">🎯</span><span class="lb">Мой путь</span></button>
 <button onclick="showTab('data')" id="nav-data"><span class="ic">💾</span><span class="lb">Данные</span></button>
-</nav>
+</nav></nav>
 <div class="premium-bottom-nav" id="premiumBottomNav">
  <button class="active" data-tab="home" onclick="showTab('home')"><span>⌂</span>Главная</button>
  <button data-tab="hives" onclick="showTab('hives')"><span>🏡</span>Ульи</button>
  <button data-tab="work" onclick="showTab('work')"><span>▤</span>Работа</button>
+ <button data-tab="analytics" onclick="showTab('analytics')"><span>📈</span>Аналитика</button>
  <button data-tab="fin" onclick="showTab('fin')"><span>▣</span>Финансы</button>
  <button data-tab="dream" onclick="showTab('dream')"><span>🎯</span>Мечта</button>
 </div>
@@ -2686,13 +2685,27 @@ function mountPremiumWorkspaces(){
  data:['⚙️','СИСТЕМА','Настройки','Резервные копии, перенос данных и управление приложением.']
  };
  var groups={
- work:['work','calendar','tasks','inspections','treatments','health','harvest','analytics','queens','stock','season'],
- hives:['hives','inspections','treatments','queens'],inspections:['hives','inspections','treatments','queens'],treatments:['hives','inspections','treatments','health','queens'],health:['hives','health','inspections','treatments','queens'],harvest:['harvest','packaging','analytics','sales','season','stock'],packaging:['packaging','harvest','sales','stock'],analytics:['analytics','harvest','compare','season'],queens:['hives','queens','inspections','treatments'],stock:['work','stock','hives','fin'],
- compare:['compare','season','fin'],calendar:['calendar','tasks','season'],tasks:['calendar','tasks','season'],season:['calendar','tasks','season'],
- fin:['fin','sales','expenses','clients'],sales:['fin','sales','expenses','clients'],expenses:['fin','sales','expenses','clients'],clients:['fin','sales','expenses','clients'],
- dream:['dream','hives','season'],data:['data','dream']
+ work:['work','calendar','tasks','inspections','treatments','health','queens','stock'],
+ hives:['hives','inspections','health','queens'],
+ inspections:['work','calendar','tasks','inspections','treatments','health','queens'],
+ treatments:['work','calendar','tasks','inspections','treatments','health','queens'],
+ health:['work','calendar','tasks','inspections','treatments','health','queens'],
+ queens:['work','calendar','tasks','inspections','treatments','health','queens'],
+ stock:['work','calendar','tasks','stock'],
+ calendar:['work','calendar','tasks','inspections'],
+ tasks:['work','calendar','tasks','inspections'],
+ harvest:['harvest','packaging'],
+ packaging:['harvest','packaging'],
+ analytics:['analytics','compare','season'],
+ compare:['analytics','compare','season'],
+ season:['analytics','compare','season'],
+ fin:['fin','sales','expenses','clients'],
+ sales:['fin','sales','expenses','clients'],
+ expenses:['fin','sales','expenses','clients'],
+ clients:['fin','sales','expenses','clients'],
+ dream:['dream'],data:['data']
  };
- var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',health:'Здоровье',harvest:'Медосбор',packaging:'Фасовка',analytics:'Аналитика',queens:'Матководство',stock:'Склад',compare:'Сравнение',calendar:'Календарь',tasks:'Задачи',season:'Сезон',fin:'Финансы',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
+ var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',health:'Здоровье',harvest:'Медосбор',packaging:'Фасовка',analytics:'Медосбор и аналитика',queens:'Матководство',stock:'Склад',compare:'Сравнение семей',calendar:'Календарь',tasks:'Задачи',season:'Итоги сезона',fin:'Обзор',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
  ids.forEach(function(id){
   var page=document.getElementById('page-'+id);if(!page)return;main.appendChild(page);
   if(id==='home')return;
@@ -2722,8 +2735,12 @@ function showTab(tab){
 document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('active');});
 document.getElementById('page-'+tab).classList.add('active');
 document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active');});
-var navBtn=document.getElementById('nav-'+tab);if(navBtn)navBtn.classList.add('active');
-var dockTab=tab;if(['calendar','tasks','inspections','treatments','health','harvest','packaging','analytics','queens','stock','season'].indexOf(tab)>=0)dockTab='work';if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
+var navGroup={calendar:'work',tasks:'work',inspections:'work',treatments:'work',health:'work',queens:'work',stock:'work',packaging:'harvest',compare:'analytics',season:'analytics',sales:'fin',expenses:'fin',clients:'fin'};
+var navBtn=document.getElementById('nav-'+(navGroup[tab]||tab));if(navBtn)navBtn.classList.add('active');
+var dockTab=tab;
+if(['calendar','tasks','inspections','treatments','health','queens','stock','harvest','packaging'].indexOf(tab)>=0)dockTab='work';
+if(['analytics','compare','season'].indexOf(tab)>=0)dockTab='analytics';
+if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
 document.querySelectorAll('.workspace-subnav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===tab);});
 if(tab==='home')renderDashboard();
 if(tab==='work')renderWorkHub();
