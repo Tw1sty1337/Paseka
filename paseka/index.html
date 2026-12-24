@@ -5905,11 +5905,11 @@ async function downloadRecoverySnapshot(key){
  if(!storage||typeof storage.getRecoverySnapshot!=='function'){toast('Архив восстановления недоступен');return;}
  try{
   var snapshot=await storage.getRecoverySnapshot(key);
-  if(!snapshot||!snapshot.payload||!Array.isArray(snapshot.payload.hives)||!Array.isArray(snapshot.payload.inspections))throw new Error('В архиве нет совместимых данных');
+  if(!snapshot||!snapshot.payload||typeof snapshot.payload!=='object')throw new Error('В архиве нет читаемого payload');
   var recovered=JSON.parse(JSON.stringify(snapshot.payload));
   try{
    var db=await idbOpen();
-   if(db){
+   if(db&&Array.isArray(recovered.inspections)){
     for(var i=0;i<recovered.inspections.length;i++){
      var inspection=recovered.inspections[i];
      if(!inspection||!inspection.id)continue;
@@ -5918,12 +5918,19 @@ async function downloadRecoverySnapshot(key){
     }
    }
   }catch(photoError){}
-  var blob=new Blob([JSON.stringify(recovered,null,2)],{type:'application/json;charset=utf-8'});
+  var importerCompatible=Array.isArray(recovered.hives)&&Array.isArray(recovered.inspections);
+  var output=importerCompatible?recovered:{
+   recoveryArchiveVersion:1,
+   exportedAt:new Date().toISOString(),
+   note:'Это исходный карантинный snapshot. Структура payload не прошла проверку стандартного импорта; не импортируйте его напрямую без ручной проверки.',
+   snapshot:snapshot
+  };
+  var blob=new Blob([JSON.stringify(output,null,2)],{type:'application/json;charset=utf-8'});
   var url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='paseka-recovery-'+localISO(new Date())+'.json';
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(url);},1000);
-  toast('Копия восстановления скачана. Проверь её перед импортом');
+  toast(importerCompatible?'Копия восстановления скачана. Проверь её перед импортом':'Повреждённый архив скачан для ручного восстановления');
  }catch(error){toast(error&&error.message?error.message:'Не удалось скачать архив восстановления');}
 }
 function renderStorageInfo(){
