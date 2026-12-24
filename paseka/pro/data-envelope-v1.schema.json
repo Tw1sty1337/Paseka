@@ -146,6 +146,12 @@
           "items": {
             "type": "object"
           }
+        },
+        "bloomRecords": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
         }
       },
       "additionalProperties": true
