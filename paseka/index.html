@@ -6033,6 +6033,48 @@ async function undoImport(){
  }
 }
 
+function renderStorageRecoveryActions(){
+ var host=document.getElementById('storageRecoveryActions');if(!host)return;
+ var storage=window.PasekaProStorage;
+ if(!storage||typeof storage.listRecoverySnapshots!=='function'){host.innerHTML='';return;}
+ storage.listRecoverySnapshots().then(function(items){
+  if(!items||!items.length){host.innerHTML='';return;}
+  var status=storage.getStatus&&storage.getStatus();
+  host.innerHTML='<div class="storage-recovery-panel"><div class="storage-recovery-head"><div><b>Архив восстановления</b><p>Обнаружена сохранённая копия снимка IndexedDB. Сначала скачай её и сохрани отдельно, затем проверь данные перед импортом.</p></div><span>'+items.length+'</span></div>'+
+   (status&&status.recoveryRequired?'<div class="storage-recovery-warning">Запись в IndexedDB временно приостановлена, чтобы не перезаписать повреждённую копию. Изменения в основном локальном хранилище продолжают сохраняться.</div>':'')+
+   items.map(function(item){
+    var counts=item.counts||{};
+    return '<div class="storage-recovery-row"><div><b>Копия от '+esc(item.quarantinedAt?new Date(item.quarantinedAt).toLocaleString('ru-RU'):'время неизвестно')+'</b><small>Ревизия '+Number(item.revision||0)+' · семей '+Number(counts.hives||0)+' · осмотров '+Number(counts.inspections||0)+' · медоносов '+Number(counts.bloomRecords||0)+'</small></div><button type="button" class="btn small primary" data-recovery="'+esc(item.key)+'" onclick="downloadRecoverySnapshot(this.dataset.recovery)">Скачать копию</button></div>';
+   }).join('')+
+   '<div class="storage-recovery-foot">После скачивания создай обычный бэкап текущих данных. Затем при необходимости используй «Импорт JSON» и проверь фото/записи. Архив в IndexedDB автоматически не удаляется.</div></div>';
+ }).catch(function(){host.innerHTML='<div class="storage-recovery-warning">Не удалось прочитать архив восстановления. Не очищай данные браузера.</div>';});
+}
+async function downloadRecoverySnapshot(key){
+ var storage=window.PasekaProStorage;
+ if(!storage||typeof storage.getRecoverySnapshot!=='function'){toast('Архив восстановления недоступен');return;}
+ try{
+  var snapshot=await storage.getRecoverySnapshot(key);
+  if(!snapshot||!snapshot.payload||!Array.isArray(snapshot.payload.hives)||!Array.isArray(snapshot.payload.inspections))throw new Error('В архиве нет совместимых данных');
+  var recovered=JSON.parse(JSON.stringify(snapshot.payload));
+  try{
+   var db=await idbOpen();
+   if(db){
+    for(var i=0;i<recovered.inspections.length;i++){
+     var inspection=recovered.inspections[i];
+     if(!inspection||!inspection.id)continue;
+     var photos=await idbGetPhotos(inspection.id);
+     if(photos&&photos.length)inspection.photos=photos;
+    }
+   }
+  }catch(photoError){}
+  var blob=new Blob([JSON.stringify(recovered,null,2)],{type:'application/json;charset=utf-8'});
+  var url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='paseka-recovery-'+localISO(new Date())+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  toast('Копия восстановления скачана. Проверь её перед импортом');
+ }catch(error){toast(error&&error.message?error.message:'Не удалось скачать архив восстановления');}
+}
 function renderStorageInfo(){
  var el=document.getElementById('storageInfo');if(!el)return;
  function paint(usage){
