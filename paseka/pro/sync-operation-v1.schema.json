@@ -75,7 +75,6 @@
                   "clients",
                   "honeyOut",
                   "queenEvents",
-                  "queenEvents",
                   "stockItems",
                   "stockMoves",
                   "healthChecks",
@@ -124,6 +123,14 @@
                   "weighings",
                   "clients",
                   "honeyOut",
+                  "queenEvents",
+                  "stockItems",
+                  "stockMoves",
+                  "healthChecks",
+                  "harvestBatches",
+                  "packagingFormats",
+                  "packagingRuns",
+                  "packagingOuts",
                   "bloomRecords"
                 ]
               },
