@@ -1434,6 +1434,36 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
  #insForm .form-actions{flex-direction:column!important;align-items:stretch!important}
  #insForm .form-actions>.btn{flex:0 0 auto!important;width:100%!important}
 }
+
+/* Apiary care pulse */
+.care-pulse{position:relative;overflow:hidden;margin:14px 0 16px;padding:17px;border:1px solid rgba(199,143,43,.46);border-radius:20px;background:linear-gradient(145deg,#23190b,#17110a 68%);box-shadow:0 12px 30px rgba(0,0,0,.22);color:#f1dfbb}
+.care-pulse:before{content:'';position:absolute;right:-58px;top:-82px;width:190px;height:190px;border-radius:50%;border:1px solid rgba(238,184,76,.16);box-shadow:0 0 0 18px rgba(238,184,76,.025),0 0 0 38px rgba(238,184,76,.02);pointer-events:none}
+.care-pulse-head{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.care-pulse-title{margin:0;color:#f2c75f;font-size:16px;font-weight:850;letter-spacing:-.02em}
+.care-pulse-sub{margin:4px 0 0;color:#bda980;font-size:11px;line-height:1.45}
+.care-pulse-count{flex:0 0 auto;border:1px solid #78531c;border-radius:12px;padding:7px 10px;background:#31210d;text-align:center}
+.care-pulse-count b{display:block;color:#ffca55;font-size:19px;line-height:1.1}
+.care-pulse-count span{display:block;color:#c5a66e;font-size:9px;margin-top:3px}
+.care-pulse-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:11px}
+.care-pulse-stat{min-width:0;border:1px solid #55401e;background:rgba(10,8,5,.25);border-radius:11px;padding:8px 9px}
+.care-pulse-stat b{display:block;color:#edc05a;font-size:16px;font-variant-numeric:tabular-nums}
+.care-pulse-stat span{display:block;color:#b9a47f;font-size:10px;line-height:1.3;margin-top:2px}
+.care-pulse-list{display:grid;gap:8px}
+.care-pulse-row{position:relative;padding:11px 12px;border:1px solid #5e451f;border-radius:13px;background:rgba(8,7,5,.28)}
+.care-pulse-row.critical{border-left:3px solid #d76a3b}
+.care-pulse-row.warning{border-left:3px solid #d99a2b}
+.care-pulse-row.routine{border-left:3px solid #b98a43}
+.care-pulse-row-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.care-pulse-row-head b{color:#f3dfb6;font-size:13px}
+.care-pulse-level{flex:0 0 auto;border:1px solid #73531e;border-radius:20px;padding:3px 7px;color:#e9bd58;font-size:9px;font-weight:800}
+.care-pulse-row.critical .care-pulse-level{border-color:#8b492e;color:#f19a6e}
+.care-pulse-reason{font-size:11px;line-height:1.5;color:#d1bd98;margin:3px 0}
+.care-pulse-reason:before{content:'•';color:#e4ad42;margin-right:6px}
+.care-pulse-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.care-pulse-actions .btn{min-height:34px;padding:7px 10px;font-size:10px}
+.care-pulse-empty{padding:14px;border:1px dashed #6a5126;border-radius:12px;color:#d6c5a4;background:rgba(8,7,5,.22);font-size:12px;line-height:1.55}
+.care-pulse-foot{margin-top:10px;color:#98835e;font-size:10px;line-height:1.45}
+@media(max-width:480px){.care-pulse{padding:13px}.care-pulse-stats{gap:5px}.care-pulse-stat{padding:7px 5px}.care-pulse-stat b{font-size:14px}.care-pulse-stat span{font-size:9px}.care-pulse-row-head{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -1490,6 +1520,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
  <button class="premium-metric" onclick="showTab('sales')"><span class="premium-metric-icon">₽</span><span class="premium-metric-value" id="dashRevenue">—</span><span class="premium-metric-label">Выручка</span><span class="premium-metric-note">По журналу продаж</span></button>
  <button class="premium-metric" onclick="showTab('tasks')"><span class="premium-metric-icon">✓</span><span class="premium-metric-value" id="dashTasks">—</span><span class="premium-metric-label">Открытых задач</span><span class="premium-metric-note">Нажми, чтобы открыть</span></button>
 </div>
+<div id="apiaryCarePulse"></div>
 <button class="premium-dream" onclick="showTab('dream')">
  <span class="premium-dream-icon">🎯</span><span class="premium-dream-copy"><b>Мой путь к мечте</b><small>Собственная пасека · прогресс по реальным данным</small><span class="premium-progress"><i id="dashDreamFill"></i></span><small id="dashDreamText">—</small></span><span class="premium-dream-arrow">↗</span>
 </button>
@@ -2454,6 +2485,112 @@ function save(){
 }
 function updateLastInspections(){var map={};data.inspections.forEach(function(i){if(!map[i.hiveId]||i.date>map[i.hiveId])map[i.hiveId]=i.date;});data.hives.forEach(function(h){h.lastInspection=map[h.id]||null;});}
 
+function careDaysBetween(olderIso,newerIso){
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(olderIso||''))||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(newerIso||'')))return null;
+ var a=olderIso.split('-').map(Number),b=newerIso.split('-').map(Number);
+ return Math.floor((Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2]))/86400000);
+}
+function buildApiaryCareSummary(){
+ var today=todayISO(),weekEnd=new Date();weekEnd.setDate(weekEnd.getDate()+7);var weekEndIso=localISO(weekEnd);
+ var month=new Date().getMonth()+1,season=month>=4&&month<=10;
+ var rows=[],critical=0,watch=0,routine=0;
+ (data.hives||[]).filter(function(h){return h.archived!==true;}).forEach(function(h){
+  var reasons=[],priority=0;
+  var inspections=(data.inspections||[]).filter(function(i){return i.hiveId===h.id&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(i.date||''));}).sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+  var lastInspection=inspections[0]||null;
+  var checks=(data.healthChecks||[]).filter(function(c){return c.hiveId===h.id&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(c.date||''));}).sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+  var latestCheck=checks[0]||null;
+  var unresolvedChecks=checks.filter(function(check){
+   if(!check.followUpDate||check.followUpDate>weekEndIso)return false;
+   var resolved=checks.some(function(other){return other.id!==check.id&&other.date>check.date&&other.date>=check.followUpDate;});
+   return !resolved;
+  }).sort(function(a,b){return String(a.followUpDate).localeCompare(String(b.followUpDate));});
+  var nextCheck=unresolvedChecks[0]||null;
+  if(nextCheck&&nextCheck.followUpDate<=today){
+   var late=careDaysBetween(nextCheck.followUpDate,today)||0;
+   reasons.push({level:'critical',text:late>0?'Повторный контроль просрочен на '+late+' дн. (срок '+fd(nextCheck.followUpDate)+')':'Повторный контроль назначен на сегодня',source:'health',recordId:nextCheck.id,date:nextCheck.followUpDate});
+   priority=Math.max(priority,3);
+  }else if(nextCheck){
+   reasons.push({level:'warning',text:'Повторный контроль запланирован на '+fd(nextCheck.followUpDate),source:'health',recordId:nextCheck.id,date:nextCheck.followUpDate});
+   priority=Math.max(priority,2);
+  }
+  if(latestCheck&&latestCheck.assessment&&latestCheck.assessment!=='Без замечаний'&&latestCheck.assessment!=='Не оценивалась'){
+   var healthPriority=latestCheck.assessment==='Плохо'?3:2;
+   reasons.push({level:healthPriority===3?'critical':'warning',text:'В последней проверке здоровья отмечено: '+latestCheck.assessment+' ('+fd(latestCheck.date)+')',source:'health',recordId:latestCheck.id,date:latestCheck.date});
+   priority=Math.max(priority,healthPriority);
+  }
+  if(lastInspection){
+   if(lastInspection.health&&lastInspection.health!=='Хорошо'){
+    var poor=lastInspection.health==='Плохо';
+    reasons.push({level:poor?'critical':'warning',text:'В последнем осмотре состояние отмечено как «'+lastInspection.health+'» ('+fd(lastInspection.date)+')',source:'inspection',recordId:lastInspection.id,date:lastInspection.date});
+    priority=Math.max(priority,poor?3:2);
+   }
+   if(lastInspection.queen==='Нет'){
+    reasons.push({level:'critical',text:'В последнем осмотре матка отмечена как отсутствующая ('+fd(lastInspection.date)+')',source:'inspection',recordId:lastInspection.id,date:lastInspection.date});
+    priority=Math.max(priority,3);
+   }else if(lastInspection.queen==='Маточники'){
+    reasons.push({level:'warning',text:'В последнем осмотре отмечены маточники ('+fd(lastInspection.date)+')',source:'inspection',recordId:lastInspection.id,date:lastInspection.date});
+    priority=Math.max(priority,2);
+   }
+   if(lastInspection.swarm==='Маточники'||lastInspection.swarm==='Был рой'){
+    reasons.push({level:'warning',text:'В последнем осмотре отмечено: '+lastInspection.swarm+' ('+fd(lastInspection.date)+')',source:'inspection',recordId:lastInspection.id,date:lastInspection.date});
+    priority=Math.max(priority,2);
+   }
+  }
+  if(season){
+   if(!lastInspection){
+    reasons.push({level:'routine',text:'В журнале пока нет записей об осмотре',source:'inspection',recordId:null,date:''});
+    priority=Math.max(priority,1);
+   }else{
+    var days=careDaysBetween(lastInspection.date,today);
+    if(days!==null&&days>INSPECT_DAYS){
+     reasons.push({level:'routine',text:'Последняя запись об осмотре '+days+' дн. назад (ориентир приложения — '+INSPECT_DAYS+' дн.)',source:'inspection',recordId:lastInspection.id,date:lastInspection.date});
+     priority=Math.max(priority,1);
+    }
+   }
+  }
+  if(reasons.length){
+   rows.push({hive:h,reasons:reasons,priority:priority,lastInspection:lastInspection});
+   if(priority===3)critical++;else if(priority===2)watch++;else routine++;
+  }
+ });
+ rows.sort(function(a,b){return b.priority-a.priority||String(a.hive.name||'').localeCompare(String(b.hive.name||''),'ru');});
+ return {rows:rows,critical:critical,watch:watch,routine:routine,totalHives:(data.hives||[]).filter(function(h){return h.archived!==true;}).length,season:season};
+}
+function renderApiaryCarePulse(){
+ var host=document.getElementById('apiaryCarePulse');if(!host)return;
+ var summary=buildApiaryCareSummary();
+ if(!summary.totalHives){
+  host.innerHTML='<div class="care-pulse"><div class="care-pulse-head"><div><h3 class="care-pulse-title">🐝 Пульс пасеки</h3><p class="care-pulse-sub">Сводка по сохранённым наблюдениям</p></div></div><div class="care-pulse-empty">Добавь первый улей — здесь появятся подсказки по записям и срокам ухода.</div></div>';
+  return;
+ }
+ if(!summary.rows.length){
+  host.innerHTML='<div class="care-pulse"><div class="care-pulse-head"><div><h3 class="care-pulse-title">🐝 Пульс пасеки</h3><p class="care-pulse-sub">Сводка по сохранённым наблюдениям</p></div><div class="care-pulse-count"><b>0</b><span>СИГНАЛОВ</span></div></div><div class="care-pulse-empty">По текущим записям срочных сигналов нет. Это не заменяет обычные осмотры: сводка показывает только то, что внесено в приложение.</div></div>';
+  return;
+ }
+ var html='<div class="care-pulse"><div class="care-pulse-head"><div><h3 class="care-pulse-title">🐝 Пульс пасеки</h3><p class="care-pulse-sub">Семьи, которым стоит уделить внимание по последним записям</p></div><div class="care-pulse-count"><b>'+summary.rows.length+'</b><span>СЕМЕЙ</span></div></div>';
+ html+='<div class="care-pulse-stats"><div class="care-pulse-stat"><b>'+summary.critical+'</b><span>Срочные сигналы</span></div><div class="care-pulse-stat"><b>'+summary.watch+'</b><span>Под наблюдением</span></div><div class="care-pulse-stat"><b>'+summary.routine+'</b><span>Проверить записи</span></div></div>';
+ html+='<div class="care-pulse-list">';
+ summary.rows.slice(0,6).forEach(function(row){
+  var level=row.priority===3?'critical':row.priority===2?'warning':'routine';
+  var label=row.priority===3?'ВНИМАНИЕ':row.priority===2?'НАБЛЮДЕНИЕ':'ПЛАНОВО';
+  html+='<div class="care-pulse-row '+level+'"><div class="care-pulse-row-head"><b>'+esc(row.hive.name)+'</b><span class="care-pulse-level">'+label+'</span></div>';
+  row.reasons.forEach(function(reason){html+='<div class="care-pulse-reason">'+esc(reason.text)+'</div>';});
+  html+='<div class="care-pulse-actions"><button class="btn small" onclick="openHiveHistory(\''+row.hive.id+'\')">История семьи</button><button class="btn small primary" onclick="createCareTask(\''+row.hive.id+'\')">Добавить задачу</button></div></div>';
+ });
+ if(summary.rows.length>6)html+='<div class="care-pulse-empty">Ещё семей с сигналами: '+(summary.rows.length-6)+'. Открой раздел «Ульи», чтобы посмотреть остальные.</div>';
+ html+='</div><div class="care-pulse-foot">Сводка использует последние записи осмотров и здоровья. Ориентир '+INSPECT_DAYS+' дней применяется только в активный сезон (апрель–октябрь); он не является диагнозом и не заменяет осмотр.</div></div>';
+ host.innerHTML=html;
+}
+function createCareTask(hiveId){
+ var hive=(data.hives||[]).find(function(h){return h.id===hiveId;});if(!hive)return;
+ showTab('tasks');openTaskModal(null,todayISO());
+ document.getElementById('taskText').value='Проверить семью: '+hive.name;
+ document.getElementById('taskCategory').value='Осмотр';
+ document.getElementById('taskHive').value=hiveId;
+ document.getElementById('taskNotes').value='Создано из раздела «Пульс пасеки». Сначала проверь последние записи семьи.';
+}
+
 function renderDashboard(){
  var active=(data.hives||[]).filter(function(h){return h.archived!==true;});
  var mine=active.filter(function(h){return h.owner==='mine';}).length;
@@ -2477,7 +2614,8 @@ function renderDashboard(){
  var list=document.getElementById('dashTaskList');if(list){
   var sorted=openTasks.slice().sort(function(a,b){return String(a.due||'9999').localeCompare(String(b.due||'9999'));}).slice(0,3);
   list.innerHTML=sorted.length?sorted.map(function(t){var date=t.due?fd(t.due):'Без срока';return '<div class="premium-task-row"><i class="premium-task-dot"></i><span>'+esc(t.text||'Задача')+'</span><small class="premium-task-date">'+esc(date)+'</small></div>';}).join(''):'<div class="premium-task-row"><i class="premium-task-dot" style="background:#ef8618"></i><span>Пока нет открытых задач</span></div>';
- }
+ } renderApiaryCarePulse();
+ renderApiaryCarePulse();
 }
 
 
