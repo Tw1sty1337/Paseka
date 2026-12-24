@@ -6772,7 +6772,7 @@ reader.onload=function(e){
   updateLastInspections();
   if(!save()){restorePhotosAndAbort();toast('Не удалось сохранить импорт. Старые данные восстановлены');return;}
   if(idbDb){var keepPhotoIds=new Set(photoIns.map(function(ins){return ins.id;}));idbPrunePhotoRecords(keepPhotoIds).catch(function(){});}
-  closeModal();renderHives();renderInspections();renderTreatments();renderHealth();renderHarvest();renderPackaging();renderQueens();renderStock();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
+  closeModal();renderNature();renderHives();renderInspections();renderTreatments();renderHealth();renderHarvest();renderPackaging();renderQueens();renderStock();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
   toast('Импорт OK');input.value='';
  }
  function restorePhotosAndAbort(){
@@ -6936,10 +6936,10 @@ function renderDream(){
 function clearAll(){
  if(!confirm('Очистить ВСЕ данные?'))return;
  var previous=data;
- data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],queenEvents:[],stockItems:[],stockMoves:[],healthChecks:[],harvestBatches:[],packagingFormats:[],packagingRuns:[],packagingOuts:[],seeded:true};
+ data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],queenEvents:[],stockItems:[],stockMoves:[],healthChecks:[],harvestBatches:[],packagingFormats:[],packagingRuns:[],packagingOuts:[],bloomRecords:[],seeded:true};
  if(!save()){data=previous;toast('Не удалось очистить данные. Ничего не удалено');return;}
  archiveOpen=false;clientSheetId=null;closeModal();
- renderHives();renderInspections();renderTreatments();renderHealth();renderHarvest();renderPackaging();renderQueens();renderStock();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderClients();renderExpenses();renderSeasonTotals();renderDream();
+ renderNature();renderHives();renderInspections();renderTreatments();renderHealth();renderHarvest();renderPackaging();renderQueens();renderStock();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderClients();renderExpenses();renderSeasonTotals();renderDream();
  if(idbSupport){idbOpen().then(function(db){
   if(!db)return;
   try{var t=db.transaction('photos','readwrite');t.objectStore('photos').clear();
