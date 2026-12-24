@@ -1464,6 +1464,39 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .care-pulse-empty{padding:14px;border:1px dashed #6a5126;border-radius:12px;color:#d6c5a4;background:rgba(8,7,5,.22);font-size:12px;line-height:1.55}
 .care-pulse-foot{margin-top:10px;color:#98835e;font-size:10px;line-height:1.45}
 @media(max-width:480px){.care-pulse{padding:13px}.care-pulse-stats{gap:5px}.care-pulse-stat{padding:7px 5px}.care-pulse-stat b{font-size:14px}.care-pulse-stat span{font-size:9px}.care-pulse-row-head{align-items:flex-start}}
+
+/* Seasonal work & family plans */
+.season-plan{margin:14px 0 16px;padding:16px;border:1px solid #76521f;border-radius:19px;background:linear-gradient(145deg,#23190b,#17110a 72%);color:#f1dfbb;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.season-plan-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.season-plan-head h3{margin:0;color:#f1c35a;font-size:16px;letter-spacing:-.02em}
+.season-plan-head p{margin:4px 0 0;color:#bca77f;font-size:11px;line-height:1.5}
+.season-plan-chip{flex:0 0 auto;border:1px solid #77531e;border-radius:12px;background:#30200e;padding:7px 10px;text-align:center}
+.season-plan-chip b{display:block;color:#efbd4d;font-size:18px}
+.season-plan-chip span{display:block;color:#c0a674;font-size:9px}
+.season-plan-section-title{margin:14px 0 8px;color:#d8b768;font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:850}
+.season-plan-general{display:grid;gap:7px}
+.season-plan-work{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid #59421e;border-radius:12px;background:#21180e}
+.season-plan-work>span{font-size:12px;line-height:1.45;color:#e1d0ad;min-width:0}
+.season-plan-work .btn{flex:0 0 auto;min-height:34px;padding:6px 9px;font-size:10px}
+.season-plan-families{display:grid;gap:8px}
+.season-family-plan{border:1px solid #59421e;border-radius:13px;background:#20170d;overflow:hidden}
+.season-family-plan summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;cursor:pointer;list-style:none}
+.season-family-plan summary::-webkit-details-marker{display:none}
+.season-family-name{font-size:12px;font-weight:850;color:#f1dfbb}
+.season-family-meta{display:block;margin-top:3px;color:#a9946e;font-size:10px}
+.season-family-count{flex:0 0 auto;border:1px solid #71501d;border-radius:20px;padding:4px 8px;color:#e7bc5a;font-size:9px;font-weight:800}
+.season-family-body{padding:0 11px 11px;border-top:1px solid #4b381b}
+.season-family-action{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:9px 0;border-bottom:1px solid rgba(124,91,37,.28)}
+.season-family-action:last-child{border-bottom:0}
+.season-family-action-copy{min-width:0}
+.season-family-action-copy b{display:block;font-size:11px;color:#ecdab7;line-height:1.4}
+.season-family-action-copy small{display:block;margin-top:3px;color:#ad9975;font-size:10px;line-height:1.45}
+.season-family-action .btn{flex:0 0 auto;min-height:32px;padding:6px 9px;font-size:9px;white-space:nowrap}
+.season-plan-state{display:inline-flex;align-items:center;border:1px solid #5c4b27;border-radius:20px;padding:5px 8px;color:#cbb17a;font-size:9px;white-space:nowrap}
+.season-plan-state.done{color:#efc75d;border-color:#8a6828}
+.season-plan-empty{border:1px dashed #685027;border-radius:12px;padding:12px;color:#c4ae83;font-size:11px;line-height:1.5}
+.season-plan-foot{margin-top:11px;color:#99845e;font-size:10px;line-height:1.45}
+@media(max-width:480px){.season-plan{padding:12px}.season-plan-work{align-items:flex-start}.season-plan-work .btn{padding:6px 7px}.season-family-action{align-items:flex-start}.season-family-action .btn{font-size:9px}}
 </style>
 </head>
 <body>
@@ -1536,6 +1569,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <section id="page-work" class="tab">
  <div class="reference-page-head"><div><small>ПЛАНИРОВАНИЕ ПАСЕКИ</small><h2>Работа</h2><p>Календарь, осмотры и задачи — всё, что нужно сделать на пасеке.</p></div><span class="ref-head-icon">▦</span></div>
  <div class="work-month-card"><div><small>ТЕКУЩИЙ МЕСЯЦ</small><h3 id="workMonthTitle">План работ</h3></div><button class="ref-arrow-btn" onclick="showTab('calendar')">Открыть календарь ↗</button></div>
+ <div id="seasonalWorkPlan"></div>
  <div class="work-shortcuts">
   <button onclick="showTab('inspections')"><span>⌕</span><b>Осмотры</b><small>Журнал семей</small></button>
   <button onclick="showTab('treatments')"><span>✚</span><b>Обработки</b><small>Здоровье пчёл</small></button>
@@ -2782,10 +2816,120 @@ function saveWeigh(hiveId){
 /* Hives */
 var hiveOwnerFilter='all';
 function setHiveOwnerFilter(owner){hiveOwnerFilter=owner;document.querySelectorAll('#hiveOwnerTabs button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-owner')===owner)});renderHives();}
+function seasonPlanDaysBetween(olderIso,newerIso){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(olderIso||''))||!/^\d{4}-\d{2}-\d{2}$/.test(String(newerIso||'')))return null;
+ var a=olderIso.split('-').map(Number),b=newerIso.split('-').map(Number);
+ return Math.floor((Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2]))/86400000);
+}
+function buildSeasonalWorkPlan(){
+ var now=new Date(),month=now.getMonth()+1,year=now.getFullYear(),today=todayISO();
+ var season=calData[month]||{season:'Сезон',work:[]};
+ var general=(season.work||[]).map(function(title,index){
+  return {key:'season-work-'+year+'-'+two(month)+'-'+index,title:title,category:'Сезонная работа',hiveId:'',due:'',notes:'Сезонная рекомендация календаря: '+season.season+'. Сверь срок и уместность с погодой и местным взятком.'};
+ });
+ var familyPlans=[];
+ var active=(data.hives||[]).filter(function(h){return h.archived!==true;});
+ var inspectionSeason=month>=4&&month<=10,weightSeason=month>=5&&month<=9;
+ active.forEach(function(h){
+  var actions=[];
+  var inspections=(data.inspections||[]).filter(function(i){return i.hiveId===h.id&&/^\d{4}-\d{2}-\d{2}$/.test(String(i.date||''));}).sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+  var last=inspections[0]||null;
+  var checks=(data.healthChecks||[]).filter(function(c){return c.hiveId===h.id&&/^\d{4}-\d{2}-\d{2}$/.test(String(c.date||''));}).sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+  var openFollowUps=checks.filter(function(check){
+   if(!check.followUpDate||!/^\d{4}-\d{2}-\d{2}$/.test(String(check.followUpDate)))return false;
+   return !checks.some(function(other){return other.id!==check.id&&other.date>check.date&&other.date>=check.followUpDate;});
+  }).sort(function(a,b){return String(a.followUpDate).localeCompare(String(b.followUpDate));});
+  if(openFollowUps.length){
+   var check=openFollowUps[0],late=check.followUpDate<today;
+   actions.push({key:'family-followup-'+h.id+'-'+check.id+'-'+check.followUpDate,title:'Повторный контроль здоровья',reason:(late?'Срок прошёл: ':'Запланирован на ')+fd(check.followUpDate)+(check.assessment?' · '+check.assessment:'')+(check.action?' · '+check.action:''),category:'Осмотр',due:check.followUpDate,priority:late?3:2,notes:'Повторный контроль по записи от '+fd(check.date)+'. '+(check.action||'Сверь исходные наблюдения и запиши результат.')});
+  }else if(checks.length){
+   var latest=checks[0];
+   if(latest.assessment&&latest.assessment!=='Без замечаний'&&latest.assessment!=='Не оценивалась'){
+    actions.push({key:'family-health-review-'+h.id+'-'+latest.id,title:'Пересмотреть последнюю проверку здоровья',reason:'В записи от '+fd(latest.date)+' указано: '+latest.assessment+(latest.action?' · '+latest.action:''),category:'Осмотр',due:'',priority:latest.assessment==='Плохо'?3:2,notes:'Основано на сохранённой проверке здоровья. '+(latest.findings||'')+' '+(latest.action||'Проверь запись и зафиксируй текущее состояние.')});
+   }
+  }
+  if(last){
+   if(last.queen==='Нет'){
+    actions.push({key:'family-queen-missing-'+h.id+'-'+last.id,title:'Проверить наличие матки',reason:'В осмотре от '+fd(last.date)+' матка отмечена как отсутствующая.',category:'Осмотр',due:'',priority:3,notes:'Проверь семью и запиши фактическое состояние. Сводка не ставит диагноз.'});
+   }else if(last.queen==='Маточники'||last.swarm==='Маточники'||last.swarm==='Был рой'){
+    actions.push({key:'family-swarm-check-'+h.id+'-'+last.id,title:'Повторно оценить роевое состояние',reason:'В осмотре от '+fd(last.date)+' отмечено: '+(last.swarm==='Нет'?'маточники / маточники в поле «Матка»':last.swarm)+(last.queen==='Маточники'?' · маточники':''),category:'Осмотр',due:'',priority:2,notes:'План повторного осмотра по последней записи. Оцени фактическое состояние семьи.'});
+   }
+   if(last.health&&last.health!=='Хорошо'){
+    actions.push({key:'family-condition-'+h.id+'-'+last.id,title:'Повторно проверить состояние семьи',reason:'В последнем осмотре от '+fd(last.date)+' указано: '+last.health,category:'Осмотр',due:'',priority:last.health==='Плохо'?3:2,notes:'Проверь фактическое состояние и обнови журнал осмотров.'});
+   }
+  }
+  if(inspectionSeason){
+   var days=last?seasonPlanDaysBetween(last.date,today):null;
+   if(!last||days>INSPECT_DAYS){
+    actions.push({key:'family-inspection-'+h.id+'-'+year+'-'+month,title:'Плановый осмотр семьи',reason:last?'Последняя запись об осмотре '+days+' дн. назад.':'В журнале нет записи об осмотре.',category:'Осмотр',due:'',priority:1,notes:'Плановый осмотр по ориентиру календаря ('+INSPECT_DAYS+' дней). Сверяй возможность работы с погодой и состоянием семьи.'});
+   }
+  }
+  if(weightSeason&&h.control){
+   var weights=weightList(h.id),lastWeight=weights.length?weights[0]:null;
+   var weightDays=lastWeight?seasonPlanDaysBetween(lastWeight.date,today):null;
+   if(!lastWeight||weightDays>WEIGH_DAYS){
+    actions.push({key:'family-weight-'+h.id+'-'+year+'-'+month,title:'Взвесить контрольный улей',reason:lastWeight?'Последнее взвешивание '+weightDays+' дн. назад.':'В этом сезоне ещё нет взвешивания.',category:'Другое',due:'',priority:1,notes:'Запиши вес контрольного улья в журнал. Периодичность — ориентир приложения.'});
+   }
+  }
+  actions.sort(function(a,b){return b.priority-a.priority;});
+  familyPlans.push({hive:h,lastInspection:last,lastCheck:checks[0]||null,actions:actions});
+ });
+ familyPlans.sort(function(a,b){return b.actions.length-a.actions.length||String(a.hive.name||'').localeCompare(String(b.hive.name||''),'ru');});
+ return {month:month,year:year,season:season,general:general,families:familyPlans,totalActions:general.length+familyPlans.reduce(function(sum,p){return sum+p.actions.length;},0),activeHives:active.length};
+}
+function seasonPlanTaskState(key){
+ var task=(data.tasks||[]).find(function(t){return t.planKey===key;});
+ return task?(task.done?'done':'added'):'new';
+}
+function addSeasonPlanTask(key){
+ var plan=buildSeasonalWorkPlan(),item=null;
+ plan.general.forEach(function(x){if(x.key===key)item=x;});
+ plan.families.forEach(function(f){f.actions.forEach(function(x){if(x.key===key){item=Object.assign({},x,{hiveId:f.hive.id});}});});
+ if(!item){toast('Пункт плана уже недоступен');renderSeasonalWorkPlan();return;}
+ var existing=(data.tasks||[]).find(function(t){return t.planKey===key;});
+ if(existing){toast(existing.done?'Эта работа уже выполнена':'Эта работа уже есть в задачах');renderSeasonalWorkPlan();return;}
+ var task={id:'t'+Math.random().toString(36).substr(2,9),text:item.title+(item.hiveId?' · '+((data.hives||[]).find(function(h){return h.id===item.hiveId;})||{}).name:''),due:item.due||'',done:false,category:item.category||'Сезонная работа',hiveId:item.hiveId||'',notes:item.notes||item.reason||'',remind:false,planKey:key,planSource:'seasonal'};
+ if(!Array.isArray(data.tasks))data.tasks=[];
+ data.tasks.push(task);
+ if(!save()){data.tasks.pop();return;}
+ toast('Добавлено в задачи');
+ renderSeasonalWorkPlan();
+ renderTasks();
+ renderCalendarPlanner();
+ renderApiaryCarePulse();
+}
+function seasonPlanActionHtml(item,hiveId){
+ var state=seasonPlanTaskState(item.key);
+ var button=state==='done'?'<span class="season-plan-state done">✓ Выполнено</span>':state==='added'?'<span class="season-plan-state">В задачах</span>':'<button class="btn small primary" onclick="addSeasonPlanTask(\''+item.key+'\')">＋ В задачи</button>';
+ return '<div class="season-family-action"><div class="season-family-action-copy"><b>'+esc(item.title)+'</b><small>'+esc(item.reason||item.notes||'')+(item.due?' · Срок: '+fd(item.due):'')+'</small></div>'+button+'</div>';
+}
+function renderSeasonalWorkPlan(){
+ var host=document.getElementById('seasonalWorkPlan');if(!host)return;
+ var plan=buildSeasonalWorkPlan(),monthName=plan.month?['','Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'][plan.month]:'';
+ var html='<div class="season-plan"><div class="season-plan-head"><div><h3>🗓 Индивидуальный план ухода</h3><p>'+esc(plan.season.season)+' · '+monthName+' '+plan.year+' · '+plan.activeHives+' активных семей</p></div><div class="season-plan-chip"><b>'+plan.totalActions+'</b><span>ПУНКТОВ ПЛАНА</span></div></div>';
+ html+='<div class="season-plan-section-title">Работы на пасеке в этом месяце</div><div class="season-plan-general">';
+ html+=plan.general.map(function(item){return '<div class="season-plan-work"><span>'+esc(item.title)+'</span>'+(seasonPlanTaskState(item.key)==='new'?'<button class="btn small primary" onclick="addSeasonPlanTask(\''+item.key+'\')">＋ В задачи</button>':seasonPlanTaskState(item.key)==='done'?'<span class="season-plan-state done">✓ Выполнено</span>':'<span class="season-plan-state">В задачах</span>')+'</div>';}).join('');
+ html+='</div><div class="season-plan-section-title">План по семьям</div>';
+ if(!plan.families.length)html+='<div class="season-plan-empty">Пока нет активных семей. Добавь улей, чтобы сформировать индивидуальный план.</div>';
+ else{
+  html+='<div class="season-plan-families">';
+  plan.families.forEach(function(family,index){
+   var n=family.actions.length,meta=family.lastInspection?'Последний осмотр: '+fd(family.lastInspection.date):'Осмотр в журнале не найден';
+   html+='<details class="season-family-plan"'+(index===0&&n?' open':'')+'><summary><span><span class="season-family-name">'+esc(family.hive.name)+'</span><small class="season-family-meta">'+esc(meta)+'</small></span><span class="season-family-count">'+n+' '+(n===1?'пункт':n>=2&&n<=4?'пункта':'пунктов')+'</span></summary><div class="season-family-body">';
+   html+=n?family.actions.map(function(item){return seasonPlanActionHtml(item,family.hive.id);}).join(''):'<div class="season-plan-empty">По сохранённым данным отдельных действий не сформировано. Продолжай обычные наблюдения — план не заменяет осмотр.</div>';
+   html+='</div></details>';
+  });
+  html+='</div>';
+ }
+ html+='<div class="season-plan-foot">Сезонные работы — ориентиры календаря, а не строгие назначения. Перепроверь их по погоде, региону и фактическому состоянию семей. Добавленные пункты попадают в общий список задач; повторно они не добавляются.</div></div>';
+ host.innerHTML=html;
+}
+
 function renderWorkHub(){
  var m=document.getElementById('workMonthTitle');if(m){var now=new Date();m.textContent=now.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});}
  var list=document.getElementById('workTaskPreview');if(list){var ts=(data.tasks||[]).filter(function(t){return !t.done;}).slice().sort(function(a,b){return String(a.due||'9999').localeCompare(String(b.due||'9999'));}).slice(0,3);list.innerHTML=ts.length?ts.map(function(t){return '<div class="work-task-row"><span class="work-task-check">○</span><span>'+esc(t.text||'Задача')+'</span><small>'+(t.due?fd(t.due):'Без срока')+'</small></div>';}).join(''):'<div class="work-task-row"><span class="work-task-check">✓</span><span>Открытых задач пока нет</span></div>';}
  var tip=document.getElementById('workTipText');if(tip){var tips=['Проверяй силу семей и наличие матки во время осмотра.','После каждой работы записывай результаты — так история пасеки будет точной.','Следи за кормовыми запасами и состоянием семей перед похолоданием.'];tip.textContent=tips[new Date().getMonth()%tips.length];}
+ renderSeasonalWorkPlan();
 }
 function renderFinanceVisual(){
  var rev=(data.sales||[]).reduce(function(a,x){return a+(Number(x.kg)||0)*(Number(x.price)||0);},0),exp=(data.expenses||[]).reduce(function(a,x){return a+(Number(x.amount)||0);},0);
