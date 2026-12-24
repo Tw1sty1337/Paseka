@@ -2351,7 +2351,7 @@ function idbPrunePhotoRecords(keepIds){
   return new Promise(function(resolve,reject){
    if(!idbDb){reject(new Error('Фото недоступны'));return;}
    try{var t=idbDb.transaction('photos','readwrite');var st=t.objectStore('photos');
-    records.forEach(function(rec){if(rec&&rec.id!==PHOTO_SNAPSHOT_ID&&!keepIds.has(rec.id))st.delete(rec.id);});
+    records.forEach(function(rec){if(rec&&rec.id!==PHOTO_SNAPSHOT_ID&&rec.deleted!==true&&!keepIds.has(rec.id))st.delete(rec.id);});
     t.oncomplete=function(){resolve();};t.onerror=function(){reject(t.error||new Error('Не удалось очистить старые фото'));};t.onabort=function(){reject(t.error||new Error('Очистка фото прервана'));};
    }catch(e){reject(e);}
   });
@@ -2372,10 +2372,18 @@ function idbSetPhotos(id,photos,metadata){
  return new Promise(function(resolve,reject){
   if(!idbDb){reject(new Error('Фото недоступны'));return;}
   try{
-   var t=idbDb.transaction('photos','readwrite');
-   var record={id:id,photos:Array.isArray(photos)?photos:[],updatedAt:metadata&&metadata.updatedAt?metadata.updatedAt:new Date().toISOString(),deleted:!!(metadata&&metadata.deleted)};
-   t.objectStore('photos').put(record);
-   t.oncomplete=function(){resolve(record);};
+   var t=idbDb.transaction('photos','readwrite'),store=t.objectStore('photos');
+   var nextPhotos=Array.isArray(photos)?photos:[];
+   var get=store.get(id),savedRecord=null;
+   get.onsuccess=function(){
+    var previous=get.result||null;
+    var explicitlyDeleted=metadata&&Object.prototype.hasOwnProperty.call(metadata,'deleted');
+    var deleted=explicitlyDeleted?!!metadata.deleted:!!(previous&&previous.deleted===true&&nextPhotos.length===0||previous&&Array.isArray(previous.photos)&&previous.photos.length>0&&nextPhotos.length===0);
+    savedRecord={id:id,photos:nextPhotos,updatedAt:metadata&&metadata.updatedAt?metadata.updatedAt:new Date().toISOString(),deleted:deleted};
+    store.put(savedRecord);
+   };
+   get.onerror=function(){reject(get.error||new Error('Не удалось проверить предыдущую версию фото'));};
+   t.oncomplete=function(){resolve(savedRecord);};
    t.onerror=function(){reject(t.error||new Error('Ошибка записи фото'));};
    t.onabort=function(){reject(t.error||new Error('Запись фото прервана'));};
   }catch(e){reject(e);}
