@@ -6075,7 +6075,7 @@ function renderSyncReport(){
    var status=resolution||item.resolvedAt?'Решение сохранено':'Нужен выбор';
    return '<details class="sync-conflict-card" '+(pending<=3&&!resolution&&!item.resolvedAt?'open':'')+'><summary><span>'+esc(heading)+'</span><small>'+status+'</small></summary>'+
     '<div class="sync-conflict-versions"><div><b>Версия, применённая слиянием</b><pre>'+chosen+'</pre></div><div><b>Альтернативная версия</b><pre>'+alternate+'</pre></div></div>'+
-    (resolution||item.resolvedAt?'<div class="sync-conflict-resolved">Выбрано: '+esc(resolution&&resolution.side==='preserved'?'альтернативная версия':'применённая версия')+' · изменение добавлено в локальную очередь.</div>':
+    (resolution||item.resolvedAt?'<div class="sync-conflict-resolved">Выбрано: '+esc(resolution&&resolution.side==='preserved'?'альтернативная версия':'применённая версия')+' · статус решения сохранён на этом устройстве. Если данные изменились, они попадут в очередь синхронизации.</div>':
      '<div class="sync-conflict-actions"><button type="button" class="btn small primary" data-conflict="'+index+'" onclick="resolveSyncConflict(Number(this.dataset.conflict),\'chosen\')">Оставить применённую</button><button type="button" class="btn small" data-conflict="'+index+'" onclick="resolveSyncConflict(Number(this.dataset.conflict),\'preserved\')">Применить альтернативную</button></div>')+
    '</details>';
   }).join('');
@@ -6119,7 +6119,7 @@ function resolveSyncConflict(index,side){
   report.resolutions[index]={side:side,resolvedAt:new Date().toISOString(),key:key};
   report.resolvedCount=Object.keys(report.resolutions).length;
   return storage.setSyncReport(report);
- }).then(function(saved){if(saved===true){renderSyncReport();toast('Решение сохранено и добавлено в очередь синхронизации');}}).catch(function(){toast('Не удалось сохранить решение конфликта');});
+ }).then(function(saved){if(saved===true){renderSyncReport();toast('Решение сохранено на этом устройстве; изменённые данные будут синхронизированы');}}).catch(function(){toast('Не удалось сохранить решение конфликта');});
 }
 
 function exportSyncReport(){
@@ -6133,7 +6133,7 @@ function exportSyncReport(){
   toast('Отчёт скачан');
  }).catch(function(){toast('Не удалось скачать отчёт');});
 }
-/* === Яндекс.Диск синхронизация (только data, без фото) === */
+/* === Legacy Yandex Disk transport + PRO sync UI === */
 var SYNC_API='https://cloud-api.yandex.net/v1/disk/resources/';
 var SYNC_PATH='app:/paseka-sync.json';
 var SYNC_OAUTH='https://oauth.yandex.ru/authorize?response_type=token&client_id=';
