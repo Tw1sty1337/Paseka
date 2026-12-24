@@ -3261,7 +3261,7 @@ function renderNature(){
  var locationInput=document.getElementById('natureLocation');
  if(locationInput)locationInput.value=data.apiaryLocation&&data.apiaryLocation.query||'';
  var keyStatus=document.getElementById('natureWeatherKeyStatus');
- if(keyStatus)keyStatus.textContent=natureWeatherKey()?'Ключ сохранён только в этом браузере. Для второго устройства его нужно добавить там отдельно.':'Ключ не задан. Он хранится только в этом браузере и не включается в резервные копии или синхронизацию.';
+ if(keyStatus)keyStatus.innerHTML=natureWeatherKey()?'Ключ сохранён только в этом браузере. Для второго устройства его нужно добавить там отдельно.':'Ключ не задан. Он хранится только в этом браузере и не включается в резервные копии или синхронизацию. <a href="https://www.weatherapi.com/pricing" target="_blank" rel="noopener">Получить API-ключ ↗</a>';
  var cache=natureWeatherCache();
  renderNatureWeather(cache,!!(cache&&(!navigator.onLine||Date.now()-Date.parse(cache.savedAt||'')>3*60*60*1000)));
  renderBloomRecords();renderNatureHelper();
@@ -3283,7 +3283,7 @@ function saveNatureWeatherSettings(){
 function clearNatureWeatherKey(){
  lsDel(WEATHER_KEY);
  var input=document.getElementById('natureWeatherKey');if(input)input.value='';
- var status=document.getElementById('natureWeatherKeyStatus');if(status)status.textContent='Ключ удалён с этого устройства. Сохранённый прогноз остаётся доступен офлайн.';
+ var status=document.getElementById('natureWeatherKeyStatus');if(status)status.innerHTML='Ключ удалён с этого устройства. Сохранённый прогноз остаётся доступен офлайн. <a href="https://www.weatherapi.com/pricing" target="_blank" rel="noopener">Получить новый ключ ↗</a>';
 }
 async function refreshNatureWeather(){
  var key=natureWeatherKey(),location=data.apiaryLocation&&data.apiaryLocation.query;
@@ -6244,7 +6244,7 @@ function syncHandleHash(){
 }
 function syncRenderAll(){
  closeModal();
- renderHives();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
+ renderNature();renderHives();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
 }
 function syncAsk(title,text,buttons){
  return new Promise(function(resolve){
