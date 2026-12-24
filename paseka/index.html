@@ -396,6 +396,19 @@ canvas{display:block;width:100%;height:280px;border-radius:10px}
  font-size:12.5px;line-height:1.55;color:#4a3a1c;margin-bottom:10px;word-break:break-word}
 .hist-passport b{color:var(--brown-soft)}
 .hist-sum{font-size:12.5px;color:#5a441c;font-weight:700;margin:10px 0 4px}
+
+.tl-item.health:before{background:#d98537;box-shadow:0 0 0 2px rgba(217,133,55,.2)}
+.tl-item.harvest:before{background:#e6ad38;box-shadow:0 0 0 2px rgba(230,173,56,.2)}
+.hist-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.hist-summary-cell{border:1px solid #72501d;border-radius:11px;padding:9px 7px;background:#21180e;text-align:center;min-width:0}
+.hist-summary-cell b{display:block;color:#e8b94d;font-size:16px;line-height:1.25;font-variant-numeric:tabular-nums}
+.hist-summary-cell span{display:block;color:#bfa77a;font-size:10px;line-height:1.35;margin-top:3px}
+.hist-upcoming{border:1px solid #8a6423;border-radius:13px;padding:11px;margin:12px 0;background:linear-gradient(150deg,#2c1d0b,#21180e)}
+.hist-upcoming h4{margin:0 0 8px;color:#efc65d;font-size:13px}
+.hist-actions{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.hist-actions .btn{flex:1 1 145px}
+@media(max-width:430px){.hist-summary-grid{gap:5px}.hist-summary-cell{padding:8px 4px}.hist-summary-cell b{font-size:14px}.hist-actions .btn{flex-basis:100%}}
+
 .timeline{position:relative;margin:12px 0 4px;padding-left:22px}
 .timeline:before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:2px;border-radius:2px;
  background:linear-gradient(180deg,var(--gold),var(--line))}
@@ -2722,17 +2735,18 @@ function openHiveInspections(id){
  closeModal();showTab('inspections');
  var f=document.getElementById('filterHive');if(f){f.value=id;renderInspections();}
 }
-function openHiveHistory(id){
- var h=data.hives.find(function(x){return x.id===id;});if(!h)return;
- closeModal();
- var insList=data.inspections.filter(function(i){return i.hiveId===id;}).sort(function(a,b){return a.date<b.date?1:-1;});
+function buildHiveHistoryEvents(id){
+ var insList=(data.inspections||[]).filter(function(i){return i.hiveId===id;});
  var trList=(data.treatments||[]).filter(function(t){return t.hiveId===id||t.hiveId==='all';});
  var wList=(data.weighings||[]).filter(function(w){return w.hiveId===id;});
+ var healthList=(data.healthChecks||[]).filter(function(c){return c.hiveId===id;});
+ var queenList=(data.queenEvents||[]).filter(function(q){return q.hiveId===id;});
+ var batchList=(data.harvestBatches||[]).filter(function(b){return b.hiveId===id;});
  var events=[];
  insList.forEach(function(i){
   var lines=[];
-  lines.push('<div class="tl-row">🐝 Пчёлы: <b>'+i.framesBees+'</b> · Расплод: <b>'+i.framesBrood+'</b> · Мёд в ульях: <b>'+(i.honeyKg||0)+' кг</b></div>');
-  lines.push('<div class="tl-row">🍯 Откачано: <b>'+(i.extractedKg||0)+' кг</b> · Корм: <b>'+(i.feedFrames||0)+' рам.</b>'+(i.weightKg!==null&&i.weightKg!==undefined?' · ⚖ Вес: <b>'+i.weightKg+' кг</b>':'')+'</div>');
+  lines.push('<div class="tl-row">🐝 Пчёлы: <b>'+Number(i.framesBees||0)+'</b> · Расплод: <b>'+Number(i.framesBrood||0)+'</b> · Мёд в ульях: <b>'+(Number(i.honeyKg)||0)+' кг</b></div>');
+  lines.push('<div class="tl-row">🍯 Откачано: <b>'+(Number(i.extractedKg)||0)+' кг</b> · Корм: <b>'+(Number(i.feedFrames)||0)+' рам.</b>'+(i.weightKg!==null&&i.weightKg!==undefined?' · ⚖ Вес: <b>'+Number(i.weightKg)+' кг</b>':'')+'</div>');
   lines.push('<div class="tl-row">Роение: '+esc(i.swarm||'Нет')+' · Матка: '+esc(i.queen||'—')+' · Состояние: '+esc(i.health||'—')+'</div>');
   if(i.treatment)lines.push('<div class="tl-row">🛡 Обработка: '+esc(i.treatment)+'</div>');
   if(i.notes)lines.push('<div class="tl-notes">📝 '+esc(i.notes)+'</div>');
@@ -2753,22 +2767,63 @@ function openHiveHistory(id){
   if(w.note)lines.push('<div class="tl-notes">📝 '+esc(w.note)+'</div>');
   events.push({date:w.date||'',type:'weigh',tag:'⚖ Взвешивание',html:lines.join('')});
  });
- if(h.queenReplaced){
-  var ql=[];
-  ql.push('<div class="tl-row">'+(h.queenBreed?'Порода матки: <b>'+esc(h.queenBreed)+'</b>':'Матка заменена')+'</div>');
-  if(h.queenNote)ql.push('<div class="tl-notes">📝 '+esc(h.queenNote)+'</div>');
-  events.push({date:h.queenReplaced,type:'queen',tag:'👑 Замена матки',html:ql.join('')});
+ healthList.forEach(function(c){
+  var lines=[];
+  var rate=healthMiteRate(c);
+  lines.push('<div class="tl-row">Оценка: <b>'+esc(c.assessment||'—')+'</b> · Метод: '+esc(c.method||'—')+'</div>');
+  if(rate!==null)lines.push('<div class="tl-row">Клещей на 100 пчёл: <b>'+fmtNum(rate,2)+'</b> ('+Number(c.miteCount||0)+' из '+Number(c.sampleBees||0)+')</div>');
+  else if(c.miteCount!==undefined)lines.push('<div class="tl-row">Клещей обнаружено: <b>'+Number(c.miteCount||0)+'</b></div>');
+  lines.push('<div class="tl-row">Расплод: '+esc(c.broodState||'—')+' · Матка: '+esc(c.queenState||'—')+'</div>');
+  if(c.followUpDate)lines.push('<div class="tl-row">🔔 Следующий контроль: <b>'+fd(c.followUpDate)+'</b></div>');
+  if(c.findings)lines.push('<div class="tl-row">Наблюдения: '+esc(c.findings)+'</div>');
+  if(c.action)lines.push('<div class="tl-row">Действия: '+esc(c.action)+'</div>');
+  if(c.notes)lines.push('<div class="tl-notes">📝 '+esc(c.notes)+'</div>');
+  events.push({date:c.date||'',type:'health',tag:'🩺 Здоровье',html:lines.join('')});
+ });
+ queenList.forEach(function(q){
+  var lines=[];
+  var queenName=[q.queenYear?'Год: '+q.queenYear:'',q.breed?'Порода: '+q.breed:''].filter(Boolean).join(' · ');
+  if(queenName)lines.push('<div class="tl-row">'+esc(queenName)+'</div>');
+  lines.push('<div class="tl-row">Событие: <b>'+esc(q.type||'Контроль')+'</b> · Происхождение: '+esc(q.origin||'Неизвестно')+' · Метка: '+esc(q.marked||'Нет')+'</div>');
+  if(q.motherHiveId){var mother=(data.hives||[]).find(function(x){return x.id===q.motherHiveId;});lines.push('<div class="tl-row">Материнская семья: '+esc(mother?mother.name:'Удалённый улей')+'</div>');}
+  if(q.lineage)lines.push('<div class="tl-row">Линия: '+esc(q.lineage)+'</div>');
+  if(q.notes)lines.push('<div class="tl-notes">📝 '+esc(q.notes)+'</div>');
+  events.push({date:q.date||'',type:'queen',tag:'👑 '+esc(q.type||'Событие матки'),html:lines.join('')});
+ });
+ batchList.forEach(function(batch){
+  var lines=[],net=harvestNetKg(batch),sold=harvestSoldKg(batch.id),packaged=harvestPackagedKg(batch.id),writeOff=harvestWriteOffKg(batch.id);
+  var left=Math.max(0,net-sold-packaged-writeOff);
+  lines.push('<div class="tl-row">Партия: <b>'+esc(batch.code||'без номера')+'</b> · Источник: '+esc(batch.source||'не указан')+'</div>');
+  lines.push('<div class="tl-row">Получено: <b>'+fmtNum(net,2)+' кг</b> · Продано: '+fmtNum(sold,2)+' кг · Фасовка: '+fmtNum(packaged,2)+' кг · Списано: '+fmtNum(writeOff,2)+' кг</div>');
+  lines.push('<div class="tl-row">Остаток партии: <b>'+fmtNum(left,2)+' кг</b>'+(batch.moisturePercent!==undefined&&batch.moisturePercent!==''?' · Влажность: '+fmtNum(batch.moisturePercent,1)+'%':'')+'</div>');
+  if(batch.quality)lines.push('<div class="tl-row">Качество: '+esc(batch.quality)+'</div>');
+  if(batch.notes)lines.push('<div class="tl-notes">📝 '+esc(batch.notes)+'</div>');
+  events.push({date:batch.date||'',type:'harvest',tag:'🍯 Партия мёда',html:lines.join('')});
+ });
+ if(!queenList.length&&hiveQueenFallback(id)){
+  var hive=data.hives.find(function(x){return x.id===id;}),ql=[];
+  ql.push('<div class="tl-row">'+(hive.queenBreed?'Порода матки: <b>'+esc(hive.queenBreed)+'</b>':'Матка заменена')+'</div>');
+  if(hive.queenNote)ql.push('<div class="tl-notes">📝 '+esc(hive.queenNote)+'</div>');
+  events.push({date:hive.queenReplaced,type:'queen',tag:'👑 Замена матки (профиль)',html:ql.join('')});
  }
- events.sort(function(a,b){var c=(b.date||'').localeCompare(a.date||'');return c||(a.type<b.type?-1:a.type>b.type?1:0);});
+ events.sort(function(a,b){var c=String(b.date||'').localeCompare(String(a.date||''));return c||(a.type<b.type?-1:a.type>b.type?1:0);});
+ return {events:events,counts:{inspections:insList.length,treatments:trList.length,weighings:wList.length,health:healthList.length,queens:queenList.length,batches:batchList.length,harvestKg:batchList.reduce(function(sum,x){return sum+harvestNetKg(x);},0)}};
+}
+function hiveQueenFallback(id){
+ var h=(data.hives||[]).find(function(x){return x.id===id;});
+ return !!(h&&h.queenReplaced);
+}
+function openHiveHistory(id){
+ var h=data.hives.find(function(x){return x.id===id;});if(!h)return;
+ closeModal();
+ var history=buildHiveHistoryEvents(id),events=history.events,counts=history.counts;
  var timelineHtml=events.length?events.map(function(ev){
   return '<div class="tl-item '+ev.type+'"><div class="tl-head"><span class="tl-date">'+fd(ev.date)+'</span><span class="tl-tag">'+ev.tag+'</span></div><div class="tl-card">'+ev.html+'</div></div>';
- }).join(''):'<div class="tl-empty">Записей пока нет — добавьте первый осмотр или обработку</div>';
+ }).join(''):'<div class="tl-empty">Записей пока нет — добавьте первый осмотр, проверку или обработку</div>';
  var badges=h.control?'<span class="hive-badge">⚖ Контрольный</span>':'';
  if(h.archived===true)badges+='<span class="hive-badge arch">🗂 В архиве</span>';
  var meta=[];
- if(h.location)meta.push('📍 '+esc(h.location));
- if(h.type)meta.push('🏠 '+esc(h.type));
- if(h.queenBreed)meta.push('🐝 '+esc(h.queenBreed));
+ if(h.location)meta.push('📍 '+esc(h.location));if(h.type)meta.push('🏠 '+esc(h.type));if(h.queenBreed)meta.push('🐝 '+esc(h.queenBreed));
  var pp=[];
  if(h.queenBreed)pp.push('Порода: '+esc(h.queenBreed));
  if(h.queenYear)pp.push('Год: '+esc(h.queenYear));
@@ -2776,14 +2831,27 @@ function openHiveHistory(id){
  if(h.queenOrigin&&h.queenOrigin!=='Неизвестно')pp.push('Происхождение: '+esc(h.queenOrigin));
  if(h.queenReplaced)pp.push('Дата замены: '+fd(h.queenReplaced));
  if(h.queenNote)pp.push('Примечание: '+esc(h.queenNote));
- var extracted=0;insList.forEach(function(i){extracted+=Number(i.extractedKg)||0;});
+ var extracted=(data.inspections||[]).filter(function(i){return i.hiveId===id;}).reduce(function(sum,i){return sum+(Number(i.extractedKg)||0);},0);
+ var relatedTasks=(data.tasks||[]).filter(function(t){return t.hiveId===id&&!t.done;}).sort(function(a,b){return String(a.due||'9999').localeCompare(String(b.due||'9999'));});
+ var taskHtmlBlock=relatedTasks.length?relatedTasks.map(taskHtml).join(''):'<div class="agenda-empty-note">Открытых задач по этой семье нет.</div>';
+ var actionHtml=h.archived===true?'':'<div class="hist-actions"><button class="btn small primary" onclick="closeModal();showTab(\'inspections\');openInspectionModal(null,\''+id+'\')">＋ Осмотр</button><button class="btn small" onclick="closeModal();showTab(\'health\');openHealthCheckModal(null,\''+id+'\')">＋ Проверка здоровья</button><button class="btn small" onclick="closeModal();showTab(\'queens\');openQueenEventModal(null,\''+id+'\')">＋ Событие матки</button></div>';
  var m=document.createElement('div');m.className='modal';
  m.innerHTML='<div class="inner" onclick="event.stopPropagation()">'
-  +'<h3>📜 История улья</h3>'
+  +'<h3>📜 История семьи</h3>'
   +'<div class="hist-head"><span class="hive-name" style="font-size:18px">'+esc(h.name)+'</span>'+badges+'</div>'
   +'<div class="hist-meta">'+(meta.length?meta.join(' · '):'Место и тип не указаны')+'</div>'
   +'<div class="hist-passport"><b>🐝 Паспорт матки</b><br>'+(pp.length?pp.join(' · '):'не заполнен')+'</div>'
-  +'<div class="hist-sum">Осмотров: '+insList.length+' · Обработок: '+trList.length+(wList.length?' · Взвешиваний: '+wList.length:'')+' · Откачано: '+extracted.toFixed(1).replace('.',',')+' кг</div>'
+  +'<div class="hist-summary-grid">'
+  +'<div class="hist-summary-cell"><b>'+counts.inspections+'</b><span>Осмотров</span></div>'
+  +'<div class="hist-summary-cell"><b>'+counts.health+'</b><span>Проверок здоровья</span></div>'
+  +'<div class="hist-summary-cell"><b>'+counts.queens+'</b><span>Событий матки</span></div>'
+  +'<div class="hist-summary-cell"><b>'+counts.treatments+'</b><span>Обработок*</span></div>'
+  +'<div class="hist-summary-cell"><b>'+counts.weighings+'</b><span>Взвешиваний</span></div>'
+  +'<div class="hist-summary-cell"><b>'+counts.batches+'</b><span>Партий · '+fmtNum(counts.harvestKg,1)+' кг</span></div>'
+  +'</div>'
+  +'<div class="hist-sum">Всего откачано по журналу осмотров: '+fmtNum(extracted,1)+' кг. *Включая общие обработки по всей пасеке.</div>'
+  +(relatedTasks.length?'<div class="hist-upcoming"><h4>📌 Открытые задачи по этой семье ('+relatedTasks.length+')</h4>'+taskHtmlBlock+'</div>':'')
+  +actionHtml
   +'<div class="timeline">'+timelineHtml+'</div>'
   +'<div class="tl-actions"><button class="btn" onclick="openHiveInspections(\''+id+'\')">Все осмотры по улью</button><button class="btn primary" onclick="closeModal()">Закрыть</button></div>'
   +'</div>';
@@ -2833,7 +2901,7 @@ async function deleteHive(id){
 }
 
 /* Inspections */
-function openInspectionModal(insId){
+function openInspectionModal(insId,preferredHiveId){
  editingInspectionId=insId||null;
  var form=document.getElementById('insForm');var s=document.getElementById('selHive');s.innerHTML='';
  var editIns=insId?data.inspections.find(function(i){return i.id===insId;}):null;
@@ -2848,7 +2916,7 @@ function openInspectionModal(insId){
  }else{s.style.display='block';}
  if(editIns){s.value=editIns.hiveId;document.getElementById('inpDate').value=editIns.date;document.getElementById('inpBees').value=editIns.framesBees;document.getElementById('inpBrood').value=editIns.framesBrood;document.getElementById('inpHoney').value=editIns.honeyKg;document.getElementById('inpExtracted').value=editIns.extractedKg||0;document.getElementById('inpFeed').value=editIns.feedFrames||0;document.getElementById('inpWeight').value=(editIns.weightKg===null||editIns.weightKg===undefined)?'':editIns.weightKg;document.getElementById('inpTreatment').value=editIns.treatment||'';document.getElementById('selSwarm').value=editIns.swarm||'Нет';document.getElementById('selQueen').value=editIns.queen||'Есть';document.getElementById('selHealth').value=editIns.health||'Хорошо';document.getElementById('inpNotes').value=editIns.notes||'';}
  else{document.getElementById('inpDate').value=todayISO();document.getElementById('inpBees').value=0;document.getElementById('inpBrood').value=0;document.getElementById('inpHoney').value=0;document.getElementById('inpExtracted').value=0;document.getElementById('inpFeed').value=0;document.getElementById('inpWeight').value='';document.getElementById('inpTreatment').value='';document.getElementById('selSwarm').value='Нет';document.getElementById('selQueen').value='Есть';document.getElementById('selHealth').value='Хорошо';document.getElementById('inpNotes').value='';}
- selectQuickHive(editIns?editIns.hiveId:s.value);
+ selectQuickHive(editIns?editIns.hiveId:(preferredHiveId||s.value));
  document.getElementById('inpPhotos').value='';
  form.style.display='block';
 }
@@ -3670,7 +3738,7 @@ function syncQueenHiveProfile(hiveId){
  hive.queenReplaced=latest.date||'';
 }
 
-function openQueenEventModal(id){
+function openQueenEventModal(id,preferredHiveId){
  editingQueenEventId=id||null;
  var form=document.getElementById('queenEventForm');
  var hiveSelect=document.getElementById('qeHive');
@@ -3701,7 +3769,7 @@ function openQueenEventModal(id){
  }else{
   document.getElementById('qeDate').value=todayISO();
   hiveSelect.disabled=false;
-  hiveSelect.value=active[0].id;
+  hiveSelect.value=preferredHiveId||active[0].id;
   document.getElementById('qeType').value='Подсадка';
   document.getElementById('qeYear').value=new Date().getFullYear();
   document.getElementById('qeBreed').value='';
@@ -3811,7 +3879,7 @@ function closeHealthCheckModal(){
  var form=document.getElementById('healthCheckForm');if(form)form.style.display='none';
  editingHealthCheckId=null;
 }
-function openHealthCheckModal(id){
+function openHealthCheckModal(id,preferredHiveId){
  editingHealthCheckId=id||null;
  var current=id?(data.healthChecks||[]).find(function(x){return x.id===id;}):null;
  var hiveSelect=document.getElementById('hcHive');hiveSelect.innerHTML='';
@@ -3836,7 +3904,7 @@ function openHealthCheckModal(id){
   document.getElementById('hcNotes').value=current.notes||'';
  }else{
   document.getElementById('hcDate').value=todayISO();
-  hiveSelect.disabled=false;hiveSelect.value=hives[0].id;
+  hiveSelect.disabled=false;hiveSelect.value=preferredHiveId||hives[0].id;
   document.getElementById('hcMethod').value='Смыв взрослых пчёл';
   document.getElementById('hcSample').value=300;
   document.getElementById('hcMites').value=0;
