@@ -2705,7 +2705,7 @@ function mountPremiumWorkspaces(){
  clients:['fin','sales','expenses','clients'],
  dream:['dream'],data:['data']
  };
- var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',health:'Здоровье',harvest:'Медосбор',packaging:'Фасовка',analytics:'Медосбор и аналитика',queens:'Матководство',stock:'Склад',compare:'Сравнение семей',calendar:'Календарь',tasks:'Задачи',season:'Итоги сезона',fin:'Обзор',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
+ var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',health:'Здоровье',harvest:'Медосбор',packaging:'Фасовка',analytics:'Аналитика',queens:'Матководство',stock:'Склад',compare:'Сравнение семей',calendar:'Календарь',tasks:'Задачи',season:'Итоги сезона',fin:'Обзор',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
  ids.forEach(function(id){
   var page=document.getElementById('page-'+id);if(!page)return;main.appendChild(page);
   if(id==='home')return;
