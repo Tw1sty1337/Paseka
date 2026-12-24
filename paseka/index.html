@@ -2017,7 +2017,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <section id="page-calendar" class="tab">
 <h2 class="page-title">Календарь сезона</h2>
 <p style="color:#666;font-size:13px;margin:0 0 12px">Что происходит в улье и какие работы характерны для каждого месяца. Текст — общие рекомендации, сроки зависят от региона и погоды.</p>
-<select id="calendarMonth" onchange="renderCalendar()" style="display:none">
+<select id="calendarMonth" onchange="setCalendarMonth(this.value)" style="display:none">
 <option value="1">Январь</option><option value="2">Февраль</option><option value="3">Март</option><option value="4">Апрель</option><option value="5">Май</option><option value="6">Июнь</option><option value="7">Июль</option><option value="8">Август</option><option value="9">Сентябрь</option><option value="10">Октябрь</option><option value="11">Ноябрь</option><option value="12">Декабрь</option>
 </select>
 <div id="calendarPlanner"></div>
@@ -3435,7 +3435,7 @@ async function saveInspection(){
   try{if(idbDb){if(existing.length)await idbSetPhotos(insId,existing);else await idbDeletePhotos(insId);}}catch(e){}
   return;
  }
- closeInspectionModal();renderInspections();renderFin();renderSeasonTotals();toast(photoFail?'Фото не сохранились, осмотр сохранён':(photoWarn||'Осмотр сохранён'));
+ closeInspectionModal();renderInspections();renderFin();renderSeasonTotals();renderCalendarPlanner();renderDashboard();toast(photoFail?'Фото не сохранились, осмотр сохранён':(photoWarn||'Осмотр сохранён'));
 }
 /* Quick inspection (30 seconds) */
 function qiSegRow(label,group,opts,cur){
@@ -3515,7 +3515,7 @@ function saveQuickInspect(){
  var r={id:'i'+Math.random().toString(36).substr(2,9),hiveId:hiveId,date:d,framesBees:num('qiBees'),framesBrood:num('qiBrood'),honeyKg:num('qiHoney'),extractedKg:0,feedFrames:num('qiFeed'),weightKg:null,treatment:'',swarm:quickSwarm,queen:quickQueen,health:quickHealth,notes:(document.getElementById('qiNotes').value||'').trim(),photoCount:0};
  data.inspections.push(r);
  updateLastInspections();if(!save())return;
- closeModal();renderInspections();renderHives();renderFin();renderSeasonTotals();renderCompare();
+ closeModal();renderInspections();renderHives();renderFin();renderSeasonTotals();renderCompare();renderCalendarPlanner();renderDashboard();
  toast('Осмотр сохранён');
 }
 function quickInspectAllFields(){
@@ -4413,7 +4413,7 @@ function saveHealthCheck(){
   data.healthChecks.push(record);
  }
  if(!save())return;
- closeHealthCheckModal();renderHealth();toast('Наблюдение сохранено');
+ closeHealthCheckModal();renderHealth();renderCalendarPlanner();renderDashboard();toast('Наблюдение сохранено');
 }
 function deleteHealthCheck(id){
  if(!confirm('Удалить запись о проверке здоровья?'))return;
@@ -5324,7 +5324,7 @@ function saveTask(){
  else{r.id='t'+Math.random().toString(36).substr(2,9);data.tasks.push(r);}
  var returnToCalendar=calendarReturnAfterTask;
  if(!save())return;
- closeTaskModal(false);renderTasks();toast('Задача сохранена');
+ closeTaskModal(false);renderTasks();renderCalendarPlanner();renderDashboardControl();toast('Задача сохранена');
  if(remind&&typeof Notification!=='undefined'){if(Notification.permission==='default')enableCalendarNotifications();else if(Notification.permission==='granted')checkTaskReminders();}
  if(returnToCalendar){calendarReturnAfterTask=false;showTab('calendar');}
 }
@@ -5355,9 +5355,15 @@ function renderTasks(){
  document.getElementById('tasksDone').innerHTML=done.length?done.map(taskHtml).join(''):'<div style="color:#666">Выполненных задач нет</div>';
 }
 function addTaskFromCalendar(btn){
- var text=btn.parentNode.childNodes[0].textContent.trim();if(!text)return;
- data.tasks.push({id:'t'+Math.random().toString(36).substr(2,9),text:text,due:calendarSelectedDate||todayISO(),done:false,category:'Сезонная работа',hiveId:'',notes:'',remind:false});
- if(!save())return;renderCalendarPlanner();toast('Задача добавлена на '+fd(calendarSelectedDate));
+ var item=btn&&btn.closest?btn.closest('li'):(btn?btn.parentNode:null);
+ var text=item&&item.childNodes&&item.childNodes.length?String(item.childNodes[0].textContent||'').trim():'';
+ if(!text){toast('Не удалось прочитать пункт сезонного плана');return;}
+ if(!Array.isArray(data.tasks))data.tasks=[];
+ var due=calendarValidISO(calendarSelectedDate)?calendarSelectedDate:todayISO();
+ if(data.tasks.some(function(task){return !task.done&&task.due===due&&task.text===text;})){toast('Такая задача на эту дату уже есть');return;}
+ data.tasks.push({id:'t'+Math.random().toString(36).substr(2,9),text:text,due:due,done:false,category:'Сезонная работа',hiveId:'',notes:'Добавлено из сезонного календаря',remind:false});
+ if(!save()){data.tasks.pop();return;}
+ renderCalendarPlanner();renderTasks();renderDashboardControl();toast('Задача добавлена на '+fd(due));
 }
 function checkTaskReminders(){
  if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
@@ -6534,28 +6540,33 @@ var calData={
 };
 
 function setCalendarMonth(m){
- calendarViewDate=new Date(calendarViewDate.getFullYear(),m-1,1);
- calendarSelectedDate=localISO(calendarViewDate);
- document.getElementById('calendarMonth').value=String(m);
+ m=Number(m);if(!Number.isInteger(m)||m<1||m>12)return;
+ var year=calendarViewDate.getFullYear(),currentDay=(calendarValidISO(calendarSelectedDate)||calendarViewDate).getDate();
+ var lastDay=new Date(year,m,0).getDate();
+ calendarViewDate=new Date(year,m-1,1);
+ calendarSelectedDate=localISO(new Date(year,m-1,Math.min(currentDay,lastDay)));
+ var monthInput=document.getElementById('calendarMonth');if(monthInput)monthInput.value=String(m);
  renderCalendar();
 }
 function calendarMoveMonth(delta){
- calendarViewDate=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+delta,1);
- calendarSelectedDate=localISO(calendarViewDate);
- document.getElementById('calendarMonth').value=String(calendarViewDate.getMonth()+1);
+ delta=Number(delta);if(!Number.isFinite(delta)||!Number.isInteger(delta)||Math.abs(delta)>24)return;
+ var current=calendarValidISO(calendarSelectedDate)||calendarViewDate;
+ var target=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+delta,1);
+ var day=Math.min(current.getDate(),new Date(target.getFullYear(),target.getMonth()+1,0).getDate());
+ calendarViewDate=target;calendarSelectedDate=localISO(new Date(target.getFullYear(),target.getMonth(),day));
+ var monthInput=document.getElementById('calendarMonth');if(monthInput)monthInput.value=String(target.getMonth()+1);
  renderCalendar();
 }
 function calendarGoToday(){
  var now=new Date();calendarViewDate=new Date(now.getFullYear(),now.getMonth(),1);
  calendarSelectedDate=todayISO();
- document.getElementById('calendarMonth').value=String(now.getMonth()+1);
+ var monthInput=document.getElementById('calendarMonth');if(monthInput)monthInput.value=String(now.getMonth()+1);
  renderCalendar();
 }
 function calendarSelectDate(iso){
- if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return;
- var parts=iso.split('-').map(Number);
- calendarSelectedDate=iso;calendarViewDate=new Date(parts[0],parts[1]-1,1);
- document.getElementById('calendarMonth').value=String(parts[1]);
+ var selected=calendarValidISO(iso);if(!selected)return;
+ calendarSelectedDate=localISO(selected);calendarViewDate=new Date(selected.getFullYear(),selected.getMonth(),1);
+ var monthInput=document.getElementById('calendarMonth');if(monthInput)monthInput.value=String(selected.getMonth()+1);
  renderCalendar();
 }
 function calendarOpenTask(){
@@ -6571,40 +6582,56 @@ function fillTaskHiveOptions(selectedId){
  });
  select.value=selectedId||'';
 }
+function calendarValidISO(iso){
+ var match=String(iso||'').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);if(!match)return null;
+ var year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
+ if(month<1||month>12||day<1||day>31)return null;
+ var date=new Date(year,month-1,day);
+ return date.getFullYear()===year&&date.getMonth()===month-1&&date.getDate()===day?date:null;
+}
+function calendarUnresolvedHealthFollowUps(){
+ var checks=(data.healthChecks||[]).filter(function(check){return check&&calendarValidISO(check.followUpDate)&&calendarValidISO(check.date);});
+ return checks.filter(function(check){
+  return !checks.some(function(other){
+   return other.id!==check.id&&other.hiveId===check.hiveId&&other.date>check.date&&other.date>=check.followUpDate;
+  });
+ });
+}
 function calendarPlannerHtml(){
  var year=calendarViewDate.getFullYear(),month=calendarViewDate.getMonth();
  var monthNames=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
  var weekNames=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
- var today=todayISO(),active=(data.tasks||[]).filter(function(t){return !t.done&&t.due;});
+ var today=todayISO(),active=(data.tasks||[]).filter(function(t){return !t.done&&calendarValidISO(t.due);});
  var overdue=active.filter(function(t){return t.due<today;}).length;
  var todayCount=active.filter(function(t){return t.due===today;}).length;
  var weekEnd=new Date();weekEnd.setDate(weekEnd.getDate()+7);var weekEndIso=localISO(weekEnd);
  var weekCount=active.filter(function(t){return t.due>=today&&t.due<=weekEndIso;}).length;
- var healthFollowUps=(data.healthChecks||[]).filter(function(c){return c.followUpDate&&c.followUpDate>=today&&c.followUpDate<=weekEndIso;});
+ var healthFollowUps=calendarUnresolvedHealthFollowUps();
+ var healthDue=healthFollowUps.filter(function(c){return c.followUpDate<=weekEndIso;});
  var first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate();
  var cells=Math.ceil((offset+days)/7)*7,html='<div class="agenda-shell">';
  html+='<div class="agenda-top"><h3>План работ и осмотров</h3><div class="agenda-month-tools"><button type="button" onclick="calendarMoveMonth(-1)" aria-label="Предыдущий месяц">‹</button><span class="agenda-month-label">'+monthNames[month]+' '+year+'</span><button type="button" onclick="calendarMoveMonth(1)" aria-label="Следующий месяц">›</button><button type="button" onclick="calendarGoToday()">Сегодня</button></div></div>';
- html+='<div class="agenda-metrics"><div class="agenda-metric"><strong>'+overdue+'</strong><span>Просрочено</span></div><div class="agenda-metric"><strong>'+todayCount+'</strong><span>На сегодня</span></div><div class="agenda-metric"><strong>'+weekCount+'</strong><span>Задачи · 7 дней</span></div><div class="agenda-metric"><strong>'+healthFollowUps.length+'</strong><span>Контроль здоровья · 7 дней</span></div></div>';
+ html+='<div class="agenda-metrics"><div class="agenda-metric"><strong>'+overdue+'</strong><span>Просрочено</span></div><div class="agenda-metric"><strong>'+todayCount+'</strong><span>На сегодня</span></div><div class="agenda-metric"><strong>'+weekCount+'</strong><span>Задачи · 7 дней</span></div><div class="agenda-metric"><strong>'+healthDue.length+'</strong><span>Контроль здоровья</span></div></div>';
  html+='<div class="agenda-weekdays">'+weekNames.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div><div class="agenda-days">';
  for(var c=0;c<cells;c++){
   var day=c-offset+1;
-  if(day<1||day>days){html+='<div class="agenda-empty"></div>';continue;}
+  if(day<1||day>days){html+='<div class="agenda-empty" aria-hidden="true"></div>';continue;}
   var iso=year+'-'+two(month+1)+'-'+two(day);
   var taskCount=active.filter(function(t){return t.due===iso;}).length;
   var inspectionCount=(data.inspections||[]).filter(function(i){return i.date===iso;}).length;
-  var healthCount=(data.healthChecks||[]).filter(function(check){return check.followUpDate===iso;}).length;
+  var healthCount=healthFollowUps.filter(function(check){return check.followUpDate===iso;}).length;
   var classes='agenda-day'+(iso===calendarSelectedDate?' selected':'')+(iso===today?' today':'');
-  html+='<button type="button" class="'+classes+'" onclick="calendarSelectDate(\''+iso+'\')" aria-label="'+day+' '+monthNames[month]+', задач '+taskCount+', осмотров '+inspectionCount+', повторных проверок '+healthCount+'"><span class="day-num">'+day+'</span><span class="day-marks">';
+  html+='<button type="button" class="'+classes+'" onclick="calendarSelectDate(\''+iso+'\')" aria-pressed="'+(iso===calendarSelectedDate?'true':'false')+'" aria-label="'+day+' '+monthNames[month]+', задач '+taskCount+', осмотров '+inspectionCount+', повторных проверок '+healthCount+'"><span class="day-num">'+day+'</span><span class="day-marks">';
   if(taskCount)html+='<i class="agenda-dot" title="Задачи"></i>';
   if(inspectionCount)html+='<i class="agenda-dot inspect" title="Осмотры"></i>';
   if(healthCount)html+='<i class="agenda-dot health" title="Повторный контроль здоровья"></i>';
   html+='</span>'+(iso===today?'<span class="day-today">СЕГОДНЯ</span>':'')+'</button>';
  }
  html+='</div>';
- var selected=calendarSelectedDate,selectedDate=new Date(selected+'T12:00:00');
+ var selected=calendarSelectedDate,selectedDate=calendarValidISO(selected)||new Date(year,month,1);
  var selectedTasks=(data.tasks||[]).filter(function(t){return t.due===selected;}).sort(function(a,b){return (a.done===b.done?0:a.done?1:-1);});
  var selectedInspections=(data.inspections||[]).filter(function(i){return i.date===selected;}).sort(function(a,b){return String(a.hiveId).localeCompare(String(b.hiveId));});
- var selectedHealthFollowUps=(data.healthChecks||[]).filter(function(c){return c.followUpDate===selected;}).sort(function(a,b){return String(a.hiveId).localeCompare(String(b.hiveId));});
+ var selectedHealthFollowUps=healthFollowUps.filter(function(c){return c.followUpDate===selected;}).sort(function(a,b){return String(a.hiveId).localeCompare(String(b.hiveId));});
  html+='<div class="agenda-detail"><div class="agenda-detail-head"><h4>'+selectedDate.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</h4><button type="button" class="btn small primary" onclick="calendarOpenTask()">+ Задача</button></div>';
  html+='<div class="agenda-section-label">Задачи</div>';
  html+=selectedTasks.length?selectedTasks.map(taskHtml).join(''):'<div class="agenda-empty-note">На эту дату задач нет.</div>';
@@ -6618,12 +6645,12 @@ function calendarPlannerHtml(){
  }else html+='<div class="agenda-empty-note">На эту дату осмотров нет.</div>';
  html+='<div class="agenda-section-label">Повторный контроль здоровья</div>';
  if(selectedHealthFollowUps.length){
-  var hiveNames={};(data.hives||[]).forEach(function(h){hiveNames[h.id]=h.name;});
+  var healthHiveNames={};(data.hives||[]).forEach(function(h){healthHiveNames[h.id]=h.name;});
   selectedHealthFollowUps.forEach(function(check){
-   html+='<div class="agenda-inspection"><b>🩺 '+esc(hiveNames[check.hiveId]||'Улей')+'</b><div>Повторный контроль по проверке от '+fd(check.date)+' · '+esc(check.assessment||'Без оценки')+'</div>'+(check.action?'<div>'+esc(check.action)+'</div>':'')+'<div class="agenda-actions"><button type="button" class="btn small" onclick="showTab(\'health\');openHealthCheckModal(\''+check.id+'\')">Открыть проверку</button></div></div>';
+   html+='<div class="agenda-inspection"><b>🩺 '+esc(healthHiveNames[check.hiveId]||'Улей')+'</b><div>Повторный контроль по проверке от '+fd(check.date)+' · '+esc(check.assessment||'Без оценки')+'</div>'+(check.action?'<div>'+esc(check.action)+'</div>':'')+'<div class="agenda-actions"><button type="button" class="btn small" onclick="showTab(\'health\');openHealthCheckModal(\''+check.id+'\')">Открыть проверку</button></div></div>';
   });
  }else html+='<div class="agenda-empty-note">Повторных проверок на эту дату нет.</div>';
- html+='<div style="font-size:10px;color:#b99b64;margin-top:9px">Отметки в календаре: жёлтая — задача · оранжевая — осмотр · красно-оранжевая — повторный контроль.</div>';
+ html+='<div style="font-size:10px;color:#b99b64;margin-top:9px">Отметки: жёлтая — задача · оранжевая — осмотр · красно-оранжевая — открытый повторный контроль.</div>';
  html+='<div class="agenda-actions"><button type="button" class="btn small" onclick="showTab(\'inspections\')">Открыть журнал осмотров</button><button type="button" class="btn small" onclick="showTab(\'tasks\')">Все задачи</button></div>';
  var notificationState=typeof Notification==='undefined'?'недоступны в этом браузере':Notification.permission==='granted'?'включены':Notification.permission==='denied'?'запрещены браузером':'не включены';
  html+='<div class="agenda-notice"><span>🔔 Напоминания браузера: '+notificationState+'. Они срабатывают, пока приложение открыто.</span>'+(typeof Notification!=='undefined'&&Notification.permission!=='granted'&&Notification.permission!=='denied'?'<button type="button" onclick="enableCalendarNotifications()">Включить</button>':'')+'</div>';
@@ -6634,23 +6661,28 @@ function renderCalendarPlanner(){
  var el=document.getElementById('calendarPlanner');if(el)el.innerHTML=calendarPlannerHtml();
 }
 function renderCalendar(){
- var m=calendarViewDate.getMonth()+1;
- document.getElementById('calendarMonth').value=String(m);
+ var monthInput=document.getElementById('calendarMonth');
+ var info=document.getElementById('calendarInfo');
+ if(!monthInput||!info)return;
+ var validView=calendarValidISO(localISO(new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth(),1)));
+ if(!validView){calendarViewDate=new Date();calendarSelectedDate=todayISO();}
+ var m=calendarViewDate.getMonth()+1;monthInput.value=String(m);
+ if(!calendarValidISO(calendarSelectedDate)||calendarValidISO(calendarSelectedDate).getFullYear()!==calendarViewDate.getFullYear()||calendarValidISO(calendarSelectedDate).getMonth()!==calendarViewDate.getMonth()){
+  calendarSelectedDate=localISO(calendarViewDate);
+ }
  var d=calData[m];if(!d)return;
- var nowM=new Date().getMonth()+1;
- var strip='';
+ var nowM=new Date().getMonth()+1,strip='';
  for(var i=1;i<=12;i++){
-  strip+='<div class="cal-month'+(i===m?' active':'')+(i===nowM?' now':'')+'" onclick="setCalendarMonth('+i+')"><span class="ic">'+calIcs[i-1]+'</span><span class="nm">'+calShort[i-1]+'</span></div>';
+  strip+='<button type="button" class="cal-month'+(i===m?' active':'')+(i===nowM&&calendarViewDate.getFullYear()===new Date().getFullYear()?' now':'')+'" onclick="setCalendarMonth('+i+')" aria-pressed="'+(i===m?'true':'false')+'"><span class="ic">'+calIcs[i-1]+'</span><span class="nm">'+calShort[i-1]+'</span></button>';
  }
  var theme=calSeasons[d.season]||calSeasons['Зима'];
  var hero='<div class="cal-hero" style="background:'+theme.grad+'"><span class="season">'+theme.ic+' '+d.season+'</span><h2>'+calNames[m-1]+' — '+d.short+'</h2><p>'+d.sum+'</p><div class="cal-focus">'+d.focus.map(function(f){return '<span>'+esc(f)+'</span>';}).join('')+'</div></div>';
  var html=hero+'<div class="cal-months">'+strip+'</div>'+
   calSection('🔬','Что происходит в улье',d.bio)+
-  '<div class="cal-section"><h3><span class="badge">🛠</span>Работы на пасеке</h3><ul class="cal-list">'+d.work.map(function(x){return '<li>'+esc(x)+' <button class="add-task" onclick="addTaskFromCalendar(this)">+ В задачи</button></li>';}).join('')+'</ul></div>'+
+  '<div class="cal-section"><h3><span class="badge">🛠</span>Работы на пасеке</h3><ul class="cal-list">'+d.work.map(function(x){return '<li>'+esc(x)+' <button type="button" class="add-task" onclick="addTaskFromCalendar(this)">+ В задачи</button></li>';}).join('')+'</ul></div>'+
   calSection('🩺','Здоровье и контроль',d.health)+
-  '<div class="cal-tip"><b>💡 Совет:</b> '+d.tip+'</div>';
- renderCalendarPlanner();
- document.getElementById('calendarInfo').innerHTML=html;
+  '<div class="cal-tip"><b>💡 Совет:</b> '+esc(d.tip)+'</div>';
+ renderCalendarPlanner();info.innerHTML=html;
 }
 
 // Прогресс сезона: продажи мёда берутся автоматически из журнала продаж.// Прогресс сезона: продажи мёда берутся автоматически из журнала продаж.
