@@ -86,7 +86,7 @@ canvas{display:block;width:100%;height:280px}
 .cal-focus{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
 .cal-focus span{font-size:11px;background:rgba(255,198,41,0.11);border:1px solid rgba(255,198,41,0.17);border-radius:20px;padding:4px 10px}
 .cal-months{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:8px;-webkit-overflow-scrolling:touch}
-.cal-month{flex:0 0 auto;min-width:68px;text-align:center;padding:10px 8px;border:1px solid #75501b;background:#21180e;border-radius:11px;cursor:pointer;transition:.15s;position:relative}
+.cal-month{font:inherit;color:inherit;appearance:none;-webkit-appearance:none;flex:0 0 auto;min-width:68px;text-align:center;padding:10px 8px;border:1px solid #75501b;background:#21180e;border-radius:11px;cursor:pointer;transition:.15s;position:relative}
 .cal-month:hover{background:#21180e}
 .cal-month .ic{font-size:20px;display:block;line-height:1}
 .cal-month .nm{font-size:11px;color:#666;margin-top:4px;display:block}
@@ -5324,7 +5324,7 @@ function saveTask(){
  else{r.id='t'+Math.random().toString(36).substr(2,9);data.tasks.push(r);}
  var returnToCalendar=calendarReturnAfterTask;
  if(!save())return;
- closeTaskModal(false);renderTasks();renderCalendarPlanner();renderDashboardControl();toast('Задача сохранена');
+ closeTaskModal(false);renderTasks();renderCalendarPlanner();renderDashboard();toast('Задача сохранена');
  if(remind&&typeof Notification!=='undefined'){if(Notification.permission==='default')enableCalendarNotifications();else if(Notification.permission==='granted')checkTaskReminders();}
  if(returnToCalendar){calendarReturnAfterTask=false;showTab('calendar');}
 }
@@ -5363,7 +5363,7 @@ function addTaskFromCalendar(btn){
  if(data.tasks.some(function(task){return !task.done&&task.due===due&&task.text===text;})){toast('Такая задача на эту дату уже есть');return;}
  data.tasks.push({id:'t'+Math.random().toString(36).substr(2,9),text:text,due:due,done:false,category:'Сезонная работа',hiveId:'',notes:'Добавлено из сезонного календаря',remind:false});
  if(!save()){data.tasks.pop();return;}
- renderCalendarPlanner();renderTasks();renderDashboardControl();toast('Задача добавлена на '+fd(due));
+ renderCalendarPlanner();renderTasks();renderDashboard();toast('Задача добавлена на '+fd(due));
 }
 function checkTaskReminders(){
  if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
@@ -6583,7 +6583,7 @@ function fillTaskHiveOptions(selectedId){
  select.value=selectedId||'';
 }
 function calendarValidISO(iso){
- var match=String(iso||'').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);if(!match)return null;
+ var match=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!match)return null;
  var year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
  if(month<1||month>12||day<1||day>31)return null;
  var date=new Date(year,month-1,day);
