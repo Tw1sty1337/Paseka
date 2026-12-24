@@ -6855,6 +6855,8 @@ reader.onload=function(e){
   try{localStorage.setItem('paseka5_prev',JSON.stringify(previous));}
   catch(err){restorePhotosAndAbort();toast('Не удалось создать копию текущих данных. Импорт отменён');input.value='';return;}
   data=imp;normalize();
+  // Recovery is resumed only after the user confirmed import and the previous local state was backed up.
+  if(window.PasekaProStorage&&typeof window.PasekaProStorage.resumeAfterRecovery==='function')window.PasekaProStorage.resumeAfterRecovery();
   (data.inspections||[]).forEach(function(ins){if(ins.photoCount===undefined)ins.photoCount=0;});
   photoIns.forEach(function(ins){ins.photoCount=ins.photos.length;delete ins.photos;});
   updateLastInspections();
