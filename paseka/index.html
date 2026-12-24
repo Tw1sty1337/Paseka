@@ -6059,12 +6059,21 @@ function renderSyncReport(){
    (report&&Array.isArray(report.rejectedBaselines)?report.rejectedBaselines.length:0);
   var blocked=!!(report&&report.blocked);
   var journal=report&&report.journalHealth?report.journalHealth:null;
-  if(!conflicts.length&&!photoConflicts.length&&!rejected&&!blocked&&!(journal&&journal.warning)){block.style.display='none';return;}
+  var photoSync=report&&report.photoSync?report.photoSync:null;
+  if(!conflicts.length&&!photoConflicts.length&&!rejected&&!blocked&&!(journal&&journal.warning)&&!(photoSync&&(photoSync.status==='unavailable'||photoSync.warning))){block.style.display='none';return;}
   block.style.display='block';
+  var photoSummary='';
+  if(photoSync&&photoSync.status==='complete'){
+   photoSummary=' Фото: отправлено '+(photoSync.uploadedRecords||0)+', получено '+(photoSync.downloadedRecords||0)+' записей.';
+   if(photoSync.warning)photoSummary+=' Папка вложений заполнена на 80% или более — нужна безопасная архивация.';
+  }else if(photoSync&&photoSync.status==='unavailable'){
+   photoSummary=' Фото не синхронизированы: '+String(photoSync.reason||'хранилище недоступно')+'. Данные продолжают синхронизироваться отдельно.';
+  }
   text.textContent=(blocked?'Синхронизация остановлена. ':'')+
    'Конфликтов записей: '+conflicts.length+'. Требуют выбора: '+pending+
    '. Конфликтов фотографий: '+photoConflicts.length+'. Отклонённых записей: '+rejected+'.'+
-   (journal?' Облачный журнал: '+journal.operationFiles+' / '+journal.maxFiles+' файлов'+(journal.warning?' — скоро потребуется архивирование.':'')+'.':'');
+   photoSummary+
+   (journal?' Журнал операций: '+journal.operationFiles+' / '+journal.maxFiles+' файлов'+(journal.warning?' — скоро потребуется архивирование.':'')+'.':'');
   if(!list)return;
   var recordHtml=conflicts.map(function(item,index){
    var resolution=resolutions[index]||null;
