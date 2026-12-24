@@ -1539,6 +1539,34 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .workspace-overview-card>i{margin-left:auto;color:#d69a38;font-style:normal;font-size:14px}
 @media(max-width:760px){.workspace-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.workspace-overview-card{padding:10px;gap:8px}.workspace-overview-card b{font-size:17px}}
 
+
+/* Dashboard control center */
+.dashboard-control{margin:12px 0 15px;padding:16px;border:1px solid #795421;border-radius:19px;background:linear-gradient(145deg,#24190b,#17110a 76%);color:#f2dfbb;box-shadow:0 11px 27px rgba(0,0,0,.19)}
+.dashboard-control-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dashboard-control-kicker{font-size:9px;font-weight:900;letter-spacing:.13em;color:#dba846}
+.dashboard-control-head h3{margin:5px 0 4px;color:#ffe0a0;font-size:17px;line-height:1.25;letter-spacing:-.02em}
+.dashboard-control-head p{margin:0;color:#bea982;font-size:11px;line-height:1.45}
+.dashboard-control-date{flex:0 0 auto;padding:6px 9px;border:1px solid #684a20;border-radius:10px;background:#2a1d0c;color:#e2c17f;font-size:10px;font-weight:750;white-space:nowrap}
+.dashboard-control-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0}
+.dashboard-control-stat{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 11px;border:1px solid #5e451f;border-radius:13px;background:#1d150b;color:#f1dfbb;text-align:left;cursor:pointer}
+.dashboard-control-stat:hover{border-color:#c38a31;background:#2a1d0e}
+.dashboard-control-stat b{font-size:22px;line-height:1;color:#f7c85e;font-variant-numeric:tabular-nums}
+.dashboard-control-stat span{font-size:10px;color:#c3ad83;line-height:1.25}
+.dashboard-control-stat.urgent-stat b{color:#f29a69}
+.dashboard-control.urgent{border-color:#9a5736}
+.dashboard-control.urgent .dashboard-control-kicker{color:#f19a69}
+.dashboard-control.urgent .dashboard-control-head h3{color:#ffd0a8}
+.dashboard-control-focus{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid rgba(170,126,51,.44);border-radius:13px;background:rgba(8,7,5,.24)}
+.dashboard-control-focus-icon{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:9px;background:#493015;color:#ffca55;font-size:17px;font-weight:800}
+.dashboard-control-focus-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.dashboard-control-focus-copy b{color:#f1ca74;font-size:11px}
+.dashboard-control-focus-copy span{color:#e0cfad;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.dashboard-control-focus-copy small{color:#a99168;font-size:9px}
+.dashboard-control-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.dashboard-control-actions button{min-height:35px;padding:7px 11px;border:1px solid #62471f;border-radius:10px;background:#21180e;color:#e7d4ad;font-size:10px;font-weight:750;cursor:pointer}
+.dashboard-control-actions button:hover{border-color:#b87c27;background:#302211}
+.dashboard-control-actions .dashboard-control-primary{border-color:#bd852c;background:linear-gradient(135deg,#8b571b,#684014);color:#fff0cb}
+@media(max-width:420px){.dashboard-control{padding:13px}.dashboard-control-head h3{font-size:15px}.dashboard-control-stats{gap:6px}.dashboard-control-stat{padding:9px 8px}.dashboard-control-stat b{font-size:20px}.dashboard-control-stat span{font-size:9px}.dashboard-control-date{font-size:9px;padding:6px 7px}.dashboard-control-actions button{flex:1 1 auto}}
 </style>
 </head>
 <body>
@@ -1583,6 +1611,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
  <button class="premium-metric" onclick="showTab('sales')"><span class="premium-metric-icon">₽</span><span class="premium-metric-value" id="dashRevenue">—</span><span class="premium-metric-label">Выручка</span><span class="premium-metric-note">По журналу продаж</span></button>
  <button class="premium-metric" onclick="showTab('tasks')"><span class="premium-metric-icon">✓</span><span class="premium-metric-value" id="dashTasks">—</span><span class="premium-metric-label">Открытых задач</span><span class="premium-metric-note">Нажми, чтобы открыть</span></button>
 </div>
+<div id="dashboardControl"></div>
 <div id="apiaryCarePulse"></div>
 <button class="premium-dream" onclick="showTab('dream')">
  <span class="premium-dream-icon">🎯</span><span class="premium-dream-copy"><b>Мой путь к мечте</b><small>Собственная пасека · прогресс по реальным данным</small><span class="premium-progress"><i id="dashDreamFill"></i></span><small id="dashDreamText">—</small></span><span class="premium-dream-arrow">↗</span>
@@ -2657,6 +2686,42 @@ function createCareTask(hiveId){
  document.getElementById('taskNotes').value='Создано из раздела «Пульс пасеки». Сначала проверь последние записи семьи.';
 }
 
+function renderDashboardControl(){
+ var host=document.getElementById('dashboardControl');if(!host)return;
+ var today=todayISO();
+ var open=(data.tasks||[]).filter(function(t){return !t.done;});
+ var overdue=open.filter(function(t){return t.due&&t.due<today;}).sort(function(a,b){return String(a.due).localeCompare(String(b.due));});
+ var dueToday=open.filter(function(t){return t.due===today;});
+ var upcoming=open.filter(function(t){return t.due&&t.due>today;}).sort(function(a,b){return String(a.due).localeCompare(String(b.due));});
+ var care=buildApiaryCareSummary();
+ var next=overdue[0]||dueToday[0]||upcoming[0]||null;
+ var state=overdue.length?'urgent':(dueToday.length||care.rows.length?'attention':'clear');
+ var title=overdue.length?'Сначала разберись с просроченным':(dueToday.length?'На сегодня есть запланированная работа':(care.rows.length?'Проверь отмеченные семьи':'План под контролем'));
+ var detail=overdue.length?'Есть задачи, срок которых уже прошёл.':(dueToday.length?'Не забудь закрыть дела, назначенные на сегодня.':(care.rows.length?'В журнале есть записи, к которым стоит вернуться.':'По срокам задач и сохранённым сигналам сейчас всё спокойно.'));
+ var focusTitle='Следующий шаг',focusText='Открой календарь и запланируй ближайшую работу.',focusMeta='';
+ if(next){
+  focusText=String(next.text||'Задача');
+  focusMeta=(next.due?'Срок: '+fd(next.due):'Без срока')+(next.hiveId?' · привязана к семье':'');
+  focusTitle=overdue.length?'Начни с просроченной задачи':(dueToday.length?'Дело на сегодня':'Ближайшая задача');
+ }else if(care.rows.length){
+  focusText='Открой «Пульс пасеки» и посмотри, какие записи требуют внимания.';
+  focusMeta='Семей с отметками: '+care.rows.length;
+ }else if(!open.length){
+  focusText='Добавь задачу или запиши новый осмотр, чтобы план оставался актуальным.';
+  focusMeta='Открытых задач пока нет';
+ }
+ host.innerHTML='<section class="dashboard-control '+state+'">'+
+  '<div class="dashboard-control-head"><div><div class="dashboard-control-kicker">КОНТРОЛЬ ДНЯ</div><h3>'+title+'</h3><p>'+detail+'</p></div><span class="dashboard-control-date">'+esc(fd(today))+'</span></div>'+
+  '<div class="dashboard-control-stats">'+
+   '<button type="button" class="dashboard-control-stat urgent-stat" onclick="showTab(\'tasks\')"><b>'+overdue.length+'</b><span>Просрочено</span></button>'+
+   '<button type="button" class="dashboard-control-stat" onclick="showTab(\'tasks\')"><b>'+dueToday.length+'</b><span>На сегодня</span></button>'+
+   '<button type="button" class="dashboard-control-stat" onclick="document.getElementById(\'apiaryCarePulse\').scrollIntoView({behavior:\'smooth\',block:\'start\'})"><b>'+care.rows.length+'</b><span>Семей с отметками</span></button>'+
+  '</div>'+
+  '<div class="dashboard-control-focus"><div class="dashboard-control-focus-icon">↗</div><div class="dashboard-control-focus-copy"><b>'+focusTitle+'</b><span>'+esc(focusText)+'</span>'+(focusMeta?'<small>'+esc(focusMeta)+'</small>':'')+'</div></div>'+
+  '<div class="dashboard-control-actions"><button type="button" class="dashboard-control-primary" onclick="openTaskModal()">＋ Добавить задачу</button><button type="button" onclick="openQuickInspect()">⚡ Быстрый осмотр</button><button type="button" onclick="showTab(\'calendar\')">▦ Календарь</button></div>'+
+ '</section>';
+}
+
 function renderDashboard(){
  var active=(data.hives||[]).filter(function(h){return h.archived!==true;});
  var mine=active.filter(function(h){return h.owner==='mine';}).length;
@@ -2682,6 +2747,7 @@ function renderDashboard(){
   list.innerHTML=sorted.length?sorted.map(function(t){var date=t.due?fd(t.due):'Без срока';return '<div class="premium-task-row"><i class="premium-task-dot"></i><span>'+esc(t.text||'Задача')+'</span><small class="premium-task-date">'+esc(date)+'</small></div>';}).join(''):'<div class="premium-task-row"><i class="premium-task-dot" style="background:#ef8618"></i><span>Пока нет открытых задач</span></div>';
  }
  renderApiaryCarePulse();
+ renderDashboardControl();
 }
 
 
