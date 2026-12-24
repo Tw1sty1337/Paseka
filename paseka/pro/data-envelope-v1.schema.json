@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Paseka PRO local-first data envelope",
+  "version": 1,
+  "description": "Compatibility envelope for gradual migration from localStorage key paseka5. Existing entity fields remain opaque in v1; new metadata is additive.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "data"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deviceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "hives",
+        "inspections",
+        "sales",
+        "expenses",
+        "treatments",
+        "tasks",
+        "winters",
+        "weighings",
+        "clients",
+        "honeyOut"
+      ],
+      "properties": {
+        "hives": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "inspections": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "sales": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "expenses": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "treatments": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "winters": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "weighings": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "clients": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "honeyOut": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "queenEvents": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "stockItems": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "stockMoves": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "healthChecks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "harvestBatches": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "packagingFormats": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "packagingRuns": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "packagingOuts": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "bloomRecords": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "sync": {
+      "type": "object",
+      "properties": {
+        "lastSuccessfulSyncAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "pendingOperations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}
