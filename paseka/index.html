@@ -6653,7 +6653,7 @@ function calendarPlannerHtml(){
   var hiveNames={};(data.hives||[]).forEach(function(h){hiveNames[h.id]=h.name;});
   selectedInspections.forEach(function(i){
    var notes=[i.framesBees!==undefined?'Пчёлы: '+i.framesBees+' рам.':'',i.framesBrood!==undefined?'Расплод: '+i.framesBrood+' рам.':'',i.honeyKg!==undefined?'Мёд: '+i.honeyKg+' кг':'',i.queen?'Матка: '+i.queen:'',i.health?'Состояние: '+i.health:''].filter(Boolean);
-   html+='<div class="agenda-inspection"><b>'+esc(hiveNames[i.hiveId]||'Улей')+'</b><div>'+esc(notes.join(' · ')||'Осмотр записан')+'</div>'+(i.notes?'<div style="color:#bca77f;margin-top:3px">'+esc(i.notes)+'</div>':'')+(i.hiveId&&hiveNames[i.hiveId]?'<div class="agenda-actions"><button type="button" class="btn small" data-hive="'+esc(i.hiveId)+'" onclick="openHiveHistory(this.dataset.hive)">История семьи</button></div>':'')+'</div>';
+   html+='<div class="agenda-inspection"><b>'+esc(hiveNames[i.hiveId]||'Улей')+'</b><div>'+esc(notes.join(' · ')||'Осмотр записан')+'</div>'+(i.notes?'<div style="color:#bca77f;margin-top:3px">'+esc(i.notes)+'</div>':'')+'<div class="agenda-actions"><button type="button" class="btn small" data-inspection="'+esc(i.id)+'" onclick="showTab(\'inspections\');openInspectionModal(this.dataset.inspection)">Открыть осмотр</button>'+(i.hiveId&&hiveNames[i.hiveId]?'<button type="button" class="btn small" data-hive="'+esc(i.hiveId)+'" onclick="openHiveHistory(this.dataset.hive)">История семьи</button>':'')+'</div>'+'</div>';
   });
  }else html+='<div class="agenda-empty-note">На эту дату осмотров нет.</div>';
  html+='<div class="agenda-section-label">Повторный контроль здоровья</div>';
