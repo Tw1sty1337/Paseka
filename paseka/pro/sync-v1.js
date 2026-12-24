@@ -3,7 +3,7 @@
 
   var COLLECTIONS = [
     'hives', 'inspections', 'sales', 'expenses', 'treatments',
-    'tasks', 'winters', 'weighings', 'clients', 'honeyOut', 'queenEvents', 'stockItems', 'stockMoves', 'healthChecks', 'harvestBatches', 'packagingFormats', 'packagingRuns', 'packagingOuts'
+    'tasks', 'winters', 'weighings', 'clients', 'honeyOut', 'queenEvents', 'stockItems', 'stockMoves', 'healthChecks', 'harvestBatches', 'packagingFormats', 'packagingRuns', 'packagingOuts', 'bloomRecords'
   ];
 
   function clone(value) {
