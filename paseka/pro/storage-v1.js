@@ -447,7 +447,9 @@ function timeOf(value) {
           status.ready = false;
           status.lastError = corruptionMessage + ' Исходная копия сохранена: ' + quarantineKey + '. Сделайте экспорт/восстановление перед продолжением.';
           return {
-            data: null,
+            // The JSON may still be readable even when its checksum is wrong.
+            // Expose it for manual export/review, but block IndexedDB writes until recovery.
+            data: validPayload(current.payload) ? clone(current.payload) : null,
             source: 'corrupt-snapshot-quarantined',
             available: false,
             recoveryRequired: true,
@@ -635,7 +637,63 @@ function timeOf(value) {
     });
   }
 
-  function flush() {
+  function listRecoverySnapshots() {
+    return openDatabase().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var tx = db.transaction('meta', 'readonly');
+          var request = tx.objectStore('meta').getAll();
+          request.onsuccess = function () {
+            resolve((request.result || []).filter(function (item) {
+              return item && item.kind === 'corrupt-snapshot-quarantine' && typeof item.key === 'string';
+            }).map(function (item) {
+              var snapshot = item.snapshot || {};
+              var payload = validPayload(snapshot.payload) ? snapshot.payload : {};
+              var counts = {};
+              COLLECTIONS.forEach(function (collection) {
+                counts[collection] = Array.isArray(payload[collection]) ? payload[collection].length : 0;
+              });
+              return {
+                key: item.key,
+                quarantinedAt: item.quarantinedAt || null,
+                revision: Number(snapshot.revision) || 0,
+                updatedAt: snapshot.updatedAt || null,
+                payloadAvailable: validPayload(snapshot.payload),
+                counts: counts
+              };
+            }).sort(function (a, b) { return String(b.quarantinedAt).localeCompare(String(a.quarantinedAt)); }));
+          };
+          request.onerror = function () { reject(request.error || new Error('Не удалось прочитать архив восстановления')); };
+        } catch (error) { reject(error); }
+      });
+    });
+  }
+
+  function getRecoverySnapshot(key) {
+    if (typeof key !== 'string' || key.indexOf('recovery-snapshot-') !== 0) {
+      return Promise.reject(new Error('Некорректный ключ архива восстановления'));
+    }
+    return openDatabase().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var tx = db.transaction('meta', 'readonly');
+          var request = tx.objectStore('meta').get(key);
+          request.onsuccess = function () {
+            var item = request.result;
+            if (!item || item.kind !== 'corrupt-snapshot-quarantine' || !item.snapshot) {
+              reject(new Error('Архив восстановления не найден'));
+              return;
+            }
+            try { resolve(clone(item.snapshot)); }
+            catch (error) { reject(error); }
+          };
+          request.onerror = function () { reject(request.error || new Error('Не удалось прочитать архив восстановления')); };
+        } catch (error) { reject(error); }
+      });
+    });
+  }
+
+function flush() {
     return writeQueue;
   }
 
@@ -662,6 +720,8 @@ function timeOf(value) {
     acknowledgeOperations: acknowledgeOperations,
     getDeviceInfo: getDeviceInfo,
     setSyncReport: setSyncReport,
-    getSyncReport: getSyncReport
+    getSyncReport: getSyncReport,
+    listRecoverySnapshots: listRecoverySnapshots,
+    getRecoverySnapshot: getRecoverySnapshot
   };
 }(window));
