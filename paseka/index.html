@@ -1583,6 +1583,20 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .agenda-legend{display:flex;flex-wrap:wrap;gap:8px 13px;margin-top:12px;padding:10px 11px;border:1px solid #5a411f;border-radius:11px;background:#1d150b}
 .agenda-legend span{display:inline-flex;align-items:center;gap:5px;color:#c5ad82;font-size:10px}
 .agenda-legend .agenda-dot{flex:0 0 7px}
+
+.sync-conflict-list{display:grid;gap:8px;margin:10px 0}
+.sync-conflict-card{border:1px solid #6d4c20;border-radius:11px;background:#1a130a;overflow:hidden}
+.sync-conflict-card summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;cursor:pointer;color:#f0d49a;font-size:11px;font-weight:800;list-style:none}
+.sync-conflict-card summary::-webkit-details-marker{display:none}
+.sync-conflict-card summary small{flex:0 0 auto;color:#d6a748;font-size:9px;font-weight:700}
+.sync-conflict-versions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 9px 9px}
+.sync-conflict-versions>div{min-width:0}
+.sync-conflict-versions b{display:block;margin-bottom:5px;color:#d7b76f;font-size:10px}
+.sync-conflict-versions pre{max-height:180px;overflow:auto;margin:0;padding:8px;border:1px solid #48351c;border-radius:8px;background:#100c07;color:#d9c9a8;font:10px/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.sync-conflict-actions{display:flex;flex-wrap:wrap;gap:7px;padding:0 9px 10px}
+.sync-conflict-actions .btn{flex:1 1 150px}
+.sync-conflict-resolved{padding:0 10px 10px;color:#e4bd62;font-size:10px}
+@media(max-width:480px){.sync-conflict-versions{grid-template-columns:1fr}.sync-conflict-versions pre{max-height:130px}}
 </style>
 </head>
 <body>
@@ -2255,6 +2269,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <div id="syncStatus" class="sync-status"></div>
 <div id="syncReportBlock" style="display:none;margin-top:10px;padding:10px 12px;border:1px solid #8d5b1b;border-radius:10px;background:#21180e">
  <div id="syncReportText" class="sync-status"></div>
+ <div id="syncConflictList" class="sync-conflict-list"></div>
  <button class="btn small" type="button" onclick="exportSyncReport()">Скачать отчёт о конфликтах</button>
 </div>
 <div class="sync-row">
@@ -2863,7 +2878,7 @@ if(tab==='home')renderDashboard();
 if(tab==='work')renderWorkHub();
 if(tab==='hives')renderHives();
 if(tab==='dream')renderDream();
-if(tab==='data'){renderBackupDate();renderPrevImport();renderStorageInfo();renderSyncStatus();}
+if(tab==='data'){renderBackupDate();renderPrevImport();renderStorageInfo();renderSyncStatus();renderSyncReport();}
 if(tab==='inspections')renderInspections();
 if(tab==='treatments')renderTreatments();
 if(tab==='health')renderHealth();
@@ -5734,21 +5749,80 @@ function renderStorageInfo(){
   paint(null);
  }
 }
+function syncConflictValueText(value){
+ if(value===null||value===undefined)return 'Запись отсутствует (удаление)';
+ var raw='';try{raw=JSON.stringify(value,null,2);}catch(e){raw=String(value);}
+ if(raw.length>1800)raw=raw.slice(0,1800)+'\\n… фрагмент сокращён';
+ return esc(raw);
+}
 function renderSyncReport(){
  var block=document.getElementById('syncReportBlock');
  var text=document.getElementById('syncReportText');
+ var list=document.getElementById('syncConflictList');
  if(!block||!text||!window.PasekaProStorage||typeof window.PasekaProStorage.getSyncReport!=='function')return;
  window.PasekaProStorage.getSyncReport().then(function(report){
-  var count=report&&Number(report.conflictCount)||0;
+  var conflicts=report&&Array.isArray(report.conflicts)?report.conflicts:[];
+  var resolutions=report&&report.resolutions&&typeof report.resolutions==='object'?report.resolutions:{};
+  var pending=conflicts.filter(function(item,index){return !resolutions[index]&&!item.resolvedAt;}).length;
   var rejected=(report&&Array.isArray(report.rejectedOperations)?report.rejectedOperations.length:0)+
    (report&&Array.isArray(report.rejectedBaselines)?report.rejectedBaselines.length:0);
   var blocked=!!(report&&report.blocked);
-  if(!count&&!rejected&&!blocked){block.style.display='none';return;}
+  if(!conflicts.length&&!rejected&&!blocked){block.style.display='none';return;}
   block.style.display='block';
   text.textContent=(blocked?'Синхронизация остановлена. ':'')+
-   'Конфликтов: '+count+'. Отклонённых записей: '+rejected+'. Сохранены обе версии для проверки.';
+   'Конфликтов: '+conflicts.length+'. Требуют выбора: '+pending+'. Отклонённых записей: '+rejected+'.';
+  if(!list)return;
+  list.innerHTML=conflicts.map(function(item,index){
+   var resolution=resolutions[index]||null;
+   var key=String(item.key||('Конфликт '+(index+1)));
+   var kind=String(item.kind||'изменение');
+   var heading=key.replace(/</g,'‹').replace(/>/g,'›')+' · '+kind;
+   var chosen=syncConflictValueText(item.chosenValue);
+   var alternate=syncConflictValueText(item.preservedValue);
+   var status=resolution||item.resolvedAt?'Решение сохранено':'Нужен выбор';
+   return '<details class="sync-conflict-card" '+(pending<=3&&!resolution&&!item.resolvedAt?'open':'')+'><summary><span>'+esc(heading)+'</span><small>'+status+'</small></summary>'+
+    '<div class="sync-conflict-versions"><div><b>Версия, применённая слиянием</b><pre>'+chosen+'</pre></div><div><b>Альтернативная версия</b><pre>'+alternate+'</pre></div></div>'+
+    (resolution||item.resolvedAt?'<div class="sync-conflict-resolved">Выбрано: '+esc(resolution&&resolution.side==='preserved'?'альтернативная версия':'применённая версия')+' · изменение добавлено в локальную очередь.</div>':
+     '<div class="sync-conflict-actions"><button type="button" class="btn small primary" data-conflict="'+index+'" onclick="resolveSyncConflict(Number(this.dataset.conflict),\'chosen\')">Оставить применённую</button><button type="button" class="btn small" data-conflict="'+index+'" onclick="resolveSyncConflict(Number(this.dataset.conflict),\'preserved\')">Применить альтернативную</button></div>')+
+   '</details>';
+  }).join('');
  }).catch(function(){block.style.display='none';});
 }
+function resolveSyncConflict(index,side){
+ var storage=window.PasekaProStorage;
+ if(!storage||typeof storage.getSyncReport!=='function'||typeof storage.setSyncReport!=='function'){toast('Хранилище отчёта недоступно');return;}
+ if(side!=='chosen'&&side!=='preserved'){toast('Неизвестный вариант');return;}
+ storage.getSyncReport().then(function(report){
+  if(!report||!Array.isArray(report.conflicts)||!report.conflicts[index]){toast('Конфликт уже недоступен');return;}
+  report.resolutions=report.resolutions&&typeof report.resolutions==='object'?report.resolutions:{};
+  if(report.resolutions[index]||report.conflicts[index].resolvedAt){toast('Этот конфликт уже разобран');renderSyncReport();return;}
+  var conflict=report.conflicts[index],key=String(conflict.key||''),value=side==='chosen'?conflict.chosenValue:conflict.preservedValue;
+  if(key.indexOf('root::')===0){
+   var rootKey=key.slice(6);
+   if(!rootKey||['__proto__','prototype','constructor','updatedAt'].indexOf(rootKey)>=0){toast('Нельзя применить это поле');return;}
+   if(value===null||value===undefined)delete data[rootKey];
+   else data[rootKey]=JSON.parse(JSON.stringify(value));
+  }else{
+   var split=key.indexOf('::'),collection=split>0?key.slice(0,split):'',entityId=split>0?key.slice(split+2):'';
+   var known=window.PasekaProIdentity&&Array.isArray(window.PasekaProIdentity.collections)?window.PasekaProIdentity.collections:[];
+   if(known.indexOf(collection)<0||!entityId){toast('Тип записи в конфликте не распознан');return;}
+   if(!Array.isArray(data[collection]))data[collection]=[];
+   var rows=data[collection],at=rows.findIndex(function(row){return row&&String(row.id)===entityId;});
+   if(value===null||value===undefined){if(at>=0)rows.splice(at,1);}
+   else{
+    var selected=JSON.parse(JSON.stringify(value));
+    if(!selected||typeof selected!=='object'||Array.isArray(selected)){toast('Альтернативная версия повреждена');return;}
+    selected.id=entityId;
+    if(at>=0)rows[at]=selected;else rows.push(selected);
+   }
+  }
+  if(!save()){toast('Не удалось сохранить решение; исходные версии остаются в отчёте');return;}
+  report.resolutions[index]={side:side,resolvedAt:new Date().toISOString(),key:key};
+  report.resolvedCount=Object.keys(report.resolutions).length;
+  return storage.setSyncReport(report);
+ }).then(function(){renderSyncReport();toast('Решение сохранено и добавлено в очередь синхронизации');}).catch(function(){toast('Не удалось сохранить решение конфликта');});
+}
+
 function exportSyncReport(){
  if(!window.PasekaProStorage||typeof window.PasekaProStorage.getSyncReport!=='function'){toast('Отчёт недоступен');return;}
  window.PasekaProStorage.getSyncReport().then(function(report){
