@@ -697,7 +697,16 @@ function flush() {
     return writeQueue;
   }
 
-  function getStatus() {
+  function resumeAfterRecovery() {
+    if (!status.recoveryRequired) return false;
+    status.recoveryRequired = false;
+    status.lastError = '';
+    status.available = true;
+    status.ready = true;
+    return true;
+  }
+
+function getStatus() {
     return {
       available: status.available,
       ready: status.ready,
@@ -722,6 +731,7 @@ function flush() {
     setSyncReport: setSyncReport,
     getSyncReport: getSyncReport,
     listRecoverySnapshots: listRecoverySnapshots,
-    getRecoverySnapshot: getRecoverySnapshot
+    getRecoverySnapshot: getRecoverySnapshot,
+    resumeAfterRecovery: resumeAfterRecovery
   };
 }(window));
