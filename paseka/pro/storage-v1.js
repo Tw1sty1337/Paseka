@@ -20,7 +20,8 @@
     pendingOperations: 0,
     deviceId: null,
     lastError: '',
-    recoveryRequired: false
+    recoveryRequired: false,
+    recoverySnapshotQuarantined: false
   };
 
   function clone(value) {
@@ -430,8 +431,10 @@ function timeOf(value) {
       if (current && !hasCurrent) {
         var corruptionMessage = 'Локальный снимок IndexedDB повреждён или не прошёл проверку целостности.';
         status.recoveryRequired = true;
+        status.recoverySnapshotQuarantined = false;
         status.lastError = corruptionMessage + ' Оригинал будет сохранён в карантин до восстановления.';
         return quarantineSnapshot(current).then(function (quarantineKey) {
+          status.recoverySnapshotQuarantined = true;
           if (hasLegacy) {
             return writeCurrent(legacyPayload, 'legacy-recovery').then(function () {
               status.recoveryRequired = false;
@@ -702,6 +705,7 @@ function flush() {
   function resumeAfterRecovery() {
     if (!status.recoveryRequired) return false;
     status.recoveryRequired = false;
+    status.recoverySnapshotQuarantined = true;
     recoveryResetPending = true;
     status.lastError = '';
     status.available = true;
@@ -719,7 +723,8 @@ function getStatus() {
       pendingOperations: status.pendingOperations,
       deviceId: status.deviceId,
       lastError: status.lastError,
-      recoveryRequired: status.recoveryRequired
+      recoveryRequired: status.recoveryRequired,
+      recoverySnapshotQuarantined: status.recoverySnapshotQuarantined
     };
   }
 
