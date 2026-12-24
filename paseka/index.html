@@ -6038,8 +6038,8 @@ function renderStorageRecoveryActions(){
  var storage=window.PasekaProStorage;
  if(!storage||typeof storage.listRecoverySnapshots!=='function'){host.innerHTML='';return;}
  storage.listRecoverySnapshots().then(function(items){
-  if(!items||!items.length){host.innerHTML='';return;}
   var status=storage.getStatus&&storage.getStatus();
+  if(!items||!items.length){host.innerHTML=status&&status.recoveryRequired?'<div class="storage-recovery-warning">Повреждённая копия не попала в архив. Не очищай данные сайта и сделай JSON-экспорт доступной локальной копии.</div>':'';return;}
   host.innerHTML='<div class="storage-recovery-panel"><div class="storage-recovery-head"><div><b>Архив восстановления</b><p>Обнаружена сохранённая копия снимка IndexedDB. Сначала скачай её и сохрани отдельно, затем проверь данные перед импортом.</p></div><span>'+items.length+'</span></div>'+
    (status&&status.recoveryRequired?'<div class="storage-recovery-warning">Запись в IndexedDB временно приостановлена, чтобы не перезаписать повреждённую копию. Изменения в основном локальном хранилище продолжают сохраняться.</div>':'')+
    items.map(function(item){
@@ -6081,7 +6081,7 @@ function renderStorageInfo(){
   var parts=[];
   var pro=window.PasekaProStorage&&typeof window.PasekaProStorage.getStatus==='function'?window.PasekaProStorage.getStatus():null;
   if(pro&&pro.recoveryRequired){
-   parts.push('⚠ Повреждённый снимок сохранён в архиве восстановления · запись в PRO-базу приостановлена');
+   parts.push(pro.recoverySnapshotQuarantined?'⚠ Повреждённый снимок сохранён в архиве восстановления · запись в PRO-базу приостановлена':'⚠ Обнаружен повреждённый снимок, но сохранить его в архив не удалось · не очищай данные браузера');
   }else if(pro&&pro.ready){
    parts.push('Локальная база PRO активна · ревизия '+(pro.revision||0));
    parts.push('В очереди: '+(Number(pro.pendingOperations)||0)+' изменений');
