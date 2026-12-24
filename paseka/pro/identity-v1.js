@@ -5,7 +5,7 @@
     'hives', 'inspections', 'sales', 'expenses', 'treatments',
     'tasks', 'winters', 'weighings', 'clients', 'honeyOut',
     'queenEvents', 'stockItems', 'stockMoves', 'healthChecks',
-    'harvestBatches', 'packagingFormats', 'packagingRuns', 'packagingOuts'
+    'harvestBatches', 'packagingFormats', 'packagingRuns', 'packagingOuts', 'bloomRecords'
   ];
 
   function canonical(value, isRoot) {
