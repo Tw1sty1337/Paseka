@@ -1670,6 +1670,20 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .nature-weather-disclaimer{margin-top:11px;padding:11px 12px;border:1px solid #8e6025;border-left:3px solid #e0a63b;border-radius:10px;background:#24190d}
 .nature-weather-disclaimer b{display:block;color:#f0c667;font-size:10px;letter-spacing:.04em}
 .nature-weather-disclaimer p{margin:4px 0 0;color:#d0bc97;font-size:10px;line-height:1.55}
+
+.storage-recovery-panel{margin:9px 0 13px;padding:13px;border:1px solid #936225;border-radius:14px;background:linear-gradient(145deg,#281b0d,#171109);color:#ead7b4}
+.storage-recovery-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.storage-recovery-head b{display:block;color:#f1c96d;font-size:12px}
+.storage-recovery-head p{margin:4px 0 0;color:#c2ad85;font-size:10px;line-height:1.5}
+.storage-recovery-head>span{display:grid;place-items:center;min-width:28px;height:28px;border:1px solid #7a551f;border-radius:9px;color:#f2c85d;font-weight:850}
+.storage-recovery-warning{margin-top:9px;padding:9px 10px;border:1px solid #915c35;border-radius:9px;background:#29170e;color:#f0b087;font-size:10px;line-height:1.5}
+.storage-recovery-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;padding:9px 10px;border:1px solid #5e451f;border-radius:10px;background:#1c150c}
+.storage-recovery-row>div{min-width:0;display:flex;flex-direction:column;gap:3px}
+.storage-recovery-row b{color:#e8d5af;font-size:10px}
+.storage-recovery-row small{color:#a99169;font-size:9px;line-height:1.4}
+.storage-recovery-row .btn{flex:0 0 auto}
+.storage-recovery-foot{margin-top:9px;color:#9b875f;font-size:9px;line-height:1.5}
+@media(max-width:420px){.storage-recovery-row{align-items:flex-start;flex-direction:column}.storage-recovery-row .btn{align-self:flex-start}}
 </style>
 </head>
 <body>
@@ -2366,6 +2380,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <div id="backupDate"></div>
 <div id="prevImportBlock"></div>
 <div id="storageInfo"></div>
+<div id="storageRecoveryActions"></div>
 <div id="syncBlock">
 <h3>Синхронизация с Яндекс.Диском</h3>
 <p class="sync-hint">Данные и фотографии осмотров синхронизируются через журнал Яндекс.Диска и отдельную папку вложений. Для двух устройств открой одну и ту же актуальную версию. Старый облачный файл импортируется при первом запуске; старые фото отправятся при следующей успешной синхронизации.</p>
@@ -2699,6 +2714,8 @@ function load(){
    ? storage.load(legacyData)
    : Promise.resolve({data:legacyData,source:'legacy'});
   storageLoad.then(function(result){
+   if(result&&result.recoveredFromCorruption)toast('Повреждённая копия сохранена в архиве. Данные восстановлены из paseka5');
+   if(result&&result.recoveryRequired)toast(result.error||'Снимок повреждён. Сначала скачай архив восстановления');
    if(result&&result.data&&typeof result.data==='object'&&!Array.isArray(result.data)){
     data=result.data;
     if(result.source==='indexeddb'){
@@ -6021,7 +6038,9 @@ function renderStorageInfo(){
  function paint(usage){
   var parts=[];
   var pro=window.PasekaProStorage&&typeof window.PasekaProStorage.getStatus==='function'?window.PasekaProStorage.getStatus():null;
-  if(pro&&pro.ready){
+  if(pro&&pro.recoveryRequired){
+   parts.push('⚠ Повреждённый снимок сохранён в архиве восстановления · запись в PRO-базу приостановлена');
+  }else if(pro&&pro.ready){
    parts.push('Локальная база PRO активна · ревизия '+(pro.revision||0));
    parts.push('В очереди: '+(Number(pro.pendingOperations)||0)+' изменений');
   }else if(pro&&pro.lastError){
@@ -6029,20 +6048,14 @@ function renderStorageInfo(){
   }else{
    parts.push('Локальное хранение включено');
   }
-  if(typeof usage==='number'&&isFinite(usage)){
-   parts.push('занято '+(usage/1048576).toFixed(2).replace('.',',')+' МБ');
-  }
+  if(typeof usage==='number'&&isFinite(usage))parts.push('занято '+(usage/1048576).toFixed(2).replace('.',',')+' МБ');
   el.textContent=parts.join(' · ');
+  renderStorageRecoveryActions();
  }
  if(navigator.storage&&navigator.storage.estimate){
-  try{
-   navigator.storage.estimate().then(function(est){
-    paint(est&&typeof est.usage==='number'?est.usage:null);
-   }).catch(function(){paint(null);});
-  }catch(e){paint(null);}
- }else{
-  paint(null);
- }
+  try{navigator.storage.estimate().then(function(est){paint(est&&typeof est.usage==='number'?est.usage:null);}).catch(function(){paint(null);});}
+  catch(e){paint(null);}
+ }else paint(null);
 }
 function syncConflictValueText(value){
  if(value===null||value===undefined)return 'Запись отсутствует (удаление)';
@@ -6835,7 +6848,7 @@ reader.onload=function(e){
   imp=JSON.parse(e.target.result);
   if(!imp||!Array.isArray(imp.hives)||!Array.isArray(imp.inspections))throw new Error('bad-format');
   imp=JSON.parse(JSON.stringify(imp));
-  ['sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents','stockItems','stockMoves','healthChecks','harvestBatches','packagingFormats','packagingRuns','packagingOuts'].forEach(function(k){if(!Array.isArray(imp[k]))imp[k]=[];});
+  ['sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents','stockItems','stockMoves','healthChecks','harvestBatches','packagingFormats','packagingRuns','packagingOuts','bloomRecords'].forEach(function(k){if(!Array.isArray(imp[k]))imp[k]=[];});
  }catch(err){toast('Файл резервной копии повреждён или имеет неверный формат');input.value='';return;}
  var photoIns=imp.inspections.filter(function(ins){return ins&&ins.id&&Array.isArray(ins.photos)&&ins.photos.length;});
  function commitImport(){
