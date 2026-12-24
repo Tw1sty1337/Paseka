@@ -2267,6 +2267,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 
 <div class="toast" id="toast"></div>
 
+<script src="pro/identity-v1.js"></script>
 <script src="pro/storage-v1.js"></script>
 <script src="pro/sync-v1.js"></script>
 <script src="pro/yandex-sync-v1.js"></script>
@@ -2393,6 +2394,7 @@ function toast(m){var t=document.getElementById('toast');t.textContent=m;t.class
 function esc(t){if(t==null)return '';return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function fd(iso){if(!iso)return '—';return new Date(iso).toLocaleDateString('ru-RU');}
 function normalize(){
+ if(window.PasekaProIdentity&&typeof window.PasekaProIdentity.ensureStableIds==='function')window.PasekaProIdentity.ensureStableIds(data);
  if(!Array.isArray(data.hives))data.hives=[];
  ['inspections','sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','queenEvents','stockItems','stockMoves','healthChecks','harvestBatches','packagingFormats','packagingRuns','packagingOuts'].forEach(function(k){if(!Array.isArray(data[k]))data[k]=[];});
  if(typeof data.seeded!=='boolean')data.seeded=true;
