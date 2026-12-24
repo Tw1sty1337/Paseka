@@ -1567,6 +1567,13 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .dashboard-control-actions button:hover{border-color:#b87c27;background:#302211}
 .dashboard-control-actions .dashboard-control-primary{border-color:#bd852c;background:linear-gradient(135deg,#8b571b,#684014);color:#fff0cb}
 @media(max-width:420px){.dashboard-control{padding:13px}.dashboard-control-head h3{font-size:15px}.dashboard-control-stats{gap:6px}.dashboard-control-stat{padding:9px 8px}.dashboard-control-stat b{font-size:20px}.dashboard-control-stat span{font-size:9px}.dashboard-control-date{font-size:9px;padding:6px 7px}.dashboard-control-actions button{flex:1 1 auto}}
+
+/* Calendar links to the relevant hive history */
+.agenda-task-linked{margin:6px 0 9px}
+.agenda-task-linked>.task-item{margin-bottom:0}
+.agenda-task-linked>.agenda-actions{margin:5px 0 0 2px}
+.agenda-task-linked .agenda-actions .btn,
+.agenda-inspection .agenda-actions .btn{min-height:32px;padding:6px 10px;font-size:10px}
 </style>
 </head>
 <body>
@@ -6597,6 +6604,12 @@ function calendarUnresolvedHealthFollowUps(){
   });
  });
 }
+function calendarTaskHtml(task){
+ var html=taskHtml(task);
+ var hive=(data.hives||[]).find(function(item){return item.id===task.hiveId;});
+ if(!hive)return html;
+ return '<div class="agenda-task-linked">'+html+'<div class="agenda-actions"><button type="button" class="btn small" data-hive="'+esc(hive.id)+'" onclick="openHiveHistory(this.dataset.hive)">История семьи · '+esc(hive.name)+'</button></div></div>';
+}
 function calendarPlannerHtml(){
  var year=calendarViewDate.getFullYear(),month=calendarViewDate.getMonth();
  var monthNames=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
@@ -6634,20 +6647,20 @@ function calendarPlannerHtml(){
  var selectedHealthFollowUps=healthFollowUps.filter(function(c){return c.followUpDate===selected;}).sort(function(a,b){return String(a.hiveId).localeCompare(String(b.hiveId));});
  html+='<div class="agenda-detail"><div class="agenda-detail-head"><h4>'+selectedDate.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</h4><button type="button" class="btn small primary" onclick="calendarOpenTask()">+ Задача</button></div>';
  html+='<div class="agenda-section-label">Задачи</div>';
- html+=selectedTasks.length?selectedTasks.map(taskHtml).join(''):'<div class="agenda-empty-note">На эту дату задач нет.</div>';
+ html+=selectedTasks.length?selectedTasks.map(calendarTaskHtml).join(''):'<div class="agenda-empty-note">На эту дату задач нет.</div>';
  html+='<div class="agenda-section-label">Осмотры ульев</div>';
  if(selectedInspections.length){
   var hiveNames={};(data.hives||[]).forEach(function(h){hiveNames[h.id]=h.name;});
   selectedInspections.forEach(function(i){
    var notes=[i.framesBees!==undefined?'Пчёлы: '+i.framesBees+' рам.':'',i.framesBrood!==undefined?'Расплод: '+i.framesBrood+' рам.':'',i.honeyKg!==undefined?'Мёд: '+i.honeyKg+' кг':'',i.queen?'Матка: '+i.queen:'',i.health?'Состояние: '+i.health:''].filter(Boolean);
-   html+='<div class="agenda-inspection"><b>'+esc(hiveNames[i.hiveId]||'Улей')+'</b><div>'+esc(notes.join(' · ')||'Осмотр записан')+'</div>'+(i.notes?'<div style="color:#bca77f;margin-top:3px">'+esc(i.notes)+'</div>':'')+'</div>';
+   html+='<div class="agenda-inspection"><b>'+esc(hiveNames[i.hiveId]||'Улей')+'</b><div>'+esc(notes.join(' · ')||'Осмотр записан')+'</div>'+(i.notes?'<div style="color:#bca77f;margin-top:3px">'+esc(i.notes)+'</div>':'')+(i.hiveId&&hiveNames[i.hiveId]?'<div class="agenda-actions"><button type="button" class="btn small" data-hive="'+esc(i.hiveId)+'" onclick="openHiveHistory(this.dataset.hive)">История семьи</button></div>':'')+'</div>';
   });
  }else html+='<div class="agenda-empty-note">На эту дату осмотров нет.</div>';
  html+='<div class="agenda-section-label">Повторный контроль здоровья</div>';
  if(selectedHealthFollowUps.length){
   var healthHiveNames={};(data.hives||[]).forEach(function(h){healthHiveNames[h.id]=h.name;});
   selectedHealthFollowUps.forEach(function(check){
-   html+='<div class="agenda-inspection"><b>🩺 '+esc(healthHiveNames[check.hiveId]||'Улей')+'</b><div>Повторный контроль по проверке от '+fd(check.date)+' · '+esc(check.assessment||'Без оценки')+'</div>'+(check.action?'<div>'+esc(check.action)+'</div>':'')+'<div class="agenda-actions"><button type="button" class="btn small" onclick="showTab(\'health\');openHealthCheckModal(\''+check.id+'\')">Открыть проверку</button></div></div>';
+   html+='<div class="agenda-inspection"><b>🩺 '+esc(healthHiveNames[check.hiveId]||'Улей')+'</b><div>Повторный контроль по проверке от '+fd(check.date)+' · '+esc(check.assessment||'Без оценки')+'</div>'+(check.action?'<div>'+esc(check.action)+'</div>':'')+'<div class="agenda-actions"><button type="button" class="btn small" onclick="showTab(\'health\');openHealthCheckModal(\''+check.id+'\')">Открыть проверку</button>'+(healthHiveNames[check.hiveId]?'<button type="button" class="btn small" data-hive="'+esc(check.hiveId)+'" onclick="openHiveHistory(this.dataset.hive)">История семьи</button>':'')+'</div></div>';
   });
  }else html+='<div class="agenda-empty-note">Повторных проверок на эту дату нет.</div>';
  html+='<div style="font-size:10px;color:#b99b64;margin-top:9px">Отметки: жёлтая — задача · оранжевая — осмотр · красно-оранжевая — открытый повторный контроль.</div>';
