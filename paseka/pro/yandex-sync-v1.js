@@ -189,14 +189,14 @@
   async function syncPhotoAttachments(deviceId, payload, report) {
     if (typeof root.idbGetAllPhotoRecords !== 'function' ||
         typeof root.idbSetPhotos !== 'function') {
-      report.photoSync = { status: 'unavailable', reason: 'photo-storage-api-missing' };
+      report.photoSync = { status: 'unavailable', reason: 'photo-storage-api-missing', uploadedRecords: 0, downloadedRecords: 0, cloudVersionFiles: 0, maxFiles: MAX_REMOTE_FILES };
       return;
     }
     var localRecords;
     try {
       localRecords = await root.idbGetAllPhotoRecords();
     } catch (error) {
-      report.photoSync = { status: 'unavailable', reason: error && error.message || 'photo-storage-unavailable' };
+      report.photoSync = { status: 'unavailable', reason: error && error.message || 'photo-storage-unavailable', uploadedRecords: 0, downloadedRecords: 0, cloudVersionFiles: 0, maxFiles: MAX_REMOTE_FILES };
       return;
     }
     var inspectionIds = Object.create(null);
@@ -289,7 +289,9 @@
       status: 'complete',
       uploadedRecords: uploaded,
       downloadedRecords: downloadedCount,
-      cloudVersionFiles: files.length
+      cloudVersionFiles: files.length,
+      maxFiles: MAX_REMOTE_FILES,
+      warning: files.length >= Math.floor(MAX_REMOTE_FILES * 0.8)
     };
     report.photoConflicts = conflicts;
   }
