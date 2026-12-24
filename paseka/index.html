@@ -2760,7 +2760,7 @@ var dockTab=tab;
 if(['calendar','tasks','inspections','treatments','health','queens','stock','harvest','packaging'].indexOf(tab)>=0)dockTab='work';
 if(['analytics','compare','season'].indexOf(tab)>=0)dockTab='analytics';
 if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
-document.querySelectorAll('.workspace-subnav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===tab);});
+document.querySelectorAll('.workspace-subnav button').forEach(function(b){var active=b.getAttribute('data-tab')===tab;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false');});
 if(tab==='home')renderDashboard();
 if(tab==='work')renderWorkHub();
 if(tab==='hives')renderHives();
