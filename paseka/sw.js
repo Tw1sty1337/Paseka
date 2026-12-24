@@ -1,8 +1,9 @@
 /* Пасека PWA — обновлённый безопасный кэш */
-var CACHE = 'paseka-pwa-pro-v53';
+var CACHE = 'paseka-pwa-pro-v54';
 var ASSETS = [
   './',
   './index.html',
+  './pro/identity-v1.js',
   './pro/storage-v1.js',
   './pro/sync-v1.js',
   './pro/yandex-sync-v1.js',
