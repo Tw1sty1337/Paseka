@@ -5954,6 +5954,17 @@ function syncConflictValueText(value){
  if(raw.length>1800)raw=raw.slice(0,1800)+'\\n… фрагмент сокращён';
  return esc(raw);
 }
+function syncConflictResolutionKey(item){
+ item=item||{};
+ return 'conflict-v1:'+[
+  item.key||'unknown',
+  item.kind||'change',
+  item.winnerOperationId||'',
+  item.previousOperationId||'',
+  item.winnerDeviceId||'',
+  item.previousDeviceId||''
+ ].map(function(value){return encodeURIComponent(String(value));}).join('|');
+}
 function renderSyncReport(){
  var block=document.getElementById('syncReportBlock');
  var text=document.getElementById('syncReportText');
@@ -5963,7 +5974,13 @@ function renderSyncReport(){
   var conflicts=report&&Array.isArray(report.conflicts)?report.conflicts:[];
   var photoConflicts=report&&Array.isArray(report.photoConflicts)?report.photoConflicts:[];
   var resolutions=report&&report.resolutions&&typeof report.resolutions==='object'?report.resolutions:{};
-  var pending=conflicts.filter(function(item,index){return !resolutions[index]&&!item.resolvedAt;}).length;
+  function resolutionFor(item,index){
+   var stable=resolutions[syncConflictResolutionKey(item)];
+   if(stable)return stable;
+   var legacy=resolutions[index];
+   return legacy&&legacy.key===String(item.key||'')?legacy:null;
+  }
+  var pending=conflicts.filter(function(item,index){return !resolutionFor(item,index)&&!item.resolvedAt;}).length;
   var rejected=(report&&Array.isArray(report.rejectedOperations)?report.rejectedOperations.length:0)+
    (report&&Array.isArray(report.rejectedBaselines)?report.rejectedBaselines.length:0);
   var blocked=!!(report&&report.blocked);
@@ -5985,10 +6002,9 @@ function renderSyncReport(){
    (journal?' Журнал операций: '+journal.operationFiles+' / '+journal.maxFiles+' файлов'+(journal.warning?' — скоро потребуется архивирование.':'')+'.':'');
   if(!list)return;
   var recordHtml=conflicts.map(function(item,index){
-   var resolution=resolutions[index]||null;
+   var resolution=resolutionFor(item,index);
    var key=String(item.key||('Конфликт '+(index+1)));
-   var kind=String(item.kind||'изменение');
-   var heading=key.replace(/</g,'‹').replace(/>/g,'›')+' · '+kind;
+   var heading=key.replace(/</g,'‹').replace(/>/g,'›')+' · '+String(item.kind||'изменение');
    var chosen=syncConflictValueText(item.chosenValue);
    var alternate=syncConflictValueText(item.preservedValue);
    var status=resolution||item.resolvedAt?'Решение сохранено':'Нужен выбор';
@@ -6013,8 +6029,10 @@ function resolveSyncConflict(index,side){
  storage.getSyncReport().then(function(report){
   if(!report||!Array.isArray(report.conflicts)||!report.conflicts[index]){toast('Конфликт уже недоступен');return;}
   report.resolutions=report.resolutions&&typeof report.resolutions==='object'?report.resolutions:{};
-  if(report.resolutions[index]||report.conflicts[index].resolvedAt){toast('Этот конфликт уже разобран');renderSyncReport();return;}
-  var conflict=report.conflicts[index],key=String(conflict.key||''),value=side==='chosen'?conflict.chosenValue:conflict.preservedValue;
+  var conflict=report.conflicts[index],resolutionKey=syncConflictResolutionKey(conflict);
+  var prior=report.resolutions[resolutionKey]||report.resolutions[index];
+  if(prior&&prior.key===String(conflict.key||'')||report.resolutions[resolutionKey]||conflict.resolvedAt){toast('Этот конфликт уже разобран');renderSyncReport();return;}
+  var key=String(conflict.key||''),value=side==='chosen'?conflict.chosenValue:conflict.preservedValue;
   if(key.indexOf('root::')===0){
    var rootKey=key.slice(6);
    if(!rootKey||['__proto__','prototype','constructor','updatedAt'].indexOf(rootKey)>=0){toast('Нельзя применить это поле');return;}
@@ -6035,7 +6053,8 @@ function resolveSyncConflict(index,side){
    }
   }
   if(!save()){toast('Не удалось сохранить решение; исходные версии остаются в отчёте');return;}
-  report.resolutions[index]={side:side,resolvedAt:new Date().toISOString(),key:key};
+  delete report.resolutions[index];
+  report.resolutions[resolutionKey]={side:side,resolvedAt:new Date().toISOString(),key:key,kind:conflict.kind||'change'};
   report.resolvedCount=Object.keys(report.resolutions).length;
   return storage.setSyncReport(report);
  }).then(function(saved){if(saved===true){renderSyncReport();toast('Решение сохранено на этом устройстве; изменённые данные будут синхронизированы');}}).catch(function(){toast('Не удалось сохранить решение конфликта');});
