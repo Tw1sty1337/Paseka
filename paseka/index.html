@@ -1527,6 +1527,18 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .workspace-content>.page-title:first-child{margin-top:0!important}
 @media(max-width:700px){.workspace-head{min-height:88px;padding:15px!important;gap:12px!important;border-radius:17px!important}.workspace-icon{flex-basis:42px;width:42px;height:42px;border-radius:13px!important;font-size:19px!important}.workspace-subnav{gap:5px!important;padding-bottom:9px!important;margin-bottom:12px!important}.workspace-subnav button{min-height:32px;padding:7px 11px!important;font-size:10px!important}}
 
+
+/* At-a-glance cards for the two daily-use workspaces */
+.workspace-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 14px}
+.workspace-overview-card{display:flex;align-items:center;gap:10px;min-width:0;padding:12px 13px;border:1px solid #62451e;border-radius:14px;background:linear-gradient(145deg,#261d11,#1b150e);color:#f3dfb6;text-align:left;cursor:pointer;transition:border-color .16s ease,transform .16s ease,background .16s ease}
+.workspace-overview-card:hover{border-color:#b87927;background:#302211;transform:translateY(-1px)}
+.workspace-overview-card .overview-icon{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#493015;color:#ffc629;font-size:16px}
+.workspace-overview-card>span:nth-child(2){display:flex;flex-direction:column;min-width:0}
+.workspace-overview-card b{font-size:19px;line-height:1.1;color:#ffe3a0;font-weight:850;font-variant-numeric:tabular-nums}
+.workspace-overview-card small{margin-top:4px;color:#c4ad83;font-size:10px;line-height:1.25;white-space:normal}
+.workspace-overview-card>i{margin-left:auto;color:#d69a38;font-style:normal;font-size:14px}
+@media(max-width:760px){.workspace-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.workspace-overview-card{padding:10px;gap:8px}.workspace-overview-card b{font-size:17px}}
+
 </style>
 </head>
 <body>
@@ -1587,6 +1599,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <section id="page-work" class="tab">
  <div class="reference-page-head"><div><small>ПЛАНИРОВАНИЕ ПАСЕКИ</small><h2>Работа</h2><p>Календарь, осмотры и задачи — всё, что нужно сделать на пасеке.</p></div><span class="ref-head-icon">▦</span></div>
  <div class="work-month-card"><div><small>ТЕКУЩИЙ МЕСЯЦ</small><h3 id="workMonthTitle">План работ</h3></div><button class="ref-arrow-btn" onclick="showTab('calendar')">Открыть календарь ↗</button></div>
+ <div id="workOverview" class="workspace-overview"></div>
  <div id="seasonalWorkPlan"></div>
  <div class="work-shortcuts">
   <button onclick="showTab('inspections')"><span>⌕</span><b>Осмотры</b><small>Журнал семей</small></button>
@@ -1605,6 +1618,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 
 <section id="page-hives" class="tab">
 <h2 class="page-title">Ульи</h2>
+<div id="hiveOverview" class="workspace-overview hive-overview"></div>
 <div class="hive-owner-tabs" id="hiveOwnerTabs"><button class="active" data-owner="all" onclick="setHiveOwnerFilter('all')">Все</button><button data-owner="mine" onclick="setHiveOwnerFilter('mine')">Мои</button><button data-owner="grandpa" onclick="setHiveOwnerFilter('grandpa')">Деда</button></div>
 <div class="hive-search-wrap"><input id="hiveSearch" type="search" placeholder="Найти улей по названию, месту или матке" oninput="renderHives()" autocomplete="off" aria-label="Поиск ульев"></div>
 <div class="hive-count-line" id="hiveCountLine"></div>
@@ -2966,6 +2980,19 @@ function renderWorkHub(){
  var m=document.getElementById('workMonthTitle');if(m){var now=new Date();m.textContent=now.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});}
  var list=document.getElementById('workTaskPreview');if(list){var ts=(data.tasks||[]).filter(function(t){return !t.done;}).slice().sort(function(a,b){return String(a.due||'9999').localeCompare(String(b.due||'9999'));}).slice(0,3);list.innerHTML=ts.length?ts.map(function(t){return '<div class="work-task-row"><span class="work-task-check">○</span><span>'+esc(t.text||'Задача')+'</span><small>'+(t.due?fd(t.due):'Без срока')+'</small></div>';}).join(''):'<div class="work-task-row"><span class="work-task-check">✓</span><span>Открытых задач пока нет</span></div>';}
  var tip=document.getElementById('workTipText');if(tip){var tips=['Проверяй силу семей и наличие матки во время осмотра.','После каждой работы записывай результаты — так история пасеки будет точной.','Следи за кормовыми запасами и состоянием семей перед похолоданием.'];tip.textContent=tips[new Date().getMonth()%tips.length];}
+ var overview=document.getElementById('workOverview');
+ if(overview){
+  var today=new Date(),todayKey=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  var open=(data.tasks||[]).filter(function(t){return !t.done;});
+  var overdue=open.filter(function(t){return t.due&&t.due<todayKey;}).length;
+  var dueToday=open.filter(function(t){return t.due===todayKey;}).length;
+  var noDate=open.filter(function(t){return !t.due;}).length;
+  overview.innerHTML=
+   '<button class="workspace-overview-card" onclick="showTab(\'tasks\')"><span class="overview-icon">✓</span><span><b>'+open.length+'</b><small>Открытых задач</small></span><i>↗</i></button>'+
+   '<button class="workspace-overview-card" onclick="showTab(\'tasks\')"><span class="overview-icon">◷</span><span><b>'+overdue+'</b><small>Просрочено</small></span><i>↗</i></button>'+
+   '<button class="workspace-overview-card" onclick="showTab(\'calendar\')"><span class="overview-icon">▦</span><span><b>'+dueToday+'</b><small>На сегодня</small></span><i>↗</i></button>'+
+   '<button class="workspace-overview-card" onclick="showTab(\'tasks\')"><span class="overview-icon">＋</span><span><b>'+noDate+'</b><small>Без срока</small></span><i>↗</i></button>';
+ }
  renderSeasonalWorkPlan();
 }
 function renderFinanceVisual(){
@@ -2980,6 +3007,15 @@ function renderHives(){
  var active=data.hives.filter(function(h){return h.archived!==true;});
  var totalActive=active.length;var mineCount=active.filter(function(h){return h.owner==='mine';}).length;var grandpaCount=totalActive-mineCount;
  var countLine=document.getElementById('hiveCountLine');if(countLine)countLine.textContent='Всего '+totalActive+' · Мои '+mineCount+' · Деда '+grandpaCount;
+ var overview=document.getElementById('hiveOverview');
+ if(overview){
+  var archivedCount=data.hives.filter(function(h){return h.archived===true;}).length;
+  overview.innerHTML=
+   '<button class="workspace-overview-card" onclick="setHiveOwnerFilter(\'all\')"><span class="overview-icon">🏡</span><span><b>'+totalActive+'</b><small>Активных семей</small></span><i>↗</i></button>'+
+   '<button class="workspace-overview-card" onclick="setHiveOwnerFilter(\'mine\')"><span class="overview-icon">🐝</span><span><b>'+mineCount+'</b><small>Мои семьи</small></span><i>↗</i></button>'+
+   '<button class="workspace-overview-card" onclick="setHiveOwnerFilter(\'grandpa\')"><span class="overview-icon">👨‍🌾</span><span><b>'+grandpaCount+'</b><small>Семьи деда</small></span><i>↗</i></button>'+
+   '<button class="workspace-overview-card" onclick="document.getElementById(\'archiveWrap\').scrollIntoView({behavior:\'smooth\',block:\'start\'})"><span class="overview-icon">🗂</span><span><b>'+archivedCount+'</b><small>В архиве</small></span><i>↗</i></button>';
+ }
  if(hiveOwnerFilter==='mine')active=active.filter(function(h){return h.owner==='mine';});else if(hiveOwnerFilter==='grandpa')active=active.filter(function(h){return h.owner!=='mine';});
  var hiveQuery=normName((document.getElementById('hiveSearch')||{}).value||'');
  if(hiveQuery)active=active.filter(function(h){return [h.name,h.location,h.type,h.queenBreed,h.queenOrigin].some(function(v){return normName(v).indexOf(hiveQuery)>=0;});});
