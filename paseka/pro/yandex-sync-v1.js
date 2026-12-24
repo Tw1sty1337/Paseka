@@ -125,7 +125,8 @@
           });
         }
       });
-      if (all.length > MAX_REMOTE_FILES) throw new Error('В облачной папке слишком много файлов синхронизации; требуется архивирование журнала');
+      if (all.length >= Math.floor(MAX_REMOTE_FILES * 0.8)) status('Облачный журнал использует '+all.length+' из '+MAX_REMOTE_FILES+' файлов. Нужна безопасная компактизация после подтверждения всех устройств.', 'err');
+      if (all.length > MAX_REMOTE_FILES) throw new Error('Лимит облачной папки '+path+' превышен: '+all.length+' файлов при максимуме '+MAX_REMOTE_FILES+'. Журнал не удалён; сначала нужна безопасная контрольная точка всех устройств.');
       if (items.length < PAGE_SIZE || (typeof embedded.total === 'number' && offset + items.length >= embedded.total)) break;
       offset += items.length;
     }
@@ -411,6 +412,7 @@ async function run(options) {
       deviceId: device.deviceId,
       baselineCount: baselines.length,
       operationFileCount: remoteOperations.length,
+      journalHealth: { operationFiles: operationFiles.length, maxFiles: MAX_REMOTE_FILES, warning: operationFiles.length >= Math.floor(MAX_REMOTE_FILES * 0.8) },
       uploadedOperationCount: pendingToUpload.length,
       conflictCount: 0,
       conflicts: [],
