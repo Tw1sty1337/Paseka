@@ -1616,7 +1616,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <div><label>Откачано, кг</label><input type="number" id="inpExtracted" min="0" step="0.1" value="0"></div>
 <div><label>Корм, рамок</label><input type="number" id="inpFeed" min="0" value="0"></div>
 <div><label>Вес улья, кг</label><input type="number" id="inpWeight" min="0" step="0.1" value=""></div>
-<div><label>Обработка</label><input type="text" id="inpTreatment" placeholder="Например: Варроа: муравьиная кислота, 2 мл"></div>
+
 <div><label>Роение</label><select id="selSwarm"><option>Нет</option><option>Маточники</option><option>Был рой</option></select></div>
 <div><label>Матка</label><select id="selQueen"><option>Есть</option><option>Маточники</option><option>Нет</option></select></div>
 <div><label>Состояние</label><select id="selHealth"><option>Хорошо</option><option>Требует внимания</option><option>Плохо</option></select></div>
@@ -1629,7 +1629,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 </div>
 </div>
 <div class="table-wrap">
-<table id="insTable" style="min-width:1000px"><thead><tr><th>Дата</th><th>Улей</th><th>Пчёлы</th><th>Расплод</th><th>Мёд в ульях</th><th>Откачано</th><th>Корм</th><th>Обработка</th><th>Роение</th><th>Матка</th><th>Состояние</th><th>Вес, кг</th><th>Заметки</th><th>Фото</th><th></th></tr></thead><tbody></tbody></table>
+<table id="insTable" style="min-width:1000px"><thead><tr><th>Дата</th><th>Улей</th><th>Пчёлы</th><th>Расплод</th><th>Мёд в ульях</th><th>Откачано</th><th>Корм</th><th>Роение</th><th>Матка</th><th>Состояние</th><th>Вес, кг</th><th>Заметки</th><th>Фото</th><th></th></tr></thead><tbody></tbody></table>
 </div>
 </section>
 
@@ -3239,8 +3239,8 @@ function openInspectionModal(insId,preferredHiveId){
   s.style.display='none';
   list.forEach(function(h){var b=document.createElement('button');b.type='button';b.className='hive-tile';b.textContent=h.name+(h.archived===true?' (архив)':'');b.dataset.hive=h.id;b.onclick=function(){selectQuickHive(h.id);};q.appendChild(b);});
  }else{s.style.display='block';}
- if(editIns){s.value=editIns.hiveId;document.getElementById('inpDate').value=editIns.date;document.getElementById('inpBees').value=editIns.framesBees;document.getElementById('inpBrood').value=editIns.framesBrood;document.getElementById('inpHoney').value=editIns.honeyKg;document.getElementById('inpExtracted').value=editIns.extractedKg||0;document.getElementById('inpFeed').value=editIns.feedFrames||0;document.getElementById('inpWeight').value=(editIns.weightKg===null||editIns.weightKg===undefined)?'':editIns.weightKg;document.getElementById('inpTreatment').value=editIns.treatment||'';document.getElementById('selSwarm').value=editIns.swarm||'Нет';document.getElementById('selQueen').value=editIns.queen||'Есть';document.getElementById('selHealth').value=editIns.health||'Хорошо';document.getElementById('inpNotes').value=editIns.notes||'';}
- else{document.getElementById('inpDate').value=todayISO();document.getElementById('inpBees').value=0;document.getElementById('inpBrood').value=0;document.getElementById('inpHoney').value=0;document.getElementById('inpExtracted').value=0;document.getElementById('inpFeed').value=0;document.getElementById('inpWeight').value='';document.getElementById('inpTreatment').value='';document.getElementById('selSwarm').value='Нет';document.getElementById('selQueen').value='Есть';document.getElementById('selHealth').value='Хорошо';document.getElementById('inpNotes').value='';}
+ if(editIns){s.value=editIns.hiveId;document.getElementById('inpDate').value=editIns.date;document.getElementById('inpBees').value=editIns.framesBees;document.getElementById('inpBrood').value=editIns.framesBrood;document.getElementById('inpHoney').value=editIns.honeyKg;document.getElementById('inpExtracted').value=editIns.extractedKg||0;document.getElementById('inpFeed').value=editIns.feedFrames||0;document.getElementById('inpWeight').value=(editIns.weightKg===null||editIns.weightKg===undefined)?'':editIns.weightKg;document.getElementById('selSwarm').value=editIns.swarm||'Нет';document.getElementById('selQueen').value=editIns.queen||'Есть';document.getElementById('selHealth').value=editIns.health||'Хорошо';document.getElementById('inpNotes').value=editIns.notes||'';}
+ else{document.getElementById('inpDate').value=todayISO();document.getElementById('inpBees').value=0;document.getElementById('inpBrood').value=0;document.getElementById('inpHoney').value=0;document.getElementById('inpExtracted').value=0;document.getElementById('inpFeed').value=0;document.getElementById('inpWeight').value='';document.getElementById('selSwarm').value='Нет';document.getElementById('selQueen').value='Есть';document.getElementById('selHealth').value='Хорошо';document.getElementById('inpNotes').value='';}
  selectQuickHive(editIns?editIns.hiveId:(preferredHiveId||s.value));
  document.getElementById('inpPhotos').value='';
  form.style.display='block';
@@ -3288,7 +3288,7 @@ async function saveInspection(){
  try{await idbSetPhotos(insId, combined);}catch(e){photoCount=existing.length;photoFail=true;}
  var wRaw=document.getElementById('inpWeight').value;
  var wVal=(wRaw===''?null:+wRaw);
- var r={hiveId:h,date:d,framesBees:+document.getElementById('inpBees').value||0,framesBrood:+document.getElementById('inpBrood').value||0,honeyKg:+document.getElementById('inpHoney').value||0,extractedKg:+document.getElementById('inpExtracted').value||0,feedFrames:+document.getElementById('inpFeed').value||0,weightKg:wVal,treatment:document.getElementById('inpTreatment').value.trim(),swarm:document.getElementById('selSwarm').value,queen:document.getElementById('selQueen').value,health:document.getElementById('selHealth').value,notes:document.getElementById('inpNotes').value.trim(),photoCount:photoCount};
+ var r={hiveId:h,date:d,framesBees:+document.getElementById('inpBees').value||0,framesBrood:+document.getElementById('inpBrood').value||0,honeyKg:+document.getElementById('inpHoney').value||0,extractedKg:+document.getElementById('inpExtracted').value||0,feedFrames:+document.getElementById('inpFeed').value||0,weightKg:wVal,swarm:document.getElementById('selSwarm').value,queen:document.getElementById('selQueen').value,health:document.getElementById('selHealth').value,notes:document.getElementById('inpNotes').value.trim(),photoCount:photoCount};
  var previousData=JSON.parse(JSON.stringify(data));
  if(editingInspectionId){var ins=data.inspections.find(function(i){return i.id===editingInspectionId;});if(ins)Object.assign(ins,r);}
  else{r.id=insId;data.inspections.push(r);}
@@ -3441,7 +3441,7 @@ function renderInspections(){
  if(fval) filtered=filtered.filter(function(i){return i.hiveId===fval;});
  filtered.forEach(function(i){
  var tr=document.createElement('tr');
- tr.innerHTML='<td>'+fd(i.date)+'</td><td>'+esc(nm[i.hiveId]||'—')+'</td><td>'+i.framesBees+'</td><td>'+i.framesBrood+'</td><td>'+(i.honeyKg||0)+'</td><td>'+(i.extractedKg||0)+'</td><td>'+(i.feedFrames||0)+'</td><td>'+esc((i.treatment||'').slice(0,40))+'</td><td>'+esc(i.swarm||'Нет')+'</td><td>'+esc(i.queen)+'</td><td>'+esc(i.health)+'</td><td>'+((i.weightKg===null||i.weightKg===undefined)?'—':i.weightKg)+'</td><td>'+esc((i.notes||'').slice(0,30))+'</td><td>'+((i.photoCount&&i.photoCount>0)?'<button class="btn small" onclick="openPhotosModal(\''+i.id+'\')">📷 '+i.photoCount+'</button>':'—')+'</td><td><button class="btn small" onclick="openInspectionModal(\''+i.id+'\')">✎</button> <button class="btn small danger" onclick="deleteInspection(\''+i.id+'\')">×</button></td>';
+ tr.innerHTML='<td>'+fd(i.date)+'</td><td>'+esc(nm[i.hiveId]||'—')+'</td><td>'+i.framesBees+'</td><td>'+i.framesBrood+'</td><td>'+(i.honeyKg||0)+'</td><td>'+(i.extractedKg||0)+'</td><td>'+(i.feedFrames||0)+'</td><td>'+esc(i.swarm||'Нет')+'</td><td>'+esc(i.queen)+'</td><td>'+esc(i.health)+'</td><td>'+((i.weightKg===null||i.weightKg===undefined)?'—':i.weightKg)+'</td><td>'+esc((i.notes||'').slice(0,30))+'</td><td>'+((i.photoCount&&i.photoCount>0)?'<button class="btn small" onclick="openPhotosModal(\''+i.id+'\')">📷 '+i.photoCount+'</button>':'—')+'</td><td><button class="btn small" onclick="openInspectionModal(\''+i.id+'\')">✎</button> <button class="btn small danger" onclick="deleteInspection(\''+i.id+'\')">×</button></td>';
  t.appendChild(tr);
  });
 }
