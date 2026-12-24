@@ -18,7 +18,8 @@
     lastSavedAt: null,
     pendingOperations: 0,
     deviceId: null,
-    lastError: ''
+    lastError: '',
+    recoveryRequired: false
   };
 
   function clone(value) {
@@ -29,7 +30,56 @@
     return !!value && typeof value === 'object' && !Array.isArray(value);
   }
 
-  function timeOf(value) {
+  function payloadChecksum(payload) {
+    var serialized = JSON.stringify(payload);
+    var first = 2166136261;
+    var second = 2246822519;
+    for (var i = 0; i < serialized.length; i += 1) {
+      var code = serialized.charCodeAt(i);
+      first = Math.imul(first ^ code, 16777619);
+      second = Math.imul(second ^ code, 3266489917);
+    }
+    return 'fnv1a32-v1:' +
+      ('00000000' + (first >>> 0).toString(16)).slice(-8) + ':' +
+      ('00000000' + (second >>> 0).toString(16)).slice(-8) + ':' +
+      serialized.length;
+  }
+
+  function validSnapshot(snapshot) {
+    if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot) ||
+        snapshot.id !== SNAPSHOT_ID || snapshot.schemaVersion !== 1 ||
+        !Number.isInteger(Number(snapshot.revision)) || Number(snapshot.revision) < 1 ||
+        !validPayload(snapshot.payload)) return false;
+    // Snapshots written before checksum support remain readable; every new write is checked.
+    if (snapshot.payloadHash !== undefined &&
+        snapshot.payloadHash !== payloadChecksum(snapshot.payload)) return false;
+    return true;
+  }
+
+  function quarantineSnapshot(snapshot) {
+    if (!snapshot) return Promise.resolve(null);
+    var key = 'recovery-snapshot-' + Date.now().toString(36) + '-' + makeId('');
+    var safeCopy;
+    try { safeCopy = clone(snapshot); } catch (error) { return Promise.reject(error); }
+    return openDatabase().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var tx = db.transaction('meta', 'readwrite');
+          tx.objectStore('meta').put({
+            key: key,
+            kind: 'corrupt-snapshot-quarantine',
+            quarantinedAt: new Date().toISOString(),
+            snapshot: safeCopy
+          });
+          tx.oncomplete = function () { resolve(key); };
+          tx.onerror = function () { reject(tx.error || new Error('Не удалось сохранить повреждённый снимок в карантин')); };
+          tx.onabort = function () { reject(tx.error || new Error('Сохранение снимка в карантин прервано')); };
+        } catch (error) { reject(error); }
+      });
+    });
+  }
+
+function timeOf(value) {
     var n = value ? Date.parse(value) : 0;
     return isFinite(n) ? n : 0;
   }
@@ -303,6 +353,7 @@
                 updatedAt: updatedAt,
                 savedAt: now,
                 source: origin,
+                payloadHash: payloadChecksum(safePayload),
                 payload: safePayload
               };
               snapshots.put(envelope);
@@ -372,7 +423,39 @@
     return readCurrent().then(function (stored) {
       var current = stored.snapshot;
       var hasLegacy = validPayload(legacyPayload);
-      var hasCurrent = !!(current && validPayload(current.payload));
+      var hasCurrent = validSnapshot(current);
+
+      if (current && !hasCurrent) {
+        var corruptionMessage = 'Локальный снимок IndexedDB повреждён или не прошёл проверку целостности.';
+        status.recoveryRequired = true;
+        status.lastError = corruptionMessage + ' Оригинал будет сохранён в карантин до восстановления.';
+        return quarantineSnapshot(current).then(function (quarantineKey) {
+          if (hasLegacy) {
+            return writeCurrent(legacyPayload, 'legacy-recovery').then(function () {
+              status.recoveryRequired = false;
+              status.lastError = '';
+              return {
+                data: clone(legacyPayload),
+                source: 'legacy-recovered',
+                available: true,
+                recoveredFromCorruption: true,
+                quarantinedSnapshot: quarantineKey
+              };
+            });
+          }
+          status.available = false;
+          status.ready = false;
+          status.lastError = corruptionMessage + ' Исходная копия сохранена: ' + quarantineKey + '. Сделайте экспорт/восстановление перед продолжением.';
+          return {
+            data: null,
+            source: 'corrupt-snapshot-quarantined',
+            available: false,
+            recoveryRequired: true,
+            error: status.lastError,
+            quarantinedSnapshot: quarantineKey
+          };
+        });
+      }
 
       if (!hasCurrent && hasLegacy) {
         return writeCurrent(legacyPayload, 'legacy-migration').then(function () {
@@ -384,6 +467,7 @@
         return { data: hasLegacy ? clone(legacyPayload) : null, source: hasLegacy ? 'legacy' : 'empty', available: true };
       }
 
+      status.recoveryRequired = false;
       if (hasLegacy) {
         var legacyTime = timeOf(legacyPayload.updatedAt);
         var currentTime = timeOf(current.updatedAt);
@@ -419,6 +503,7 @@
   }
 
   function save(payload, options) {
+    if (status.recoveryRequired) return Promise.reject(new Error('Сохранение в IndexedDB приостановлено до восстановления повреждённого снимка. Экспортируйте локальную копию и проверьте карантин.'));
     if (!validPayload(payload)) return Promise.reject(new Error('Некорректные данные для сохранения'));
     var snapshot;
     var source = options && options.journal === false ? 'sync-import' : 'application-save';
@@ -563,7 +648,8 @@
       lastSavedAt: status.lastSavedAt,
       pendingOperations: status.pendingOperations,
       deviceId: status.deviceId,
-      lastError: status.lastError
+      lastError: status.lastError,
+      recoveryRequired: status.recoveryRequired
     };
   }
 
