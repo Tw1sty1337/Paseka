@@ -1361,7 +1361,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .agenda-month-tools{display:flex;align-items:center;gap:6px}
 .agenda-month-tools button{border:1px solid #79551d;background:#30200e;color:#f4d27a;border-radius:9px;padding:7px 11px;font-weight:700;cursor:pointer}
 .agenda-month-label{min-width:132px;text-align:center;font-size:14px;font-weight:800;color:#f6e3b9}
-.agenda-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 12px}
+.agenda-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 12px}
 .agenda-metric{padding:9px 7px;border:1px solid #62451c;background:#21180e;border-radius:11px;text-align:center;min-width:0}
 .agenda-metric strong{display:block;font-size:19px;color:#f2bf4f;font-variant-numeric:tabular-nums}
 .agenda-metric span{display:block;font-size:10px;color:#c0aa82;line-height:1.3}
@@ -1377,6 +1377,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .agenda-day .day-marks{display:flex;gap:3px;min-height:12px;align-items:center;justify-content:center;flex-wrap:wrap}
 .agenda-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#f3bf4f}
 .agenda-dot.inspect{background:#d98a39}
+.agenda-dot.health{background:#c96a43}
 .agenda-day .day-today{font-size:8px;color:#ffc94f;line-height:1}
 .agenda-day.selected .day-today{color:#fff1c0}
 .agenda-detail{margin-top:14px;border-top:1px solid #61451f;padding-top:12px}
@@ -1391,7 +1392,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .agenda-notice button{border:1px solid #906019;background:#3b260d;color:#f5d27a;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}
 .task-meta-line{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .task-meta-pill{display:inline-flex;align-items:center;border:1px solid #72511e;background:#35230d;color:#e8c36a;border-radius:20px;padding:2px 7px;font-size:10px}
-@media(max-width:390px){.agenda-shell{padding:10px}.agenda-day,.agenda-empty{min-height:51px}.agenda-month-label{min-width:110px}.agenda-metric{padding:7px 3px}.agenda-metric strong{font-size:16px}}
+@media(max-width:390px){.agenda-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.agenda-shell{padding:10px}.agenda-day,.agenda-empty{min-height:51px}.agenda-month-label{min-width:110px}.agenda-metric{padding:7px 3px}.agenda-metric strong{font-size:16px}}
 </style>
 </head>
 <body>
@@ -4908,6 +4909,15 @@ function checkTaskReminders(){
   var body=(t.text||'Работа на пасеке')+(hive?' · '+hive.name:'');
   try{new Notification(title,{body:body,tag:'paseka-task-'+t.id});try{localStorage.setItem(key,'1');}catch(e){}}catch(e){}
  });
+ (data.healthChecks||[]).forEach(function(check){
+  if(!check.followUpDate||check.followUpDate>today)return;
+  var key='paseka-health-reminder-'+check.id+'-'+today;
+  try{if(localStorage.getItem(key)==='1')return;}catch(e){}
+  var hive=(data.hives||[]).find(function(item){return item.id===check.hiveId;});
+  var title=check.followUpDate<today?'Просрочен повторный контроль':'Повторный контроль здоровья';
+  var body=(hive?hive.name:'Семья')+' · '+(check.assessment||'Проверка здоровья')+(check.action?' · '+check.action:'');
+  try{new Notification(title,{body:body,tag:'paseka-health-'+check.id});try{localStorage.setItem(key,'1');}catch(e){}}catch(e){}
+ });
 }
 function startTaskReminderChecks(){
  checkTaskReminders();
@@ -6108,10 +6118,11 @@ function calendarPlannerHtml(){
  var todayCount=active.filter(function(t){return t.due===today;}).length;
  var weekEnd=new Date();weekEnd.setDate(weekEnd.getDate()+7);var weekEndIso=localISO(weekEnd);
  var weekCount=active.filter(function(t){return t.due>=today&&t.due<=weekEndIso;}).length;
+ var healthFollowUps=(data.healthChecks||[]).filter(function(c){return c.followUpDate&&c.followUpDate>=today&&c.followUpDate<=weekEndIso;});
  var first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate();
  var cells=Math.ceil((offset+days)/7)*7,html='<div class="agenda-shell">';
  html+='<div class="agenda-top"><h3>План работ и осмотров</h3><div class="agenda-month-tools"><button type="button" onclick="calendarMoveMonth(-1)" aria-label="Предыдущий месяц">‹</button><span class="agenda-month-label">'+monthNames[month]+' '+year+'</span><button type="button" onclick="calendarMoveMonth(1)" aria-label="Следующий месяц">›</button><button type="button" onclick="calendarGoToday()">Сегодня</button></div></div>';
- html+='<div class="agenda-metrics"><div class="agenda-metric"><strong>'+overdue+'</strong><span>Просрочено</span></div><div class="agenda-metric"><strong>'+todayCount+'</strong><span>На сегодня</span></div><div class="agenda-metric"><strong>'+weekCount+'</strong><span>Ближайшие 7 дней</span></div></div>';
+ html+='<div class="agenda-metrics"><div class="agenda-metric"><strong>'+overdue+'</strong><span>Просрочено</span></div><div class="agenda-metric"><strong>'+todayCount+'</strong><span>На сегодня</span></div><div class="agenda-metric"><strong>'+weekCount+'</strong><span>Задачи · 7 дней</span></div><div class="agenda-metric"><strong>'+healthFollowUps.length+'</strong><span>Контроль здоровья · 7 дней</span></div></div>';
  html+='<div class="agenda-weekdays">'+weekNames.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div><div class="agenda-days">';
  for(var c=0;c<cells;c++){
   var day=c-offset+1;
@@ -6119,16 +6130,19 @@ function calendarPlannerHtml(){
   var iso=year+'-'+two(month+1)+'-'+two(day);
   var taskCount=active.filter(function(t){return t.due===iso;}).length;
   var inspectionCount=(data.inspections||[]).filter(function(i){return i.date===iso;}).length;
+  var healthCount=(data.healthChecks||[]).filter(function(check){return check.followUpDate===iso;}).length;
   var classes='agenda-day'+(iso===calendarSelectedDate?' selected':'')+(iso===today?' today':'');
-  html+='<button type="button" class="'+classes+'" onclick="calendarSelectDate(\''+iso+'\')" aria-label="'+day+' '+monthNames[month]+', задач '+taskCount+', осмотров '+inspectionCount+'"><span class="day-num">'+day+'</span><span class="day-marks">';
+  html+='<button type="button" class="'+classes+'" onclick="calendarSelectDate(\''+iso+'\')" aria-label="'+day+' '+monthNames[month]+', задач '+taskCount+', осмотров '+inspectionCount+', повторных проверок '+healthCount+'"><span class="day-num">'+day+'</span><span class="day-marks">';
   if(taskCount)html+='<i class="agenda-dot" title="Задачи"></i>';
   if(inspectionCount)html+='<i class="agenda-dot inspect" title="Осмотры"></i>';
+  if(healthCount)html+='<i class="agenda-dot health" title="Повторный контроль здоровья"></i>';
   html+='</span>'+(iso===today?'<span class="day-today">СЕГОДНЯ</span>':'')+'</button>';
  }
  html+='</div>';
  var selected=calendarSelectedDate,selectedDate=new Date(selected+'T12:00:00');
  var selectedTasks=(data.tasks||[]).filter(function(t){return t.due===selected;}).sort(function(a,b){return (a.done===b.done?0:a.done?1:-1);});
  var selectedInspections=(data.inspections||[]).filter(function(i){return i.date===selected;}).sort(function(a,b){return String(a.hiveId).localeCompare(String(b.hiveId));});
+ var selectedHealthFollowUps=(data.healthChecks||[]).filter(function(c){return c.followUpDate===selected;}).sort(function(a,b){return String(a.hiveId).localeCompare(String(b.hiveId));});
  html+='<div class="agenda-detail"><div class="agenda-detail-head"><h4>'+selectedDate.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</h4><button type="button" class="btn small primary" onclick="calendarOpenTask()">+ Задача</button></div>';
  html+='<div class="agenda-section-label">Задачи</div>';
  html+=selectedTasks.length?selectedTasks.map(taskHtml).join(''):'<div class="agenda-empty-note">На эту дату задач нет.</div>';
@@ -6140,6 +6154,14 @@ function calendarPlannerHtml(){
    html+='<div class="agenda-inspection"><b>'+esc(hiveNames[i.hiveId]||'Улей')+'</b><div>'+esc(notes.join(' · ')||'Осмотр записан')+'</div>'+(i.notes?'<div style="color:#bca77f;margin-top:3px">'+esc(i.notes)+'</div>':'')+'</div>';
   });
  }else html+='<div class="agenda-empty-note">На эту дату осмотров нет.</div>';
+ html+='<div class="agenda-section-label">Повторный контроль здоровья</div>';
+ if(selectedHealthFollowUps.length){
+  var hiveNames={};(data.hives||[]).forEach(function(h){hiveNames[h.id]=h.name;});
+  selectedHealthFollowUps.forEach(function(check){
+   html+='<div class="agenda-inspection"><b>🩺 '+esc(hiveNames[check.hiveId]||'Улей')+'</b><div>Повторный контроль по проверке от '+fd(check.date)+' · '+esc(check.assessment||'Без оценки')+'</div>'+(check.action?'<div>'+esc(check.action)+'</div>':'')+'<div class="agenda-actions"><button type="button" class="btn small" onclick="showTab(\'health\');openHealthCheckModal(\''+check.id+'\')">Открыть проверку</button></div></div>';
+  });
+ }else html+='<div class="agenda-empty-note">Повторных проверок на эту дату нет.</div>';
+ html+='<div style="font-size:10px;color:#b99b64;margin-top:9px">Отметки в календаре: жёлтая — задача · оранжевая — осмотр · красно-оранжевая — повторный контроль.</div>';
  html+='<div class="agenda-actions"><button type="button" class="btn small" onclick="showTab(\'inspections\')">Открыть журнал осмотров</button><button type="button" class="btn small" onclick="showTab(\'tasks\')">Все задачи</button></div>';
  var notificationState=typeof Notification==='undefined'?'недоступны в этом браузере':Notification.permission==='granted'?'включены':Notification.permission==='denied'?'запрещены браузером':'не включены';
  html+='<div class="agenda-notice"><span>🔔 Напоминания браузера: '+notificationState+'. Они срабатывают, пока приложение открыто.</span>'+(typeof Notification!=='undefined'&&Notification.permission!=='granted'&&Notification.permission!=='denied'?'<button type="button" onclick="enableCalendarNotifications()">Включить</button>':'')+'</div>';
