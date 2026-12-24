@@ -2878,8 +2878,9 @@ function buildSeasonalWorkPlan(){
  return {month:month,year:year,season:season,general:general,families:familyPlans,totalActions:general.length+familyPlans.reduce(function(sum,p){return sum+p.actions.length;},0),activeHives:active.length};
 }
 function seasonPlanTaskState(key){
- var task=(data.tasks||[]).find(function(t){return t.planKey===key;});
- return task?(task.done?'done':'added'):'new';
+ var matches=(data.tasks||[]).filter(function(t){return t.planKey===key;});
+ if(matches.some(function(task){return !task.done;}))return 'added';
+ return matches.length?'done':'new';
 }
 function addSeasonPlanTask(key){
  var plan=buildSeasonalWorkPlan(),item=null;
