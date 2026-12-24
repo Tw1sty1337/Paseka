@@ -82,7 +82,8 @@
                   "harvestBatches",
                   "packagingFormats",
                   "packagingRuns",
-                  "packagingOuts"
+                  "packagingOuts",
+                  "bloomRecords"
                 ]
               },
               "entityId": {
@@ -122,7 +123,8 @@
                   "winters",
                   "weighings",
                   "clients",
-                  "honeyOut"
+                  "honeyOut",
+                  "bloomRecords"
                 ]
               },
               "entityId": {
