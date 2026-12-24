@@ -2368,12 +2368,14 @@ function idbDeletePhotos(id){
   }catch(e){reject(e);}
  });
 }
-function idbSetPhotos(id,photos){
+function idbSetPhotos(id,photos,metadata){
  return new Promise(function(resolve,reject){
   if(!idbDb){reject(new Error('Фото недоступны'));return;}
   try{
-   var t=idbDb.transaction('photos','readwrite');t.objectStore('photos').put({id:id,photos:photos});
-   t.oncomplete=function(){resolve();};
+   var t=idbDb.transaction('photos','readwrite');
+   var record={id:id,photos:Array.isArray(photos)?photos:[],updatedAt:metadata&&metadata.updatedAt?metadata.updatedAt:new Date().toISOString(),deleted:!!(metadata&&metadata.deleted)};
+   t.objectStore('photos').put(record);
+   t.oncomplete=function(){resolve(record);};
    t.onerror=function(){reject(t.error||new Error('Ошибка записи фото'));};
    t.onabort=function(){reject(t.error||new Error('Запись фото прервана'));};
   }catch(e){reject(e);}
@@ -2383,10 +2385,11 @@ function idbDelPhotos(id){
  return new Promise(function(resolve,reject){
   if(!idbDb){resolve();return;}
   try{
-   var t=idbDb.transaction('photos','readwrite');t.objectStore('photos').delete(id);
+   var t=idbDb.transaction('photos','readwrite');
+   t.objectStore('photos').put({id:id,photos:[],updatedAt:new Date().toISOString(),deleted:true});
    t.oncomplete=function(){resolve();};
-   t.onerror=function(){reject(t.error||new Error('Ошибка удаления фото'));};
-   t.onabort=function(){reject(t.error||new Error('Удаление фото прервано'));};
+   t.onerror=function(){reject(t.error||new Error('Ошибка сохранения отметки удаления фото'));};
+   t.onabort=function(){reject(t.error||new Error('Сохранение отметки удаления фото прервано'));};
   }catch(e){reject(e);}
  });
 }
