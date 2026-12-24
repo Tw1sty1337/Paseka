@@ -6660,6 +6660,12 @@ function calendarPlannerHtml(){
 function renderCalendarPlanner(){
  var el=document.getElementById('calendarPlanner');if(el)el.innerHTML=calendarPlannerHtml();
 }
+function calSection(icon,title,items){
+ var list=Array.isArray(items)?items:[];
+ var rows=list.map(function(item){return '<li>'+esc(item)+'</li>';}).join('');
+ if(!rows)rows='<li>Нет записей для этого раздела.</li>';
+ return '<div class="cal-section"><h3><span class="badge">'+esc(icon)+'</span>'+esc(title)+'</h3><ul class="cal-list">'+rows+'</ul></div>';
+}
 function renderCalendar(){
  var monthInput=document.getElementById('calendarMonth');
  var info=document.getElementById('calendarInfo');
