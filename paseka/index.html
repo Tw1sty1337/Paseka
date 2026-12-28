@@ -1331,6 +1331,35 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .hive-sub a,.hist-passport a,.client-buy a{color:#ffd36a!important}
 .cal-section h3,.form label,.ctrl-group label{color:#e5c98e!important}
 
+
+.calendar-intro{margin:0 0 12px;color:#d4bd91;font-size:13px;line-height:1.55}
+.calendar-board{padding:15px;border:1px solid #75501b;border-radius:20px;background:linear-gradient(145deg,#302514,#1b150c);box-shadow:0 8px 22px rgba(0,0,0,.24)}
+.calendar-toolbar{display:flex;align-items:center;gap:9px;margin-bottom:14px}.calendar-title-wrap{flex:1;min-width:0}
+.calendar-title-wrap small{display:block;font-size:9px;letter-spacing:.13em;font-weight:800;color:#d5a548}
+.calendar-title-wrap h3{margin:2px 0 0;font-size:19px;line-height:1.2;text-transform:capitalize;color:#f5e6c5}
+.calendar-nav,.calendar-today{min-width:38px;height:38px;border:1px solid #80531e;border-radius:11px;background:#392a16;color:#f7d47b;font:700 20px system-ui,sans-serif;cursor:pointer}
+.calendar-today{min-width:auto;padding:0 12px;font-size:11px;font-weight:800}
+.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.calendar-weekdays{margin-bottom:6px}
+.calendar-weekdays span{text-align:center;padding:5px 0;font-size:10px;font-weight:800;color:#bda77e}
+.cal-day{position:relative;display:flex;align-items:flex-start;justify-content:center;min-width:0;min-height:43px;padding:8px 3px 6px;border:1px solid #63451e;border-radius:11px;background:#241b10;color:#f0dfb9;font:700 13px system-ui,sans-serif;cursor:pointer}
+.cal-day.placeholder{border-color:transparent;background:transparent;pointer-events:none}.cal-day.today{border-color:#e2a936;box-shadow:inset 0 0 0 1px rgba(242,184,63,.35)}
+.cal-day.selected{background:linear-gradient(145deg,#f4c34f,#d99320);border-color:#ffd36a;color:#241707;box-shadow:0 4px 12px rgba(216,147,32,.24)}
+.cal-day.has-events:after{content:'';position:absolute;bottom:5px;left:50%;width:5px;height:5px;transform:translateX(-50%);border-radius:50%;background:#f0b641}
+.cal-day.selected.has-events:after{background:#39240b}.cal-day-count{position:absolute;top:3px;right:4px;font-size:8px;line-height:1;color:#f3c65a}.cal-day.selected .cal-day-count{color:#39240b}
+.calendar-legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 2px 13px;color:#bca77f;font-size:10px}.calendar-legend span{display:inline-flex;align-items:center;gap:6px}
+.calendar-legend i{width:6px;height:6px;border-radius:50%;background:#f0b641}.calendar-legend-today:before{content:'';width:8px;height:8px;border:1px solid #e2a936;border-radius:3px}
+.calendar-day-panel{padding:13px;border:1px solid #67471e;border-radius:15px;background:linear-gradient(145deg,#21180e,#171109)}
+.calendar-day-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.calendar-day-head h3{margin:0;color:#f5dfae;font-size:14px;text-transform:capitalize}
+.calendar-empty{padding:12px;border:1px dashed #68491e;border-radius:11px;color:#c4ad80;font-size:12px;line-height:1.5}
+.cal-event{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid rgba(117,80,27,.6)}.cal-event:last-child{border-bottom:0}.cal-event.done{opacity:.58}
+.cal-event-icon{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:10px;background:#3b2a14;color:#f1bd4b;font-size:16px;font-weight:800}
+.cal-event-copy{display:flex;flex-direction:column;gap:2px;min-width:0}.cal-event-copy small{font-size:8px;letter-spacing:.1em;font-weight:850;color:#e5b54b}
+.cal-event-copy b{font-size:12px;color:#f5e8ce;overflow-wrap:anywhere}.cal-event-copy span{font-size:10px;color:#bea77d;overflow-wrap:anywhere}
+.calendar-season-heading{display:flex;align-items:baseline;gap:9px;margin:18px 0 9px;color:#f2ca70;font-size:14px;font-weight:800}.calendar-season-heading small{color:#baa47d;font-size:10px;font-weight:500}
+.cal-months{scrollbar-width:thin}.cal-month{font-family:inherit;color:#e9d7b3}.calendar-board .btn.primary{min-height:32px;padding:7px 10px}
+.inspection-note{margin:10px 0 0;color:#c7af80;font-size:11px;line-height:1.5}.premium-shortcuts{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:420px){.calendar-board{padding:10px}.calendar-toolbar{gap:6px}.calendar-title-wrap h3{font-size:16px}.calendar-nav{min-width:32px;height:34px}.calendar-today{height:34px;padding:0 8px;font-size:10px}.calendar-weekdays,.calendar-days{gap:3px}.cal-day{min-height:39px;border-radius:8px;font-size:12px}.premium-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
 </style>
 </head>
 <body>
@@ -1348,17 +1377,9 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <nav>
 <button onclick="showTab('home')" class="active" id="nav-home"><span class="ic">🏡</span><span class="lb">Главная</span></button>
 <button onclick="showTab('work')" id="nav-work"><span class="ic">▦</span><span class="lb">Работа</span></button>
-<button onclick="showTab('hives')" class="active" id="nav-hives"><span class="ic">📋</span><span class="lb">Ульи</span></button>
-<button onclick="showTab('inspections')" id="nav-inspections"><span class="ic">🔍</span><span class="lb">Осмотры</span></button>
-<button onclick="showTab('treatments')" id="nav-treatments"><span class="ic">🛡</span><span class="lb">Обработки</span></button>
-<button onclick="showTab('compare')" id="nav-compare"><span class="ic">📊</span><span class="lb">Сравнение</span></button>
-<button onclick="showTab('calendar')" id="nav-calendar"><span class="ic">🗓</span><span class="lb">Календарь</span></button>
-<button onclick="showTab('tasks')" id="nav-tasks"><span class="ic">✓</span><span class="lb">Задачи</span></button>
-<button onclick="showTab('season')" id="nav-season"><span class="ic">❄️</span><span class="lb">Сезон</span></button>
+<button onclick="showTab('hives')" id="nav-hives"><span class="ic">📋</span><span class="lb">Ульи</span></button>
+<button onclick="showTab('compare')" id="nav-compare"><span class="ic">📊</span><span class="lb">Аналитика</span></button>
 <button onclick="showTab('fin')" id="nav-fin"><span class="ic">💰</span><span class="lb">Финансы</span></button>
-<button onclick="showTab('sales')" id="nav-sales"><span class="ic">💵</span><span class="lb">Продажи</span></button>
-<button onclick="showTab('clients')" id="nav-clients"><span class="ic">👥</span><span class="lb">Покупатели</span></button>
-<button onclick="showTab('expenses')" id="nav-expenses"><span class="ic">🧾</span><span class="lb">Расходы</span></button>
 <button onclick="showTab('dream')" id="nav-dream"><span class="ic">🎯</span><span class="lb">Мой путь</span></button>
 <button onclick="showTab('data')" id="nav-data"><span class="ic">💾</span><span class="lb">Данные</span></button>
 </nav>
@@ -1390,7 +1411,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 </div>
 <div class="card premium-tasks"><div class="premium-section-head"><h3>Ближайшие задачи</h3><button class="link-btn" onclick="showTab('tasks')">Все задачи →</button></div><div id="dashTaskList"><p class="muted">Загрузка задач…</p></div></div>
 <div class="premium-season" onclick="showTab('season')" role="button" tabindex="0"><span class="premium-season-icon">🌼</span><span><b>Сезон 2027</b><small>Планируй работу, следи за зимовкой и результатами</small></span><span class="premium-season-arrow">→</span></div>
-<div class="premium-shortcuts"><button onclick="showTab('hives')">🏡 Ульи</button><button onclick="showTab('inspections')">🔍 Осмотры</button><button onclick="showTab('sales')">💰 Продажи</button><button onclick="showTab('fin')">📊 Финансы</button></div>
+<div class="premium-shortcuts"><button onclick="showTab('hives')">🏡 Ульи</button><button onclick="showTab('inspections')">🔍 Осмотры</button><button onclick="showTab('compare')">📈 Аналитика</button><button onclick="showTab('sales')">💰 Продажи</button><button onclick="showTab('fin')">📊 Финансы</button></div>
 </section>
 
 <section id="page-work" class="tab">
@@ -1428,6 +1449,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <select id="filterHive" onchange="renderInspections()"><option value="">Все</option></select>
 </div>
 </div>
+<p class="inspection-note">Обработки и препараты записывай отдельно в журнале «Обработки» — так дозировки и результаты не смешаются с обычным осмотром.</p>
 <div id="insForm" style="display:none;margin-top:10px">
 <div class="form">
 <div><label>Улей</label><select id="selHive"></select><div class="hive-quick" id="hiveQuick"></div></div>
@@ -1438,7 +1460,6 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <div><label>Откачано, кг</label><input type="number" id="inpExtracted" min="0" step="0.1" value="0"></div>
 <div><label>Корм, рамок</label><input type="number" id="inpFeed" min="0" value="0"></div>
 <div><label>Вес улья, кг</label><input type="number" id="inpWeight" min="0" step="0.1" value=""></div>
-<div><label>Обработка</label><input type="text" id="inpTreatment" placeholder="Например: Варроа: муравьиная кислота, 2 мл"></div>
 <div><label>Роение</label><select id="selSwarm"><option>Нет</option><option>Маточники</option><option>Был рой</option></select></div>
 <div><label>Матка</label><select id="selQueen"><option>Есть</option><option>Маточники</option><option>Нет</option></select></div>
 <div><label>Состояние</label><select id="selHealth"><option>Хорошо</option><option>Требует внимания</option><option>Плохо</option></select></div>
@@ -1451,7 +1472,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 </div>
 </div>
 <div class="table-wrap">
-<table id="insTable" style="min-width:1000px"><thead><tr><th>Дата</th><th>Улей</th><th>Пчёлы</th><th>Расплод</th><th>Мёд в ульях</th><th>Откачано</th><th>Корм</th><th>Обработка</th><th>Роение</th><th>Матка</th><th>Состояние</th><th>Вес, кг</th><th>Заметки</th><th>Фото</th><th></th></tr></thead><tbody></tbody></table>
+<table id="insTable" style="min-width:1000px"><thead><tr><th>Дата</th><th>Улей</th><th>Пчёлы</th><th>Расплод</th><th>Мёд в ульях</th><th>Откачано</th><th>Корм</th><th>Роение</th><th>Матка</th><th>Состояние</th><th>Вес, кг</th><th>Заметки</th><th>Фото</th><th></th></tr></thead><tbody></tbody></table>
 </div>
 </section>
 
@@ -1495,12 +1516,28 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 </section>
 
 <section id="page-calendar" class="tab">
-<h2 class="page-title">Календарь сезона</h2>
-<p style="color:#666;font-size:13px;margin:0 0 12px">Что происходит в улье и какие работы характерны для каждого месяца. Текст — общие рекомендации, сроки зависят от региона и погоды.</p>
-<select id="calendarMonth" onchange="renderCalendar()" style="display:none">
+<h2 class="page-title">Календарь пасеки</h2>
+<p class="calendar-intro">Планируй работы по датам. Задачи, осмотры и обработки из журналов будут отмечаться в календаре автоматически.</p>
+<div class="calendar-board">
+ <div class="calendar-toolbar">
+  <button type="button" class="calendar-nav" onclick="shiftCalendarMonth(-1)" aria-label="Предыдущий месяц">‹</button>
+  <div class="calendar-title-wrap"><small>ПЛАН ПАСЕКИ</small><h3 id="calendarViewTitle">Календарь</h3></div>
+  <button type="button" class="calendar-today" onclick="setCalendarToday()">Сегодня</button>
+  <button type="button" class="calendar-nav" onclick="shiftCalendarMonth(1)" aria-label="Следующий месяц">›</button>
+ </div>
+ <div class="calendar-weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+ <div id="calendarGrid" class="calendar-days"></div>
+ <div class="calendar-legend"><span><i></i>Есть записи на день</span><span class="calendar-legend-today">Сегодня</span></div>
+ <div class="calendar-day-panel">
+  <div class="calendar-day-head"><h3 id="calendarDayTitle">Выбранный день</h3><button type="button" class="btn primary small" onclick="addCalendarTask()">＋ Задача</button></div>
+  <div id="calendarDayEvents"><div class="calendar-empty">Здесь появятся задачи, осмотры и обработки.</div></div>
+ </div>
+</div>
+<div class="calendar-season-heading"><span>Сезонный ориентир</span><small>Общие рекомендации по месяцам</small></div>
+<select id="calendarMonth" onchange="setCalendarMonth(this.value)" style="display:none">
 <option value="1">Январь</option><option value="2">Февраль</option><option value="3">Март</option><option value="4">Апрель</option><option value="5">Май</option><option value="6">Июнь</option><option value="7">Июль</option><option value="8">Август</option><option value="9">Сентябрь</option><option value="10">Октябрь</option><option value="11">Ноябрь</option><option value="12">Декабрь</option>
 </select>
-<div id="calendarInfo"></div>
+<div id="calendarInfo"><div class="cal-section">Загружаем сезонные рекомендации…</div></div>
 </section>
 
 <section id="page-tasks" class="tab">
@@ -1988,14 +2025,14 @@ function mountPremiumWorkspaces(){
  box.insertBefore(shell,nav);shell.appendChild(side);shell.appendChild(main);side.appendChild(nav);
  var ids=['home','hives','work','inspections','treatments','compare','calendar','tasks','season','fin','sales','clients','expenses','dream','data'];
  var meta={
- work:['▦','ПЛАНИРОВАНИЕ','Работа на пасеке','Календарь, осмотры, обработки и задачи в одном месте.'],
+ work:['▦','ПЛАНИРОВАНИЕ','Работа на пасеке','Календарь и задачи — всё, что нужно запланировать.'],
  hives:['🏡','ПАСЕКА / УПРАВЛЕНИЕ','Состав пасеки','Все семьи, владельцы и состояние каждого улья.'],
  inspections:['🔎','ПАСЕКА / НАБЛЮДЕНИЯ','История осмотров','Фиксируй состояние семей и отслеживай изменения со временем.'],
  treatments:['🛡️','ЗДОРОВЬЕ ПАСЕКИ','Профилактика и лечение','Журнал обработок и контроль результатов по каждому улью.'],
- compare:['📈','АНАЛИТИКА','Сравнение семей','Сопоставляй показатели ульев за выбранный период.'],
+ compare:['📈','АНАЛИТИКА','Аналитика пасеки','Сравнивай семьи и следи за итогами сезона.'],
  calendar:['🗓️','ПЛАНИРОВАНИЕ','Календарь сезона','Сезонные этапы, рекомендации и работы по месяцам.'],
  tasks:['☑️','ПЛАНИРОВАНИЕ','Задачи пасеки','Список дел, сроки и контроль выполненной работы.'],
- season:['❄️','СЕЗОН','Зимовка и итоги','Сводные результаты сезона и состояние семей после зимы.'],
+ season:['❄️','АНАЛИТИКА','Итоги сезона','Мёд, продажи, зимовка и результаты по годам.'],
  fin:['₽','УПРАВЛЕНИЕ ДЕНЬГАМИ','Финансовая картина','Доходы, расходы и результат работы пасеки.'],
  sales:['🍯','КОММЕРЦИЯ','Журнал продаж','Учёт реализованной продукции, количества и выручки.'],
  clients:['👥','КОММЕРЦИЯ','Покупатели','История покупок и база постоянных клиентов.'],
@@ -2004,13 +2041,14 @@ function mountPremiumWorkspaces(){
  data:['⚙️','СИСТЕМА','Настройки','Резервные копии, перенос данных и управление приложением.']
  };
  var groups={
- work:['work','calendar','tasks','inspections','treatments','season'],
+ work:['work','calendar','tasks','compare','season'],
+ calendar:['work','calendar','tasks','compare','season'],tasks:['work','calendar','tasks','compare','season'],
  hives:['hives','inspections','treatments'],inspections:['hives','inspections','treatments'],treatments:['hives','inspections','treatments'],
- compare:['compare','season','fin'],calendar:['calendar','tasks','season'],tasks:['calendar','tasks','season'],season:['calendar','tasks','season'],
+ compare:['compare','season'],season:['compare','season'],
  fin:['fin','sales','expenses','clients'],sales:['fin','sales','expenses','clients'],expenses:['fin','sales','expenses','clients'],clients:['fin','sales','expenses','clients'],
- dream:['dream','hives','season'],data:['data','dream']
+ dream:['dream','hives','compare'],data:['data','dream']
  };
- var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',compare:'Сравнение',calendar:'Календарь',tasks:'Задачи',season:'Сезон',fin:'Финансы',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
+ var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',compare:'Сравнение',calendar:'Календарь',tasks:'Задачи',season:'Итоги сезона',fin:'Финансы',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
  ids.forEach(function(id){
   var page=document.getElementById('page-'+id);if(!page)return;main.appendChild(page);
   if(id==='home')return;
@@ -2037,27 +2075,19 @@ function mountPremiumWorkspaces(){
 mountPremiumWorkspaces();
 
 function showTab(tab){
-document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('active');});
-document.getElementById('page-'+tab).classList.add('active');
-document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active');});
-var navBtn=document.getElementById('nav-'+tab);if(navBtn)navBtn.classList.add('active');
-var dockTab=tab;if(['calendar','tasks','inspections','treatments','season'].indexOf(tab)>=0)dockTab='work';if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
-document.querySelectorAll('.workspace-subnav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===tab);});
-if(tab==='home')renderDashboard();
-if(tab==='work')renderWorkHub();
-if(tab==='hives')renderHives();
-if(tab==='dream')renderDream();
-if(tab==='data'){renderBackupDate();renderPrevImport();renderStorageInfo();renderSyncStatus();}
-if(tab==='inspections')renderInspections();
-if(tab==='treatments')renderTreatments();
-if(tab==='compare'){initCompareDates();renderCompare();}
-if(tab==='calendar')renderCalendar();
-if(tab==='tasks')renderTasks();
-if(tab==='season'){renderWinters();renderSeasonTotals();}
-if(tab==='fin'){renderFin();renderFinanceVisual();}
-if(tab==='sales')renderSales();
-if(tab==='clients')renderClients();
-if(tab==='expenses')renderExpenses();
+ var page=document.getElementById('page-'+tab);if(!page)return;
+ document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('active');});page.classList.add('active');
+ document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active');});
+ var parentTab={calendar:'work',tasks:'work',inspections:'hives',treatments:'hives',season:'compare',sales:'fin',expenses:'fin',clients:'fin'};
+ var navBtn=document.getElementById('nav-'+(parentTab[tab]||tab));if(navBtn)navBtn.classList.add('active');
+ var dockTab=tab;if(['calendar','tasks','inspections','treatments','season','compare'].indexOf(tab)>=0)dockTab='work';if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';
+ document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
+ document.querySelectorAll('.workspace-subnav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===tab);});
+ if(tab==='home')renderDashboard();if(tab==='work')renderWorkHub();if(tab==='hives')renderHives();if(tab==='dream')renderDream();
+ if(tab==='data'){renderBackupDate();renderPrevImport();renderStorageInfo();renderSyncStatus();}
+ if(tab==='inspections')renderInspections();if(tab==='treatments')renderTreatments();if(tab==='compare'){initCompareDates();renderCompare();}
+ if(tab==='calendar')renderCalendar();if(tab==='tasks')renderTasks();if(tab==='season'){renderWinters();renderSeasonTotals();}
+ if(tab==='fin'){renderFin();renderFinanceVisual();}if(tab==='sales')renderSales();if(tab==='clients')renderClients();if(tab==='expenses')renderExpenses();
 }
 
 /* Shared helpers */
@@ -2383,8 +2413,8 @@ function openInspectionModal(insId){
   s.style.display='none';
   list.forEach(function(h){var b=document.createElement('button');b.type='button';b.className='hive-tile';b.textContent=h.name+(h.archived===true?' (архив)':'');b.dataset.hive=h.id;b.onclick=function(){selectQuickHive(h.id);};q.appendChild(b);});
  }else{s.style.display='block';}
- if(editIns){s.value=editIns.hiveId;document.getElementById('inpDate').value=editIns.date;document.getElementById('inpBees').value=editIns.framesBees;document.getElementById('inpBrood').value=editIns.framesBrood;document.getElementById('inpHoney').value=editIns.honeyKg;document.getElementById('inpExtracted').value=editIns.extractedKg||0;document.getElementById('inpFeed').value=editIns.feedFrames||0;document.getElementById('inpWeight').value=(editIns.weightKg===null||editIns.weightKg===undefined)?'':editIns.weightKg;document.getElementById('inpTreatment').value=editIns.treatment||'';document.getElementById('selSwarm').value=editIns.swarm||'Нет';document.getElementById('selQueen').value=editIns.queen||'Есть';document.getElementById('selHealth').value=editIns.health||'Хорошо';document.getElementById('inpNotes').value=editIns.notes||'';}
- else{document.getElementById('inpDate').value=todayISO();document.getElementById('inpBees').value=0;document.getElementById('inpBrood').value=0;document.getElementById('inpHoney').value=0;document.getElementById('inpExtracted').value=0;document.getElementById('inpFeed').value=0;document.getElementById('inpWeight').value='';document.getElementById('inpTreatment').value='';document.getElementById('selSwarm').value='Нет';document.getElementById('selQueen').value='Есть';document.getElementById('selHealth').value='Хорошо';document.getElementById('inpNotes').value='';}
+ if(editIns){s.value=editIns.hiveId;document.getElementById('inpDate').value=editIns.date;document.getElementById('inpBees').value=editIns.framesBees;document.getElementById('inpBrood').value=editIns.framesBrood;document.getElementById('inpHoney').value=editIns.honeyKg;document.getElementById('inpExtracted').value=editIns.extractedKg||0;document.getElementById('inpFeed').value=editIns.feedFrames||0;document.getElementById('inpWeight').value=(editIns.weightKg===null||editIns.weightKg===undefined)?'':editIns.weightKg;document.getElementById('selSwarm').value=editIns.swarm||'Нет';document.getElementById('selQueen').value=editIns.queen||'Есть';document.getElementById('selHealth').value=editIns.health||'Хорошо';document.getElementById('inpNotes').value=editIns.notes||'';}
+ else{document.getElementById('inpDate').value=todayISO();document.getElementById('inpBees').value=0;document.getElementById('inpBrood').value=0;document.getElementById('inpHoney').value=0;document.getElementById('inpExtracted').value=0;document.getElementById('inpFeed').value=0;document.getElementById('inpWeight').value='';document.getElementById('selSwarm').value='Нет';document.getElementById('selQueen').value='Есть';document.getElementById('selHealth').value='Хорошо';document.getElementById('inpNotes').value='';}
  selectQuickHive(editIns?editIns.hiveId:s.value);
  document.getElementById('inpPhotos').value='';
  form.style.display='block';
@@ -2432,7 +2462,7 @@ async function saveInspection(){
  try{await idbSetPhotos(insId, combined);}catch(e){photoCount=existing.length;photoFail=true;}
  var wRaw=document.getElementById('inpWeight').value;
  var wVal=(wRaw===''?null:+wRaw);
- var r={hiveId:h,date:d,framesBees:+document.getElementById('inpBees').value||0,framesBrood:+document.getElementById('inpBrood').value||0,honeyKg:+document.getElementById('inpHoney').value||0,extractedKg:+document.getElementById('inpExtracted').value||0,feedFrames:+document.getElementById('inpFeed').value||0,weightKg:wVal,treatment:document.getElementById('inpTreatment').value.trim(),swarm:document.getElementById('selSwarm').value,queen:document.getElementById('selQueen').value,health:document.getElementById('selHealth').value,notes:document.getElementById('inpNotes').value.trim(),photoCount:photoCount};
+ var r={hiveId:h,date:d,framesBees:+document.getElementById('inpBees').value||0,framesBrood:+document.getElementById('inpBrood').value||0,honeyKg:+document.getElementById('inpHoney').value||0,extractedKg:+document.getElementById('inpExtracted').value||0,feedFrames:+document.getElementById('inpFeed').value||0,weightKg:wVal,swarm:document.getElementById('selSwarm').value,queen:document.getElementById('selQueen').value,health:document.getElementById('selHealth').value,notes:document.getElementById('inpNotes').value.trim(),photoCount:photoCount};
  var previousData=JSON.parse(JSON.stringify(data));
  if(editingInspectionId){var ins=data.inspections.find(function(i){return i.id===editingInspectionId;});if(ins)Object.assign(ins,r);}
  else{r.id=insId;data.inspections.push(r);}
@@ -2441,7 +2471,7 @@ async function saveInspection(){
   try{if(idbDb){if(existing.length)await idbSetPhotos(insId,existing);else await idbDeletePhotos(insId);}}catch(e){}
   return;
  }
- closeInspectionModal();renderInspections();renderFin();renderSeasonTotals();toast(photoFail?'Фото не сохранились, осмотр сохранён':(photoWarn||'Осмотр сохранён'));
+ closeInspectionModal();renderInspections();renderFin();renderSeasonTotals();renderCalendarGrid();toast(photoFail?'Фото не сохранились, осмотр сохранён':(photoWarn||'Осмотр сохранён'));
 }
 /* Quick inspection (30 seconds) */
 function qiSegRow(label,group,opts,cur){
@@ -2585,7 +2615,7 @@ function renderInspections(){
  if(fval) filtered=filtered.filter(function(i){return i.hiveId===fval;});
  filtered.forEach(function(i){
  var tr=document.createElement('tr');
- tr.innerHTML='<td>'+fd(i.date)+'</td><td>'+esc(nm[i.hiveId]||'—')+'</td><td>'+i.framesBees+'</td><td>'+i.framesBrood+'</td><td>'+(i.honeyKg||0)+'</td><td>'+(i.extractedKg||0)+'</td><td>'+(i.feedFrames||0)+'</td><td>'+esc((i.treatment||'').slice(0,40))+'</td><td>'+esc(i.swarm||'Нет')+'</td><td>'+esc(i.queen)+'</td><td>'+esc(i.health)+'</td><td>'+((i.weightKg===null||i.weightKg===undefined)?'—':i.weightKg)+'</td><td>'+esc((i.notes||'').slice(0,30))+'</td><td>'+((i.photoCount&&i.photoCount>0)?'<button class="btn small" onclick="openPhotosModal(\''+i.id+'\')">📷 '+i.photoCount+'</button>':'—')+'</td><td><button class="btn small" onclick="openInspectionModal(\''+i.id+'\')">✎</button> <button class="btn small danger" onclick="deleteInspection(\''+i.id+'\')">×</button></td>';
+ tr.innerHTML='<td>'+fd(i.date)+'</td><td>'+esc(nm[i.hiveId]||'—')+'</td><td>'+i.framesBees+'</td><td>'+i.framesBrood+'</td><td>'+(i.honeyKg||0)+'</td><td>'+(i.extractedKg||0)+'</td><td>'+(i.feedFrames||0)+'</td><td>'+esc(i.swarm||'Нет')+'</td><td>'+esc(i.queen)+'</td><td>'+esc(i.health)+'</td><td>'+((i.weightKg===null||i.weightKg===undefined)?'—':i.weightKg)+'</td><td>'+esc((i.notes||'').slice(0,30))+'</td><td>'+((i.photoCount&&i.photoCount>0)?'<button class="btn small" onclick="openPhotosModal(\''+i.id+'\')">📷 '+i.photoCount+'</button>':'—')+'</td><td><button class="btn small" onclick="openInspectionModal(\''+i.id+'\')">✎</button> <button class="btn small danger" onclick="deleteInspection(\''+i.id+'\')">×</button></td>';
  t.appendChild(tr);
  });
 }
@@ -2595,7 +2625,7 @@ async function deleteInspection(id){
  updateLastInspections();
  if(!save())return;
  try{await idbDelPhotos(id);}catch(e){}
- renderInspections();renderFin();renderSeasonTotals();renderCompare();toast('Удалено');
+ renderInspections();renderFin();renderSeasonTotals();renderCompare();renderCalendarGrid();toast('Удалено');
 }
 
 /* Compare/Fin/Data: reuse simplified logic from previous file (same functions names) */
@@ -3132,9 +3162,9 @@ var d=document.getElementById('trDate').value;if(!d){toast('Укажите да�
 var r={date:d,hiveId:document.getElementById('trHive').value,drug:document.getElementById('trDrug').value.trim(),method:document.getElementById('trMethod').value,before:+document.getElementById('trBefore').value||0,after:+document.getElementById('trAfter').value||0,notes:document.getElementById('trNotes').value.trim()};
 if(editingTreatmentId){var t=data.treatments.find(function(x){return x.id===editingTreatmentId;});if(t)Object.assign(t,r);}
 else{r.id='tr'+Math.random().toString(36).substr(2,9);data.treatments.push(r);}
-if(!save())return;closeTreatmentModal();renderTreatments();renderFin();toast('Обработка сохранена');
+if(!save())return;closeTreatmentModal();renderTreatments();renderFin();renderCalendarGrid();toast('Обработка сохранена');
 }
-function deleteTreatment(id){if(!confirm('Удалить обработку?'))return;data.treatments=data.treatments.filter(function(t){return t.id!==id;});if(!save())return;renderTreatments();renderFin();toast('Удалено');}
+function deleteTreatment(id){if(!confirm('Удалить обработку?'))return;data.treatments=data.treatments.filter(function(t){return t.id!==id;});if(!save())return;renderTreatments();renderFin();renderCalendarGrid();toast('Удалено');}
 function renderTreatments(){
 if(!data.treatments)data.treatments=[];
 var nm={all:'Все ульи'};data.hives.forEach(function(h){nm[h.id]=h.name;});
@@ -3155,10 +3185,10 @@ var text=document.getElementById('taskText').value.trim();if(!text){toast('Вв�
 var r={text:text,due:document.getElementById('taskDue').value,done:document.getElementById('taskDone').checked};
 if(editingTaskId){var t=data.tasks.find(function(x){return x.id===editingTaskId;});if(t)Object.assign(t,r);}
 else{r.id='t'+Math.random().toString(36).substr(2,9);data.tasks.push(r);}
-if(!save())return;closeTaskModal();renderTasks();toast('Задача сохранена');
+if(!save())return;closeTaskModal();renderTasks();renderCalendarGrid();renderDashboard();toast('Задача сохранена');
 }
-function toggleTask(id){var t=data.tasks.find(function(x){return x.id===id;});if(!t)return;t.done=!t.done;if(!save())return;renderTasks();}
-function deleteTask(id){if(!confirm('Удалить задачу?'))return;data.tasks=data.tasks.filter(function(t){return t.id!==id;});if(!save())return;renderTasks();toast('Удалено');}
+function toggleTask(id){var t=data.tasks.find(function(x){return x.id===id;});if(!t)return;t.done=!t.done;if(!save())return;renderTasks();renderCalendarGrid();renderDashboard();}
+function deleteTask(id){if(!confirm('Удалить задачу?'))return;data.tasks=data.tasks.filter(function(t){return t.id!==id;});if(!save())return;renderTasks();renderCalendarGrid();renderDashboard();toast('Удалено');}
 function taskHtml(t){
 var overdue=!t.done&&t.due&&t.due<todayISO();
 return '<div class="task-item'+(t.done?' done':'')+(overdue?' overdue':'')+'"><label class="chip" style="margin:0"><input type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask(\''+t.id+'\')"> '+esc(t.text)+'</label><div class="muted">Срок: '+fd(t.due)+(overdue?' · просрочено':'')+'</div><div style="margin-top:6px"><button class="btn small" onclick="openTaskModal(\''+t.id+'\')">✎</button> <button class="btn small danger" onclick="deleteTask(\''+t.id+'\')">×</button></div></div>';
@@ -3173,8 +3203,8 @@ document.getElementById('tasksDone').innerHTML=done.length?done.map(taskHtml).jo
 }
 function addTaskFromCalendar(btn){
 var text=btn.parentNode.childNodes[0].textContent.trim();if(!text)return;
-data.tasks.push({id:'t'+Math.random().toString(36).substr(2,9),text:text,due:todayISO(),done:false});
-if(!save())return;toast('Задача добавлена: '+text.slice(0,30));
+data.tasks.push({id:'t'+Math.random().toString(36).substr(2,9),text:text,due:calendarSelectedDate||todayISO(),done:false});
+if(!save())return;renderTasks();renderCalendarGrid();renderDashboard();toast('Задача добавлена: '+text.slice(0,30));
 }
 
 /* Winters */
@@ -3851,26 +3881,50 @@ var calData={
  tip:'Хорошая зимовка — это когда весной вы открываете улей с живой, сильной семьей и запасом корма.',focus:['покой','планирование','вентиляция','запасы']}
 };
 
-function setCalendarMonth(m){document.getElementById('calendarMonth').value=String(m);renderCalendar();}
-function calSection(icon,title,arr){
- return '<div class="cal-section"><h3><span class="badge">'+icon+'</span>'+title+'</h3><ul class="cal-list">'+arr.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';
+var calendarYear=new Date().getFullYear();
+var calendarSelectedDate=todayISO();
+function calPad(n){return n<10?'0'+n:String(n);}
+function calendarDateKey(year,month,day){return year+'-'+calPad(month)+'-'+calPad(day);}
+function calendarEventsFor(date){
+ var events=[],hiveNames={};(data.hives||[]).forEach(function(h){hiveNames[h.id]=h.name;});
+ (data.tasks||[]).forEach(function(t){if(t.due===date)events.push({type:'task',title:t.text||'Задача',meta:t.done?'Выполнено':'Запланировано',done:!!t.done});});
+ (data.inspections||[]).forEach(function(i){if(i.date===date)events.push({type:'inspection',title:'Осмотр · '+(hiveNames[i.hiveId]||'Улей'),meta:'Запись в журнале осмотров'});});
+ (data.treatments||[]).forEach(function(t){if(t.date===date)events.push({type:'treatment',title:'Обработка · '+(t.hiveId==='all'?'Все ульи':(hiveNames[t.hiveId]||'Улей')),meta:t.drug||'Запись в журнале обработок'});});
+ return events;
 }
+function renderCalendarGrid(){
+ var grid=document.getElementById('calendarGrid'),input=document.getElementById('calendarMonth');if(!grid||!input)return;
+ var month=Number(input.value)||new Date().getMonth()+1,year=calendarYear||new Date().getFullYear();
+ var offset=(new Date(year,month-1,1).getDay()+6)%7,days=new Date(year,month,0).getDate(),cells=Math.ceil((offset+days)/7)*7;
+ var today=todayISO(),html='',title=document.getElementById('calendarViewTitle');
+ if(title)title.textContent=new Date(year,month-1,1).toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+ for(var i=0;i<offset;i++)html+='<span class="cal-day placeholder" aria-hidden="true"></span>';
+ for(var d=1;d<=days;d++){var key=calendarDateKey(year,month,d),events=calendarEventsFor(key),cls='cal-day'+(key===calendarSelectedDate?' selected':'')+(key===today?' today':'')+(events.length?' has-events':'');
+  html+='<button type="button" class="'+cls+'" onclick="selectCalendarDate(\''+key+'\')" aria-label="'+d+' '+calNames[month-1]+'" aria-pressed="'+(key===calendarSelectedDate?'true':'false')+'"><span>'+d+'</span>'+(events.length?'<small class="cal-day-count">'+events.length+'</small>':'')+'</button>';}
+ for(var j=offset+days;j<cells;j++)html+='<span class="cal-day placeholder" aria-hidden="true"></span>';
+ grid.innerHTML=html;renderCalendarDay();
+}
+function renderCalendarDay(){
+ var title=document.getElementById('calendarDayTitle'),list=document.getElementById('calendarDayEvents');if(!title||!list||!calendarSelectedDate)return;
+ var dt=new Date(calendarSelectedDate+'T12:00:00');title.textContent=dt.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+ var events=calendarEventsFor(calendarSelectedDate);if(!events.length){list.innerHTML='<div class="calendar-empty">На этот день пока нет записей. Добавь задачу — она появится здесь.</div>';return;}
+ list.innerHTML=events.map(function(e){var icon=e.type==='task'?'✓':(e.type==='inspection'?'⌕':'✚'),kind=e.type==='task'?'ЗАДАЧА':(e.type==='inspection'?'ОСМОТР':'ОБРАБОТКА');
+  return '<article class="cal-event'+(e.done?' done':'')+'"><span class="cal-event-icon">'+icon+'</span><span class="cal-event-copy"><small>'+kind+'</small><b>'+esc(e.title)+'</b><span>'+esc(e.meta)+'</span></span></article>';}).join('');
+}
+function selectCalendarDate(date){calendarSelectedDate=date;renderCalendarGrid();}
+function shiftCalendarMonth(delta){var input=document.getElementById('calendarMonth'),m=Number(input&&input.value)||new Date().getMonth()+1,next=new Date(calendarYear,m-1+delta,1);calendarYear=next.getFullYear();if(input)input.value=String(next.getMonth()+1);calendarSelectedDate=calendarDateKey(calendarYear,next.getMonth()+1,1);renderCalendar();}
+function setCalendarToday(){var now=new Date(),input=document.getElementById('calendarMonth');calendarYear=now.getFullYear();if(input)input.value=String(now.getMonth()+1);calendarSelectedDate=todayISO();renderCalendar();}
+function addCalendarTask(){showTab('tasks');openTaskModal();var due=document.getElementById('taskDue');if(due)due.value=calendarSelectedDate||todayISO();}
+function setCalendarMonth(m){var input=document.getElementById('calendarMonth'),month=Number(m);if(!input||month<1||month>12)return;input.value=String(month);calendarSelectedDate=calendarDateKey(calendarYear,month,1);renderCalendar();}
+function calSection(icon,title,arr){return '<div class="cal-section"><h3><span class="badge">'+icon+'</span>'+title+'</h3><ul class="cal-list">'+arr.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';}
 function renderCalendar(){
-var m=Number(document.getElementById('calendarMonth').value)||new Date().getMonth()+1;
-var d=calData[m];if(!d)return;
-var nowM=new Date().getMonth()+1;
-var strip='';
-for(var i=1;i<=12;i++){
- strip+='<div class="cal-month'+(i===m?' active':'')+(i===nowM?' now':'')+'" onclick="setCalendarMonth('+i+')"><span class="ic">'+calIcs[i-1]+'</span><span class="nm">'+calShort[i-1]+'</span></div>';
-}
-var theme=calSeasons[d.season]||calSeasons['Зима'];
-var hero='<div class="cal-hero" style="background:'+theme.grad+'"><span class="season">'+theme.ic+' '+d.season+'</span><h2>'+calNames[m-1]+' — '+d.short+'</h2><p>'+d.sum+'</p><div class="cal-focus">'+d.focus.map(function(f){return '<span>'+esc(f)+'</span>';}).join('')+'</div></div>';
-var html=hero+'<div class="cal-months">'+strip+'</div>'+
- calSection('🔬','Что происходит в улье',d.bio)+
-'<div class="cal-section"><h3><span class="badge">🛠</span>Работы на пасеке</h3><ul class="cal-list">'+d.work.map(function(x){return '<li>'+esc(x)+' <button class="add-task" onclick="addTaskFromCalendar(this)">+ В задачи</button></li>';}).join('')+'</ul></div>'+
- calSection('🩺','Здоровье и контроль',d.health)+
- '<div class="cal-tip"><b>💡 Совет:</b> '+d.tip+'</div>';
-document.getElementById('calendarInfo').innerHTML=html;
+ var info=document.getElementById('calendarInfo'),input=document.getElementById('calendarMonth');if(!info||!input)return;
+ try{var m=Number(input.value)||new Date().getMonth()+1,d=calData&&calData[m];renderCalendarGrid();
+  if(!d){info.innerHTML='<div class="cal-section">Для этого месяца пока нет сезонных рекомендаций.</div>';return;}
+  var nowM=new Date().getMonth()+1,strip='';for(var i=1;i<=12;i++)strip+='<button type="button" class="cal-month'+(i===m?' active':'')+(i===nowM?' now':'')+'" onclick="setCalendarMonth('+i+')" aria-pressed="'+(i===m?'true':'false')+'"><span class="ic">'+calIcs[i-1]+'</span><span class="nm">'+calShort[i-1]+'</span></button>';
+  var theme=calSeasons[d.season]||calSeasons['Зима'],hero='<div class="cal-hero" style="background:'+theme.grad+'"><span class="season">'+theme.ic+' '+d.season+'</span><h2>'+calNames[m-1]+' — '+d.short+'</h2><p>'+esc(d.sum)+'</p><div class="cal-focus">'+d.focus.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'</div></div>';
+  info.innerHTML=hero+'<div class="cal-months">'+strip+'</div>'+calSection('🔬','Что происходит в улье',d.bio)+'<div class="cal-section"><h3><span class="badge">🛠</span>Работы на пасеке</h3><ul class="cal-list">'+d.work.map(function(x){return '<li>'+esc(x)+' <button class="add-task" onclick="addTaskFromCalendar(this)">+ В задачи</button></li>';}).join('')+'</ul></div>'+calSection('🩺','Здоровье и контроль',d.health)+'<div class="cal-tip"><b>💡 Совет:</b> '+esc(d.tip)+'</div>';
+ }catch(err){console.error('Calendar render failed',err);info.innerHTML='<div class="cal-section">Не удалось обновить сезонные рекомендации. Перезагрузи страницу и открой календарь ещё раз.</div>';}
 }
 
 // Прогресс сезона: продажи мёда берутся автоматически из журнала продаж.
@@ -3930,7 +3984,8 @@ function clearAll(){
 }
 
 document.getElementById('calendarMonth').value = String(new Date().getMonth()+1);
-load().then(function(){showTab('home');renderHives();renderBackupDate();renderSeasonTotals();});
+calendarYear=new Date().getFullYear();calendarSelectedDate=todayISO();renderCalendar();
+load().then(function(){renderCalendar();showTab('home');renderHives();renderBackupDate();renderSeasonTotals();});
 renderPrevImport();renderStorageInfo();syncHandleHash();renderSyncInputs();
 if('serviceWorker' in navigator && location.protocol!=='file:'){
  window.addEventListener('load',function(){
