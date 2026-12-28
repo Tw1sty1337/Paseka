@@ -1360,6 +1360,12 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .inspection-note{margin:10px 0 0;color:#c7af80;font-size:11px;line-height:1.5}.premium-shortcuts{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:420px){.calendar-board{padding:10px}.calendar-toolbar{gap:6px}.calendar-title-wrap h3{font-size:16px}.calendar-nav{min-width:32px;height:34px}.calendar-today{height:34px;padding:0 8px;font-size:10px}.calendar-weekdays,.calendar-days{gap:3px}.cal-day{min-height:39px;border-radius:8px;font-size:12px}.premium-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 
+
+/* Calendar events open the original journal record without duplicating data. */
+#page-calendar .cal-event-open{flex:0 0 auto;align-self:center;margin-left:8px;padding:7px 9px;border:1px solid #9a681f;border-radius:9px;background:#38260f;color:#ffe3a0;font:750 10px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#page-calendar .cal-event-open:hover{background:#52330e;color:#fff0bf}
+#page-calendar .cal-event-open:focus-visible{outline:2px solid #ffd45a;outline-offset:2px}
+@media(max-width:380px){#page-calendar .cal-event{gap:7px}#page-calendar .cal-event-open{padding:6px 7px;font-size:9px;margin-left:3px}}
 </style>
 </head>
 <body>
@@ -3887,9 +3893,9 @@ function calPad(n){return n<10?'0'+n:String(n);}
 function calendarDateKey(year,month,day){return year+'-'+calPad(month)+'-'+calPad(day);}
 function calendarEventsFor(date){
  var events=[],hiveNames={};(data.hives||[]).forEach(function(h){hiveNames[h.id]=h.name;});
- (data.tasks||[]).forEach(function(t){if(t.due===date)events.push({type:'task',title:t.text||'Задача',meta:t.done?'Выполнено':'Запланировано',done:!!t.done});});
- (data.inspections||[]).forEach(function(i){if(i.date===date)events.push({type:'inspection',title:'Осмотр · '+(hiveNames[i.hiveId]||'Улей'),meta:'Запись в журнале осмотров'});});
- (data.treatments||[]).forEach(function(t){if(t.date===date)events.push({type:'treatment',title:'Обработка · '+(t.hiveId==='all'?'Все ульи':(hiveNames[t.hiveId]||'Улей')),meta:t.drug||'Запись в журнале обработок'});});
+ (data.tasks||[]).forEach(function(t){if(t.due===date)events.push({type:'task',id:t.id,title:t.text||'Задача',meta:t.done?'Выполнено':'Запланировано',done:!!t.done});});
+ (data.inspections||[]).forEach(function(i){if(i.date===date)events.push({type:'inspection',id:i.id,title:'Осмотр · '+(hiveNames[i.hiveId]||'Улей'),meta:'Запись в журнале осмотров'});});
+ (data.treatments||[]).forEach(function(t){if(t.date===date)events.push({type:'treatment',id:t.id,title:'Обработка · '+(t.hiveId==='all'?'Все ульи':(hiveNames[t.hiveId]||'Улей')),meta:t.drug||'Запись в журнале обработок'});});
  return events;
 }
 function renderCalendarGrid(){
@@ -3908,8 +3914,14 @@ function renderCalendarDay(){
  var title=document.getElementById('calendarDayTitle'),list=document.getElementById('calendarDayEvents');if(!title||!list||!calendarSelectedDate)return;
  var dt=new Date(calendarSelectedDate+'T12:00:00');title.textContent=dt.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
  var events=calendarEventsFor(calendarSelectedDate);if(!events.length){list.innerHTML='<div class="calendar-empty">На этот день пока нет записей. Добавь задачу — она появится здесь.</div>';return;}
- list.innerHTML=events.map(function(e){var icon=e.type==='task'?'✓':(e.type==='inspection'?'⌕':'✚'),kind=e.type==='task'?'ЗАДАЧА':(e.type==='inspection'?'ОСМОТР':'ОБРАБОТКА');
-  return '<article class="cal-event'+(e.done?' done':'')+'"><span class="cal-event-icon">'+icon+'</span><span class="cal-event-copy"><small>'+kind+'</small><b>'+esc(e.title)+'</b><span>'+esc(e.meta)+'</span></span></article>';}).join('');
+ list.innerHTML=events.map(function(e){var icon=e.type==='task'?'✓':(e.type==='inspection'?'⌕':'✚'),kind=e.type==='task'?'ЗАДАЧА':(e.type==='inspection'?'ОСМОТР':'ОБРАБОТКА'),label=e.type==='task'?'Открыть задачу':(e.type==='inspection'?'Открыть осмотр':'Открыть обработку');
+  return '<article class="cal-event'+(e.done?' done':'')+'"><span class="cal-event-icon">'+icon+'</span><span class="cal-event-copy"><small>'+kind+'</small><b>'+esc(e.title)+'</b><span>'+esc(e.meta)+'</span></span><button type="button" class="cal-event-open" onclick="openCalendarEvent(\''+e.type+'\',\''+(e.id||'')+'\')" aria-label="'+label+'">Открыть</button></article>';}).join('');
+}
+function openCalendarEvent(type,id){
+ if(!id){toast('Не удалось определить запись');return;}
+ if(type==='task'){showTab('tasks');openTaskModal(id);return;}
+ if(type==='inspection'){showTab('inspections');openInspectionModal(id);return;}
+ if(type==='treatment'){showTab('treatments');openTreatmentModal(id);}
 }
 function selectCalendarDate(date){calendarSelectedDate=date;renderCalendarGrid();}
 function shiftCalendarMonth(delta){var input=document.getElementById('calendarMonth'),m=Number(input&&input.value)||new Date().getMonth()+1,next=new Date(calendarYear,m-1+delta,1);calendarYear=next.getFullYear();if(input)input.value=String(next.getMonth()+1);calendarSelectedDate=calendarDateKey(calendarYear,next.getMonth()+1,1);renderCalendar();}
