@@ -1395,6 +1395,10 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 #page-fin .finance-bar-track i.expense{background:linear-gradient(180deg,#ffad68,#b94e24)!important}
 #page-fin .finance-bar-col small{font-size:9px;color:#d4bd91!important;margin-top:2px}
 @media(max-width:380px){#page-compare .chart-box{padding:8px 5px 6px!important}#page-compare #cmpChart{height:260px}#page-fin .finance-bars{gap:2px}#page-fin .finance-bar-pair{gap:2px}#page-fin .finance-bar-values{font-size:6px}}
+
+/* Data recovery warning: visibly distinct without altering existing layouts. */
+#corruptRecoveryBlock .warn{background:linear-gradient(145deg,#3a230e,#21150b)!important;border:1px solid #b87920!important;border-left:4px solid #ffc629!important;color:#ffe5ad!important}
+#corruptRecoveryBlock .warn b{display:block;color:#ffd45a!important;margin-bottom:3px}
 </style>
 </head>
 <body>
@@ -1765,6 +1769,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <button class="btn danger" onclick="clearAll()" style="width:100%;margin-top:8px">⚠ Очистить всё</button>
 </div>
 <div id="backupDate"></div>
+<div id="corruptRecoveryBlock"></div>
 <div id="prevImportBlock"></div>
 <div id="storageInfo"></div>
 <div id="syncBlock">
@@ -1791,6 +1796,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 
 <script>
 var data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],seeded:false};
+var loadBlocked=false;var loadBlockReason='';var recoveryImportWrite=false;
 var savedChecked=[];var cmpType='line';var cmpMetric='honey';var editingInspectionId=null;var editingSaleId=null;
 var editingExpenseId=null;var editingTreatmentId=null;var editingTaskId=null;var editingWinterId=null;
 var archiveOpen=false;var INSPECT_DAYS=10;var WEIGH_DAYS=5;
@@ -1968,43 +1974,57 @@ function normalize(){
 
 function load(){
  return new Promise(function(resolve){
-  function done(){resolve();setTimeout(function(){try{syncAuto();}catch(e){}},0);}
-  try{var r=localStorage.getItem('paseka5');if(r)data=JSON.parse(r);}catch(e){}
+  function done(){
+   resolve();
+   if(!loadBlocked)setTimeout(function(){try{syncAuto();}catch(e){}},0);
+  }
+  var raw=null,readOk=true;
+  try{raw=localStorage.getItem('paseka5');}
+  catch(readError){readOk=false;loadBlocked=true;loadBlockReason='unavailable';}
+  if(readOk&&raw!==null){
+   try{
+    var parsed=JSON.parse(raw);
+    if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!Array.isArray(parsed.hives)||!Array.isArray(parsed.inspections))throw new Error('bad-format');
+    data=parsed;
+   }catch(parseError){
+    loadBlocked=true;loadBlockReason='corrupt';
+    try{if(!localStorage.getItem('paseka5_corrupt_backup'))localStorage.setItem('paseka5_corrupt_backup',raw);}catch(copyError){}
+    data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],seeded:true};
+   }
+  }else if(!readOk){
+   data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],seeded:true};
+  }
   normalize();
-  if(data.seeded!==true && data.hives.length===0){
-   // Чистый первый запуск: не добавляем вымышленные ульи и операции.
+  if(!loadBlocked&&data.seeded!==true&&data.hives.length===0){
    data.seeded=true;
    save();
   }
   data.inspections.forEach(function(i){if(i.photoCount===undefined)i.photoCount=0;if(i.weightKg===undefined)i.weightKg=null;});
-  if(idbSupport){
+  if(idbSupport&&!loadBlocked){
    idbOpen().then(function(db){
     if(!db){done();return;}
     var toMigrate=[];
-    data.inspections.forEach(function(ins){
-     if(Array.isArray(ins.photos)&&ins.photos.length){toMigrate.push(ins);}
-    });
+    data.inspections.forEach(function(ins){if(Array.isArray(ins.photos)&&ins.photos.length)toMigrate.push(ins);});
     var mig=toMigrate.map(function(ins){
-     return idbSetPhotos(ins.id,ins.photos).then(function(){
-      ins.photoCount=ins.photos.length;
-     });
+     return idbSetPhotos(ins.id,ins.photos).then(function(){ins.photoCount=ins.photos.length;});
     });
     Promise.all(mig).then(function(){
      toMigrate.forEach(function(ins){delete ins.photos;});
-     save();
+     if(toMigrate.length)save();
      done();
     }).catch(function(){
      toast('Не удалось перенести фото, попробуйте ещё раз');
      done();
     });
    }).catch(function(){done();});
-  } else {
+  }else{
    done();
   }
  });
 }
 
 function save(){
+ if(loadBlocked&&!recoveryImportWrite){toast('Сохранённая база не читается. Сначала восстановите данные из JSON-бэкапа');return false;}
  if(!syncApplying)data.updatedAt=new Date().toISOString();
  var ok=false;
  try{
@@ -2119,7 +2139,7 @@ function showTab(tab){
  document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
  document.querySelectorAll('.workspace-subnav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===tab);});
  if(tab==='home')renderDashboard();if(tab==='work')renderWorkHub();if(tab==='hives')renderHives();if(tab==='dream')renderDream();
- if(tab==='data'){renderBackupDate();renderPrevImport();renderStorageInfo();renderSyncStatus();}
+ if(tab==='data'){renderBackupDate();renderCorruptRecovery();renderPrevImport();renderStorageInfo();renderSyncStatus();}
  if(tab==='inspections')renderInspections();if(tab==='treatments')renderTreatments();if(tab==='compare'){initCompareDates();renderCompare();}
  if(tab==='calendar')renderCalendar();if(tab==='tasks')renderTasks();if(tab==='season'){renderWinters();renderSeasonTotals();}
  if(tab==='fin'){renderFin();renderFinanceVisual();}if(tab==='sales')renderSales();if(tab==='clients')renderClients();if(tab==='expenses')renderExpenses();
@@ -3472,13 +3492,21 @@ function saveSeasonGoal(){
 }
 
 async function buildBackupBlob(){
+ if(loadBlocked)throw new Error('recovery-required');
  var exportData=JSON.parse(JSON.stringify(data));
+ if(idbSupport&&!idbDb)await idbOpen();
+ var hasMissingPhotoStore=exportData.inspections.some(function(ins){return ins&&Number(ins.photoCount)>0&&!(Array.isArray(ins.photos)&&ins.photos.length);});
+ if(hasMissingPhotoStore&&!idbDb)throw new Error('photo-storage-unavailable');
  for(var k=0;k<exportData.inspections.length;k++){
   var ins=exportData.inspections[k];
-  ins.photos=await idbGetPhotos(ins.id);
+  if(Array.isArray(ins.photos)&&ins.photos.length)continue;
+  var photos=await idbGetPhotos(ins.id);
+  if(Number(ins.photoCount)>0&&!photos.length)throw new Error('photo-record-missing');
+  ins.photos=photos;
  }
  return new Blob([JSON.stringify(exportData,null,2)],{type:'application/json'});
 }
+
 async function exportJSON(){
  try{
   var blob=await buildBackupBlob();
@@ -3489,7 +3517,12 @@ async function exportJSON(){
   localStorage.setItem('paseka5_backup',new Date().toISOString());
   renderBackupDate();renderBackupBanner();
   toast('Бэкап готов');
- }catch(e){toast('Не удалось создать бэкап. Данные не изменены');}
+ }catch(e){
+  if(loadBlocked)toast('Сначала восстановите данные из резервной копии');
+  else if(e&&e.message==='photo-storage-unavailable')toast('Фото недоступны. Бэкап не создан, чтобы не потерять снимки');
+  else if(e&&e.message==='photo-record-missing')toast('Не удалось прочитать одно или несколько фото. Бэкап не создан');
+  else toast('Не удалось создать бэкап. Данные не изменены');
+ }
 }
 async function shareBackup(){
  if(!navigator.share){exportJSON();return;}
@@ -3510,8 +3543,34 @@ async function shareBackup(){
  renderBackupDate();renderBackupBanner();
  toast('Бэкап готов');
 }
+function getCorruptBackupRaw(){
+ var raw=lsGet('paseka5_corrupt_backup');
+ if(!raw&&loadBlockReason==='corrupt')raw=lsGet('paseka5');
+ return raw;
+}
+function renderCorruptRecovery(){
+ var el=document.getElementById('corruptRecoveryBlock');if(!el)return;
+ var raw=getCorruptBackupRaw();
+ if(loadBlocked){
+  var message=loadBlockReason==='corrupt'
+   ?'Не удалось прочитать сохранённую базу. Исходный файл сохранён отдельно; автосохранение и синхронизация остановлены, чтобы не затереть данные.'
+   :'Браузер не смог прочитать локальное хранилище. Запись и синхронизация приостановлены до восстановления доступа.';
+  el.innerHTML='<div class="warn" style="margin-top:12px;line-height:1.55"><b>⚠ Защита данных включена</b><div>'+esc(message)+'</div>'+(raw?'<button class="btn small primary" style="margin-top:9px" onclick="downloadCorruptBackup()">Скачать исходные данные</button>':'')+'</div>';
+ }else if(raw){
+  el.innerHTML='<div class="warn" style="margin-top:12px;line-height:1.55"><b>Сохранена копия предыдущего повреждённого файла.</b><div>Хранится отдельно от рабочей базы как дополнительная страховка.</div><button class="btn small" style="margin-top:9px" onclick="downloadCorruptBackup()">Скачать исходные данные</button></div>';
+ }else el.innerHTML='';
+}
+function downloadCorruptBackup(){
+ var raw=getCorruptBackupRaw();if(!raw){toast('Исходная копия не найдена');return;}
+ try{
+  var blob=new Blob([raw],{type:'application/octet-stream'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='paseka-original-data-'+localISO(new Date())+'.txt';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  toast('Исходные данные скачаны. Сохрани файл отдельно');
+ }catch(e){toast('Не удалось скачать исходные данные');}
+}
 function renderBackupDate(){
- var iso=localStorage.getItem('paseka5_backup');
+ var iso=lsGet('paseka5_backup');
  var el=document.getElementById('backupDate');
  if(!el)return;
  if(!iso){el.textContent='Экспорт ещё не делали';return;}
@@ -3784,6 +3843,7 @@ function syncRun(manual){
  });
 }
 function syncNow(manual){
+ if(loadBlocked){if(manual)renderSyncStatus('Синхронизация приостановлена: сначала восстановите локальные данные из JSON-бэкапа.','err');return Promise.resolve(false);}
  if(syncPromise)return syncPromise;
  if(!syncToken()){
   if(manual)renderSyncStatus('Укажите токен и нажмите «Сохранить токен»');
@@ -3860,7 +3920,7 @@ var f=input.files&&input.files[0];if(!f)return;
 if(!confirm('Импорт заменит все текущие данные. Продолжить?')){input.value='';return;}
 var reader=new FileReader();
 reader.onload=function(e){
- var previous=data;var oldPhotoRecords=[];var imp=null;
+ var previous=data;var wasLoadBlocked=loadBlocked;var oldPhotoRecords=[];var imp=null;
  try{
   imp=JSON.parse(e.target.result);
   if(!imp||!Array.isArray(imp.hives)||!Array.isArray(imp.inspections))throw new Error('bad-format');
@@ -3869,15 +3929,19 @@ reader.onload=function(e){
  }catch(err){toast('Файл резервной копии повреждён или имеет неверный формат');input.value='';return;}
  var photoIns=imp.inspections.filter(function(ins){return ins&&ins.id&&Array.isArray(ins.photos)&&ins.photos.length;});
  function commitImport(){
-  try{localStorage.setItem('paseka5_prev',JSON.stringify(previous));}
-  catch(err){restorePhotosAndAbort();toast('Не удалось создать копию текущих данных. Импорт отменён');input.value='';return;}
+  if(!wasLoadBlocked){try{localStorage.setItem('paseka5_prev',JSON.stringify(previous));}
+  catch(err){restorePhotosAndAbort();toast('Не удалось создать копию текущих данных. Импорт отменён');input.value='';return;}}
   data=imp;normalize();
   (data.inspections||[]).forEach(function(ins){if(ins.photoCount===undefined)ins.photoCount=0;});
   photoIns.forEach(function(ins){ins.photoCount=ins.photos.length;delete ins.photos;});
   updateLastInspections();
-  if(!save()){restorePhotosAndAbort();toast('Не удалось сохранить импорт. Старые данные восстановлены');return;}
+  recoveryImportWrite=wasLoadBlocked;
+  var importSaved=save();
+  recoveryImportWrite=false;
+  if(!importSaved){restorePhotosAndAbort();toast('Не удалось сохранить импорт. Старые данные восстановлены');return;}
+  if(wasLoadBlocked){loadBlocked=false;loadBlockReason='';}
   if(idbDb){var keepPhotoIds=new Set(photoIns.map(function(ins){return ins.id;}));idbPrunePhotoRecords(keepPhotoIds).catch(function(){});}
-  closeModal();renderHives();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
+  closeModal();renderHives();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderCorruptRecovery();renderPrevImport();renderStorageInfo();
   toast('Импорт OK');input.value='';
  }
  function restorePhotosAndAbort(){
@@ -4066,6 +4130,7 @@ function renderDream(){
 }
 
 function clearAll(){
+ if(loadBlocked){toast('Очистка недоступна до восстановления данных');return;}
  if(!confirm('Очистить ВСЕ данные?'))return;
  var previous=data;
  data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],seeded:true};
@@ -4085,7 +4150,7 @@ function clearAll(){
 
 document.getElementById('calendarMonth').value = String(new Date().getMonth()+1);
 calendarYear=new Date().getFullYear();calendarSelectedDate=todayISO();renderCalendar();
-load().then(function(){renderCalendar();showTab('home');renderHives();renderBackupDate();renderSeasonTotals();});
+load().then(function(){renderCorruptRecovery();renderCalendar();showTab(loadBlocked?'data':'home');renderHives();renderBackupDate();renderSeasonTotals();renderCorruptRecovery();});
 renderPrevImport();renderStorageInfo();syncHandleHash();renderSyncInputs();
 if('serviceWorker' in navigator && location.protocol!=='file:'){
  window.addEventListener('load',function(){
