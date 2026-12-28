@@ -2709,7 +2709,7 @@ function updateCompareResults(){
 }
 function drawChart(hives,df,dt){
  var cv=document.getElementById('cmpChart');if(!cv)return;
- var rect=cv.getBoundingClientRect(),w=Math.max(260,Math.round(rect.width||cv.parentElement&&cv.parentElement.clientWidth||320)),h=280,dpr=Math.min(window.devicePixelRatio||1,2);
+ var rect=cv.getBoundingClientRect(),w=Math.max(260,Math.round(rect.width||cv.parentElement&&cv.parentElement.clientWidth||320)),h=Math.max(240,Math.round(rect.height||280)),dpr=Math.min(window.devicePixelRatio||1,2);
  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
  var c=cv.getContext('2d');if(!c)return;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
  var colors=['#f6bd45','#ee8b20','#e46b3a','#d65a73','#a98ae8','#73a6d8','#d9a441','#f08d55'];
