@@ -3565,7 +3565,7 @@ function openInventoryItemForm(id){
  document.getElementById('inventoryItemMin').value=item?Number(item.minStock)||0:0;
  document.getElementById('inventoryItemLocation').value=item?item.location||'':'';
  document.getElementById('inventoryItemNotes').value=item?item.notes||'':'';
- document.getElementById('inventoryItemForm').style.display='grid';document.getElementById('inventoryMoveForm').style.display='none';document.getElementById('inventoryItemName').focus();
+ document.getElementById('inventoryItemForm').style.display='grid';document.getElementById('inventoryMoveForm').style.display='none';
 }
 function closeInventoryItemForm(){var form=document.getElementById('inventoryItemForm');if(form)form.style.display='none';editingInventoryItemId=null;}
 function saveInventoryItem(){
@@ -3970,7 +3970,7 @@ async function undoImport(){
   try{localStorage.removeItem('paseka5_prev');}catch(e){}
   if(hasSnapshot){try{await idbDeletePhotos(PHOTO_SNAPSHOT_ID);}catch(e){}}
   closeModal();
-  renderHives();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
+  renderHives();renderInventory();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
   toast(hasSnapshot?'Данные и фотографии восстановлены':'Данные восстановлены');
  }catch(e){
   data=currentData;
@@ -4100,7 +4100,7 @@ function syncHandleHash(){
 }
 function syncRenderAll(){
  closeModal();
- renderHives();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
+ renderHives();renderInventory();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
 }
 function syncAsk(title,text,buttons){
  return new Promise(function(resolve){
@@ -4294,7 +4294,7 @@ reader.onload=function(e){
   if(!importSaved){restorePhotosAndAbort();toast('Не удалось сохранить импорт. Старые данные восстановлены');return;}
   if(wasLoadBlocked){loadBlocked=false;loadBlockReason='';}
   if(idbDb){var keepPhotoIds=new Set(photoIns.map(function(ins){return ins.id;}));idbPrunePhotoRecords(keepPhotoIds).catch(function(){});}
-  closeModal();renderHives();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderCorruptRecovery();renderPrevImport();renderStorageInfo();
+  closeModal();renderHives();renderInventory();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderCorruptRecovery();renderPrevImport();renderStorageInfo();
   toast('Импорт OK');input.value='';
  }
  function restorePhotosAndAbort(){
