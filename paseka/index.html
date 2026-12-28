@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1c150b">
 <meta name="description" content="Локальный учёт ульев, осмотров, продаж и календарь сезона. Данные остаются на устройстве.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1468,6 +1468,13 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .inventory-move-tag.in{background:#3c2b10;color:#ffdc85;border:1px solid #8c641e}
 .inventory-move-tag.out{background:#46200e;color:#ffb174;border:1px solid #9d4e1b}
 @media(max-width:620px){.inventory-toolbar>.btn{flex:1 1 calc(50% - 6px);font-size:12px;padding:10px 8px}.inventory-archived-toggle{margin-left:0;width:100%}.inventory-item{display:grid}.inventory-item-actions{max-width:none;justify-content:stretch}.inventory-item-actions .btn{flex:1}.inventory-section-head{align-items:flex-end}}
+
+
+/* Final mobile and keyboard accessibility pass */
+.inventory-form{max-height:calc(var(--app-visual-height,100dvh) - 24px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.inventory-form-actions{position:sticky;bottom:-1px;z-index:2;padding:10px 0 2px;background:linear-gradient(180deg,rgba(23,17,9,.92),#171109 40%)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #ffd15a;outline-offset:2px}
+@media(max-width:560px){.inventory-form{padding:12px}.inventory-form-actions .btn{flex:1;min-height:42px}}
 
 </style>
 </head>
