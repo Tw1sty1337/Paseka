@@ -2122,6 +2122,7 @@ function getFamilyAlerts(){
  return alerts;
 }
 function startHiveInspection(hiveId){
+ showTab('inspections');
  openInspectionModal();
  var form=document.getElementById('insForm');
  if(form&&form.style.display!=='none')selectQuickHive(hiveId);
@@ -2533,7 +2534,7 @@ function openHiveHistory(id){
   +'<div class="hist-head"><span class="hive-name" style="font-size:18px">'+esc(h.name)+'</span>'+badges+'</div>'
   +'<div class="hist-meta">'+(meta.length?meta.join(' · '):'Место и тип не указаны')+'</div>'
   +'<div class="hist-passport"><b>🐝 Паспорт матки</b><br>'+(pp.length?pp.join(' · '):'не заполнен')+'</div>'
-  +'<div class="hist-sum">Осмотров: '+insList.length+' · Обработок: '+trList.length+(wList.length?' · Взвешиваний: '+wList.length:'')+' · Замен матки: '+qHistory.length+' · Откачано: '+extracted.toFixed(1).replace('.',',')+' кг</div>'
+  +'<div class="hist-sum">Осмотров: '+insList.length+' · Обработок: '+trList.length+(wList.length?' · Взвешиваний: '+wList.length:'')+' · Замен матки: '+(qHistory.length+(h.queenReplaced&&!qHistory.some(function(q){return q&&q.date===h.queenReplaced;})?1:0))+' · Откачано: '+extracted.toFixed(1).replace('.',',')+' кг</div>'
   +strengthHtml
   +'<div class="timeline">'+timelineHtml+'</div>'
   +'<div class="tl-actions"><button class="btn" onclick="openHiveInspections(\''+id+'\')">Все осмотры по улью</button><button class="btn primary" onclick="closeModal()">Закрыть</button></div>'
