@@ -1429,6 +1429,44 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 .family-trend-delta{font-size:11px;color:#e4c98e;margin-top:9px}
 @media(max-width:560px){.family-alert-item{display:grid}.family-alert-actions{width:100%}.family-alert-actions .btn{flex:1}.family-trend-row{grid-template-columns:54px minmax(0,1fr)}.family-trend-metrics>div{grid-template-columns:88px minmax(0,1fr)}}
 
+
+/* Apiary inventory / stock */
+.inventory-intro{font-size:12.5px;color:#c7a86a;line-height:1.55;margin:-4px 0 14px}
+.inventory-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0 14px}
+.inventory-archived-toggle{display:inline-flex;align-items:center;gap:7px;margin-left:auto;color:#d6bc86;font-size:12px}
+.inventory-archived-toggle input{accent-color:#ffc629}
+.inventory-form{margin:12px 0 18px;background:linear-gradient(145deg,#21180e,#171109)!important;border-color:#79521d!important}
+.inventory-form-title{grid-column:1/-1;display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;color:#ffd36b}
+.inventory-form-actions{grid-column:1/-1;display:flex!important;flex-direction:row!important;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.inventory-stock-hint{grid-column:1/-1;color:#e8ca87;font-size:12px;background:#1c150b;border:1px solid #5b421e;border-radius:10px;padding:9px}
+.inventory-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 9px}
+.inventory-section-head h3{margin:0;color:#ffd36b;font-size:15px}
+.inventory-section-head span{font-size:11px;color:#b69a67}
+.inventory-low-head{font-size:12px;color:#ffb15a;font-weight:800;margin:0 0 8px}
+.inventory-low-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#261608;border:1px solid #9b521b;border-left:4px solid #f09a28;border-radius:11px;margin-bottom:7px}
+.inventory-low-item span{display:grid;gap:3px;min-width:0}
+.inventory-low-item b{font-size:12px;color:#ffd36b}
+.inventory-low-item small{font-size:11px;color:#e9c98a;line-height:1.4}
+.inventory-ok{font-size:12px;color:#c6aa72;border:1px solid #60451f;background:#171109;border-radius:10px;padding:11px}
+.inventory-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border-radius:14px;border:1px solid #69491d;background:linear-gradient(145deg,#21180e,#181109);margin-bottom:9px}
+.inventory-item.low{border-color:#a75b20;box-shadow:inset 3px 0 #e88a26}
+.inventory-item-main{min-width:0;flex:1}
+.inventory-item-title{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inventory-item-title b{font-size:14px;color:#ffda7a}
+.inventory-item-title span{font-size:10px;color:#c8a96b;border:1px solid #67491e;border-radius:999px;padding:2px 7px}
+.inventory-stock{display:flex;align-items:baseline;gap:7px;margin:7px 0 3px}
+.inventory-stock strong{font-size:23px;color:#ffe29a;font-variant-numeric:tabular-nums}
+.inventory-stock small{font-size:11px;color:#c6aa72}
+.inventory-item-meta{font-size:11px;line-height:1.5;color:#bca16e;overflow-wrap:anywhere}
+.inventory-item-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:250px}
+.inventory-item-actions .btn{font-size:11px;padding:8px 9px}
+.inventory-empty{padding:18px;border:1px dashed #765421;border-radius:12px;color:#c6aa72;background:#171109;font-size:12px;line-height:1.5}
+.inventory-table{min-width:700px}
+.inventory-move-tag{display:inline-flex;padding:3px 7px;border-radius:99px;font-size:10px;font-weight:800}
+.inventory-move-tag.in{background:#3c2b10;color:#ffdc85;border:1px solid #8c641e}
+.inventory-move-tag.out{background:#46200e;color:#ffb174;border:1px solid #9d4e1b}
+@media(max-width:620px){.inventory-toolbar>.btn{flex:1 1 calc(50% - 6px);font-size:12px;padding:10px 8px}.inventory-archived-toggle{margin-left:0;width:100%}.inventory-item{display:grid}.inventory-item-actions{max-width:none;justify-content:stretch}.inventory-item-actions .btn{flex:1}.inventory-section-head{align-items:flex-end}}
+
 </style>
 </head>
 <body>
@@ -1489,6 +1527,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
  <div class="work-shortcuts">
   <button onclick="showTab('inspections')"><span>⌕</span><b>Осмотры</b><small>Журнал семей</small></button>
   <button onclick="showTab('treatments')"><span>✚</span><b>Обработки</b><small>Здоровье пчёл</small></button>
+  <button onclick="showTab('inventory')"><span>🧰</span><b>Запасы</b><small>Материалы пасеки</small></button>
   <button onclick="showTab('tasks')"><span>✓</span><b>Задачи</b><small>Список дел</small></button>
   <button onclick="showTab('season')"><span>❄</span><b>Зимовка</b><small>Итоги сезона</small></button>
  </div>
@@ -1507,6 +1546,41 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <button class="btn primary" onclick="openHiveModal()">+ Добавить улей</button>
 <div id="hivesGrid" style="margin-top:12px"></div>
 <div id="archiveWrap"></div>
+</section>
+
+<section id="page-inventory" class="tab">
+<h2 class="page-title">Запасы и инвентарь</h2>
+<div class="inventory-intro">Остатки материалов и расходников в одном месте. Приход и расход записываются отдельно — история не теряется.</div>
+<div id="inventorySummary" class="summary"></div><div id="inventoryAlerts"></div>
+<div class="inventory-toolbar">
+ <button class="btn primary" onclick="openInventoryItemForm()">＋ Новый материал</button>
+ <button class="btn" onclick="openInventoryMoveForm()">↕ Зафиксировать движение</button>
+ <label class="inventory-archived-toggle"><input type="checkbox" id="inventoryShowArchived" onchange="renderInventory()"> Показывать архив</label>
+</div>
+<div id="inventoryItemForm" class="form inventory-form" style="display:none">
+ <div class="inventory-form-title"><b id="inventoryItemFormTitle">Новый материал</b><button type="button" class="btn small" onclick="closeInventoryItemForm()">Закрыть</button></div>
+ <div><label>Название</label><input id="inventoryItemName" type="text" maxlength="80" placeholder="Например, рамки Дадан"></div>
+ <div><label>Категория</label><select id="inventoryItemCategory"><option>Рамки и вощина</option><option>Корм</option><option>Препараты</option><option>Защита и утепление</option><option>Инструменты</option><option>Тара и упаковка</option><option>Прочее</option></select></div>
+ <div><label>Единица учёта</label><select id="inventoryItemUnit"><option>шт.</option><option>кг</option><option>г</option><option>л</option><option>м</option><option>упак.</option><option>рулон</option></select></div>
+ <div><label>Начальный остаток</label><input id="inventoryItemInitial" type="number" min="0" step="0.001" value="0"></div>
+ <div><label>Минимальный остаток</label><input id="inventoryItemMin" type="number" min="0" step="0.001" value="0"></div>
+ <div><label>Где хранится</label><input id="inventoryItemLocation" type="text" maxlength="80" placeholder="Например, сарай, стеллаж 2"></div>
+ <div style="grid-column:1/-1"><label>Заметка</label><textarea id="inventoryItemNotes" rows="2" maxlength="500" placeholder="Необязательно"></textarea></div>
+ <div class="inventory-form-actions"><button type="button" class="btn" onclick="closeInventoryItemForm()">Отмена</button><button type="button" class="btn primary" onclick="saveInventoryItem()">Сохранить материал</button></div>
+</div>
+<div id="inventoryMoveForm" class="form inventory-form" style="display:none">
+ <div class="inventory-form-title"><b id="inventoryMoveFormTitle">Движение материала</b><button type="button" class="btn small" onclick="closeInventoryMoveForm()">Закрыть</button></div>
+ <div><label>Материал</label><select id="inventoryMoveItem"></select></div>
+ <div><label>Операция</label><select id="inventoryMoveKind"><option value="in">Приход</option><option value="out">Расход</option></select></div>
+ <div><label>Количество</label><input id="inventoryMoveQty" type="number" min="0.001" step="0.001" value="1"></div>
+ <div><label>Дата</label><input id="inventoryMoveDate" type="date"></div>
+ <div><label>Причина / назначение</label><input id="inventoryMoveReason" type="text" maxlength="100" placeholder="Покупка, установка в ульи…"></div>
+ <div style="grid-column:1/-1"><label>Заметка</label><textarea id="inventoryMoveNotes" rows="2" maxlength="500" placeholder="Необязательно"></textarea></div>
+ <div id="inventoryMoveStockHint" class="inventory-stock-hint"></div>
+ <div class="inventory-form-actions"><button type="button" class="btn" onclick="closeInventoryMoveForm()">Отмена</button><button type="button" class="btn primary" onclick="saveInventoryMove()">Сохранить движение</button></div>
+</div>
+<div class="inventory-section-head"><h3>Материалы на складе</h3><span id="inventoryItemCount"></span></div><div id="inventoryItems"></div>
+<div class="inventory-section-head"><h3>Последние движения</h3><span>История прихода и расхода</span></div><div id="inventoryMoves"></div>
 </section>
 
 <section id="page-inspections" class="tab">
@@ -1826,10 +1900,10 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 <div class="toast" id="toast"></div>
 
 <script>
-var data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],seeded:false};
+var data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],inventory:[],inventoryMoves:[],seeded:false};
 var loadBlocked=false;var loadBlockReason='';var recoveryImportWrite=false;
 var savedChecked=[];var cmpType='line';var cmpMetric='honey';var editingInspectionId=null;var editingSaleId=null;
-var editingExpenseId=null;var editingTreatmentId=null;var editingTaskId=null;var editingWinterId=null;
+var editingExpenseId=null;var editingTreatmentId=null;var editingTaskId=null;var editingWinterId=null;var editingInventoryItemId=null;var editingInventoryMoveId=null;
 var archiveOpen=false;var INSPECT_DAYS=10;var WEIGH_DAYS=5;
 var clientSheetId=null;
 var syncApplying=false;var syncPromise=null;var syncTimer=null;var syncAskOpen=null;
@@ -1949,7 +2023,7 @@ function esc(t){if(t==null)return '';return String(t).replace(/&/g,'&amp;').repl
 function fd(iso){if(!iso)return '—';return new Date(iso).toLocaleDateString('ru-RU');}
 function normalize(){
  if(!Array.isArray(data.hives))data.hives=[];
- ['inspections','sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut'].forEach(function(k){if(!Array.isArray(data[k]))data[k]=[];});
+ ['inspections','sales','expenses','treatments','tasks','winters','weighings','clients','honeyOut','inventory','inventoryMoves'].forEach(function(k){if(!Array.isArray(data[k]))data[k]=[];});
  if(typeof data.seeded!=='boolean')data.seeded=true;
  data.hives.forEach(function(h){
   if(h.queenYear===undefined||h.queenYear===null)h.queenYear='';
@@ -2001,6 +2075,20 @@ function normalize(){
  });
  if(!data.goal)data.goal={salesKg:25};
  data.tasks.forEach(function(t){if(typeof t.done!=='boolean')t.done=false;if(!t.due)t.due='';if(!t.text)t.text='';});
+ data.inventory.forEach(function(item){
+  if(!item.id)item.id='inv'+Math.random().toString(36).substr(2,9);
+  if(!item.name)item.name='';if(!item.category)item.category='Прочее';if(!item.unit)item.unit='шт.';
+  if(item.initialStock===undefined||item.initialStock===null)item.initialStock=0;else item.initialStock=Math.max(0,Number(item.initialStock)||0);
+  if(item.minStock===undefined||item.minStock===null)item.minStock=0;else item.minStock=Math.max(0,Number(item.minStock)||0);
+  if(item.location===undefined||item.location===null)item.location='';if(item.notes===undefined||item.notes===null)item.notes='';
+  if(item.archived===undefined)item.archived=false;else item.archived=!!item.archived;
+ });
+ data.inventoryMoves.forEach(function(move){
+  if(!move.id)move.id='im'+Math.random().toString(36).substr(2,9);if(!move.itemId)move.itemId='';if(!move.date)move.date='';
+  if(move.kind!=='out')move.kind='in';move.qty=Math.max(0,Number(move.qty)||0);
+  if(move.reason===undefined||move.reason===null)move.reason='';if(move.notes===undefined||move.notes===null)move.notes='';
+  if(!move.createdAt)move.createdAt=new Date().toISOString();
+ });
  if(!data.updatedAt)data.updatedAt=new Date().toISOString();
 }
 
@@ -2163,10 +2251,11 @@ function mountPremiumWorkspaces(){
  var side=document.createElement('aside');side.className='app-sidebar';side.setAttribute('aria-label','Навигация по разделам');
  var main=document.createElement('main');main.className='app-main';
  box.insertBefore(shell,nav);shell.appendChild(side);shell.appendChild(main);side.appendChild(nav);
- var ids=['home','hives','work','inspections','treatments','compare','calendar','tasks','season','fin','sales','clients','expenses','dream','data'];
+ var ids=['home','hives','inventory','work','inspections','treatments','compare','calendar','tasks','season','fin','sales','clients','expenses','dream','data'];
  var meta={
  work:['▦','ПЛАНИРОВАНИЕ','Работа на пасеке','Календарь и задачи — всё, что нужно запланировать.'],
  hives:['🏡','ПАСЕКА / УПРАВЛЕНИЕ','Состав пасеки','Все семьи, владельцы и состояние каждого улья.'],
+ inventory:['🧰','ПАСЕКА / УПРАВЛЕНИЕ','Запасы и инвентарь','Остатки, расход материалов и подготовка к сезону.'],
  inspections:['🔎','ПАСЕКА / НАБЛЮДЕНИЯ','История осмотров','Фиксируй состояние семей и отслеживай изменения со временем.'],
  treatments:['🛡️','ЗДОРОВЬЕ ПАСЕКИ','Профилактика и лечение','Журнал обработок и контроль результатов по каждому улью.'],
  compare:['📈','АНАЛИТИКА','Аналитика пасеки','Сравнивай семьи и следи за итогами сезона.'],
@@ -2183,12 +2272,12 @@ function mountPremiumWorkspaces(){
  var groups={
  work:['work','calendar','tasks','compare','season'],
  calendar:['work','calendar','tasks','compare','season'],tasks:['work','calendar','tasks','compare','season'],
- hives:['hives','inspections','treatments'],inspections:['hives','inspections','treatments'],treatments:['hives','inspections','treatments'],
+ hives:['hives','inventory','inspections','treatments'],inventory:['hives','inventory','inspections','treatments'],inspections:['hives','inventory','inspections','treatments'],treatments:['hives','inventory','inspections','treatments'],
  compare:['compare','season'],season:['compare','season'],
  fin:['fin','sales','expenses','clients'],sales:['fin','sales','expenses','clients'],expenses:['fin','sales','expenses','clients'],clients:['fin','sales','expenses','clients'],
  dream:['dream','hives','compare'],data:['data','dream']
  };
- var labels={home:'Главная',hives:'Ульи',work:'Работа',inspections:'Осмотры',treatments:'Обработки',compare:'Сравнение',calendar:'Календарь',tasks:'Задачи',season:'Итоги сезона',fin:'Финансы',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
+ var labels={home:'Главная',hives:'Ульи',inventory:'Запасы',work:'Работа',inspections:'Осмотры',treatments:'Обработки',compare:'Сравнение',calendar:'Календарь',tasks:'Задачи',season:'Итоги сезона',fin:'Финансы',sales:'Продажи',clients:'Покупатели',expenses:'Расходы',dream:'Мой путь',data:'Данные'};
  ids.forEach(function(id){
   var page=document.getElementById('page-'+id);if(!page)return;main.appendChild(page);
   if(id==='home')return;
@@ -2218,12 +2307,12 @@ function showTab(tab){
  var page=document.getElementById('page-'+tab);if(!page)return;
  document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('active');});page.classList.add('active');
  document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active');});
- var parentTab={calendar:'work',tasks:'work',inspections:'hives',treatments:'hives',season:'compare',sales:'fin',expenses:'fin',clients:'fin'};
+ var parentTab={calendar:'work',tasks:'work',inspections:'hives',treatments:'hives',inventory:'hives',season:'compare',sales:'fin',expenses:'fin',clients:'fin'};
  var navBtn=document.getElementById('nav-'+(parentTab[tab]||tab));if(navBtn)navBtn.classList.add('active');
- var dockTab=tab;if(['calendar','tasks','inspections','treatments','season','compare'].indexOf(tab)>=0)dockTab='work';if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';
+ var dockTab=tab;if(['calendar','tasks','inspections','treatments','season','compare'].indexOf(tab)>=0)dockTab='work';if(tab==='inventory')dockTab='hives';if(['sales','expenses','clients'].indexOf(tab)>=0)dockTab='fin';
  document.querySelectorAll('#premiumBottomNav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===dockTab);});
  document.querySelectorAll('.workspace-subnav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===tab);});
- if(tab==='home')renderDashboard();if(tab==='work')renderWorkHub();if(tab==='hives')renderHives();if(tab==='dream')renderDream();
+ if(tab==='home')renderDashboard();if(tab==='work')renderWorkHub();if(tab==='hives')renderHives();if(tab==='inventory')renderInventory();if(tab==='dream')renderDream();
  if(tab==='data'){renderBackupDate();renderCorruptRecovery();renderPrevImport();renderStorageInfo();renderSyncStatus();}
  if(tab==='inspections')renderInspections();if(tab==='treatments')renderTreatments();if(tab==='compare'){initCompareDates();renderCompare();}
  if(tab==='calendar')renderCalendar();if(tab==='tasks')renderTasks();if(tab==='season'){renderWinters();renderSeasonTotals();}
@@ -3457,6 +3546,108 @@ data.tasks.push({id:'t'+Math.random().toString(36).substr(2,9),text:text,due:cal
 if(!save())return;renderTasks();renderCalendarGrid();renderDashboard();toast('Задача добавлена: '+text.slice(0,30));
 }
 
+/* Inventory / stock management */
+function inventoryFindItem(id){return (data.inventory||[]).find(function(item){return item.id===id;})||null;}
+function inventoryStock(itemId,excludeMoveId){
+ var item=inventoryFindItem(itemId);if(!item)return 0;var stock=Number(item.initialStock)||0;
+ (data.inventoryMoves||[]).forEach(function(move){if(move.itemId!==itemId||move.id===excludeMoveId)return;var qty=Number(move.qty)||0;stock+=move.kind==='out'?-qty:qty;});
+ return Math.max(0,Math.round(stock*1000)/1000);
+}
+function inventoryQty(value){return Number(value||0).toLocaleString('ru-RU',{maximumFractionDigits:3});}
+function inventoryUnit(item){return item&&item.unit?item.unit:'шт.';}
+function openInventoryItemForm(id){
+ editingInventoryItemId=id||null;var item=id?inventoryFindItem(id):null;
+ document.getElementById('inventoryItemFormTitle').textContent=item?'Изменить материал':'Новый материал';
+ document.getElementById('inventoryItemName').value=item?item.name:'';
+ document.getElementById('inventoryItemCategory').value=item?item.category:'Рамки и вощина';
+ document.getElementById('inventoryItemUnit').value=item?item.unit:'шт.';
+ document.getElementById('inventoryItemInitial').value=item?Number(item.initialStock)||0:0;
+ document.getElementById('inventoryItemMin').value=item?Number(item.minStock)||0:0;
+ document.getElementById('inventoryItemLocation').value=item?item.location||'':'';
+ document.getElementById('inventoryItemNotes').value=item?item.notes||'':'';
+ document.getElementById('inventoryItemForm').style.display='grid';document.getElementById('inventoryMoveForm').style.display='none';document.getElementById('inventoryItemName').focus();
+}
+function closeInventoryItemForm(){var form=document.getElementById('inventoryItemForm');if(form)form.style.display='none';editingInventoryItemId=null;}
+function saveInventoryItem(){
+ var name=document.getElementById('inventoryItemName').value.trim(),initial=Number(document.getElementById('inventoryItemInitial').value),min=Number(document.getElementById('inventoryItemMin').value);
+ if(!name){toast('Укажи название материала');return;}if(!Number.isFinite(initial)||initial<0||!Number.isFinite(min)||min<0){toast('Количество должно быть не меньше нуля');return;}
+ var record={name:name,category:document.getElementById('inventoryItemCategory').value,unit:document.getElementById('inventoryItemUnit').value,initialStock:initial,minStock:min,location:document.getElementById('inventoryItemLocation').value.trim(),notes:document.getElementById('inventoryItemNotes').value.trim()};
+ if(editingInventoryItemId){var existing=inventoryFindItem(editingInventoryItemId);if(!existing)return;Object.assign(existing,record);}
+ else{record.id='inv'+Math.random().toString(36).substr(2,9);record.archived=false;record.createdAt=new Date().toISOString();data.inventory.push(record);}
+ if(!save())return;closeInventoryItemForm();renderInventory();toast('Материал сохранён');
+}
+function openInventoryMoveForm(itemId,moveId){
+ editingInventoryMoveId=moveId||null;var move=moveId?(data.inventoryMoves||[]).find(function(m){return m.id===moveId;}):null;var select=document.getElementById('inventoryMoveItem');
+ var allowed=(data.inventory||[]).filter(function(item){return item.archived!==true||item.id===(move&&move.itemId)||item.id===itemId;});
+ select.innerHTML=allowed.map(function(item){return '<option value="'+esc(item.id)+'">'+esc(item.name)+(item.archived?' (архив)':'')+'</option>';}).join('');
+ if(!allowed.length){toast('Сначала добавь материал');return;}
+ document.getElementById('inventoryMoveFormTitle').textContent=move?'Изменить движение':'Приход или расход';if(move)select.value=move.itemId;else if(itemId)select.value=itemId;
+ document.getElementById('inventoryMoveKind').value=move?move.kind:'in';document.getElementById('inventoryMoveQty').value=move?move.qty:1;
+ document.getElementById('inventoryMoveDate').value=move?move.date:todayISO();document.getElementById('inventoryMoveReason').value=move?move.reason||'':'';
+ document.getElementById('inventoryMoveNotes').value=move?move.notes||'':'';document.getElementById('inventoryMoveForm').style.display='grid';document.getElementById('inventoryItemForm').style.display='none';updateInventoryMoveHint();
+}
+function closeInventoryMoveForm(){var form=document.getElementById('inventoryMoveForm');if(form)form.style.display='none';editingInventoryMoveId=null;}
+function updateInventoryMoveHint(){
+ var select=document.getElementById('inventoryMoveItem'),hint=document.getElementById('inventoryMoveStockHint');if(!select||!hint)return;var item=inventoryFindItem(select.value),stock=item?inventoryStock(item.id,editingInventoryMoveId):0;
+ hint.textContent=item?'Доступно сейчас: '+inventoryQty(stock)+' '+inventoryUnit(item):'Выбери материал';
+}
+function saveInventoryMove(){
+ var itemId=document.getElementById('inventoryMoveItem').value,item=inventoryFindItem(itemId),kind=document.getElementById('inventoryMoveKind').value,qty=Number(document.getElementById('inventoryMoveQty').value),date=document.getElementById('inventoryMoveDate').value;
+ if(!item){toast('Материал не найден');return;}if(!Number.isFinite(qty)||qty<=0){toast('Укажи количество больше нуля');return;}if(!date){toast('Укажи дату движения');return;}
+ var available=inventoryStock(itemId,editingInventoryMoveId);if(kind==='out'&&qty>available+0.000001){toast('Недостаточно остатка: доступно '+inventoryQty(available)+' '+inventoryUnit(item));return;}
+ var record={itemId:itemId,kind:kind==='out'?'out':'in',qty:qty,date:date,reason:document.getElementById('inventoryMoveReason').value.trim(),notes:document.getElementById('inventoryMoveNotes').value.trim()};
+ if(editingInventoryMoveId){var current=data.inventoryMoves.find(function(m){return m.id===editingInventoryMoveId;});if(!current)return;Object.assign(current,record);}
+ else{record.id='im'+Math.random().toString(36).substr(2,9);record.createdAt=new Date().toISOString();data.inventoryMoves.push(record);}
+ if(!save())return;closeInventoryMoveForm();renderInventory();toast(kind==='out'?'Расход записан':'Приход записан');
+}
+function archiveInventoryItem(id){var item=inventoryFindItem(id);if(!item)return;item.archived=item.archived!==true;if(!save())return;renderInventory();toast(item.archived?'Материал перемещён в архив':'Материал восстановлен');}
+function deleteInventoryItem(id){
+ var item=inventoryFindItem(id);if(!item)return;var moves=(data.inventoryMoves||[]).filter(function(m){return m.itemId===id;});
+ if(moves.length){toast('У материала есть история. Перемести его в архив, чтобы сохранить движения');return;}
+ if(!confirm('Удалить материал «'+item.name+'»?'))return;data.inventory=data.inventory.filter(function(x){return x.id!==id;});if(!save())return;renderInventory();toast('Материал удалён');
+}
+function deleteInventoryMove(id){if(!confirm('Удалить запись движения? Остаток будет пересчитан.'))return;data.inventoryMoves=data.inventoryMoves.filter(function(m){return m.id!==id;});if(!save())return;renderInventory();toast('Движение удалено');}
+function addInventoryTask(id){
+ var item=inventoryFindItem(id);if(!item)return;var stock=inventoryStock(id),taskText='Пополнить запас: '+item.name+' (остаток '+inventoryQty(stock)+' '+inventoryUnit(item)+')';
+ if(!Array.isArray(data.tasks))data.tasks=[];if(data.tasks.some(function(t){return !t.done&&t.text===taskText;})){toast('Задача на пополнение уже есть');return;}
+ data.tasks.push({id:'t'+Math.random().toString(36).substr(2,9),text:taskText,due:todayISO(),done:false});if(!save())return;renderInventory();renderTasks();renderDashboard();toast('Задача добавлена');
+}
+function renderInventory(){
+ if(!Array.isArray(data.inventory))data.inventory=[];if(!Array.isArray(data.inventoryMoves))data.inventoryMoves=[];
+ var showArchived=!!(document.getElementById('inventoryShowArchived')&&document.getElementById('inventoryShowArchived').checked);
+ var active=data.inventory.filter(function(item){return showArchived||item.archived!==true;});
+ var low=active.filter(function(item){return item.archived!==true&&item.minStock>0&&inventoryStock(item.id)<=Number(item.minStock);});
+ var summary=document.getElementById('inventorySummary');
+ if(summary)summary.innerHTML='<div class="sumcard"><span class="val">'+data.inventory.filter(function(item){return item.archived!==true;}).length+'</span><span class="lab">Материалов в учёте</span></div><div class="sumcard"><span class="val">'+low.length+'</span><span class="lab">Ниже минимального остатка</span></div><div class="sumcard"><span class="val">'+data.inventoryMoves.length+'</span><span class="lab">Движений записано</span></div>';
+ var alerts=document.getElementById('inventoryAlerts');
+ if(alerts){
+  alerts.innerHTML=low.length?'<div class="inventory-low-head">⚠ Нужно пополнить</div>'+low.map(function(item){var stock=inventoryStock(item.id);return '<article class="inventory-low-item"><span><b>'+esc(item.name)+'</b><small>'+esc(item.category)+' · осталось '+inventoryQty(stock)+' '+esc(inventoryUnit(item))+' · минимум '+inventoryQty(item.minStock)+'</small></span><button type="button" class="btn small primary" data-inventory-task="'+esc(item.id)+'">В задачу</button></article>';}).join(''):'<div class="inventory-ok">Критичных остатков нет. Минимальные уровни можно задать в карточке каждого материала.</div>';
+  alerts.querySelectorAll('[data-inventory-task]').forEach(function(btn){btn.onclick=function(){addInventoryTask(btn.getAttribute('data-inventory-task'));};});
+ }
+ var count=document.getElementById('inventoryItemCount');if(count)count.textContent=active.length+' поз.';
+ var items=document.getElementById('inventoryItems');
+ if(items){
+  items.innerHTML=active.length?active.map(function(item){
+   var stock=inventoryStock(item.id),isLow=item.archived!==true&&item.minStock>0&&stock<=Number(item.minStock);
+   return '<article class="inventory-item'+(isLow?' low':'')+'"><div class="inventory-item-main"><div class="inventory-item-title"><b>'+esc(item.name)+'</b><span>'+esc(item.category)+(item.archived?' · Архив':'')+'</span></div><div class="inventory-stock"><strong>'+inventoryQty(stock)+'</strong><small>'+esc(inventoryUnit(item))+' в наличии</small></div><div class="inventory-item-meta">'+(item.location?'📍 '+esc(item.location)+' · ':'')+'Минимум: '+inventoryQty(item.minStock)+' '+esc(inventoryUnit(item))+(item.notes?'<br>'+esc(item.notes):'')+'</div></div><div class="inventory-item-actions"><button type="button" class="btn small primary" data-inventory-move="'+esc(item.id)+'">Приход / расход</button><button type="button" class="btn small" data-inventory-edit="'+esc(item.id)+'">Изменить</button><button type="button" class="btn small" data-inventory-archive="'+esc(item.id)+'">'+(item.archived?'Вернуть':'В архив')+'</button></div></article>';
+  }).join(''):'<div class="inventory-empty">Пока нет материалов. Добавь то, что хранишь для пасеки: рамки, вощину, корм, препараты или упаковку.</div>';
+  items.querySelectorAll('[data-inventory-move]').forEach(function(btn){btn.onclick=function(){openInventoryMoveForm(btn.getAttribute('data-inventory-move'));};});
+  items.querySelectorAll('[data-inventory-edit]').forEach(function(btn){btn.onclick=function(){openInventoryItemForm(btn.getAttribute('data-inventory-edit'));};});
+  items.querySelectorAll('[data-inventory-archive]').forEach(function(btn){btn.onclick=function(){archiveInventoryItem(btn.getAttribute('data-inventory-archive'));};});
+ }
+ var movesEl=document.getElementById('inventoryMoves');
+ if(movesEl){
+  var recent=data.inventoryMoves.slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||''));}).slice(0,30);
+  movesEl.innerHTML=recent.length?'<div class="table-wrap"><table class="inventory-table"><thead><tr><th>Дата</th><th>Материал</th><th>Операция</th><th>Количество</th><th>Причина</th><th></th></tr></thead><tbody>'+recent.map(function(move){
+   var item=inventoryFindItem(move.itemId),label=move.kind==='out'?'Расход':'Приход',sign=move.kind==='out'?'−':'+';
+   return '<tr><td>'+fd(move.date)+'</td><td>'+esc(item?item.name:'Удалённый материал')+'</td><td><span class="inventory-move-tag '+move.kind+'">'+label+'</span></td><td>'+sign+inventoryQty(move.qty)+' '+esc(inventoryUnit(item))+'</td><td>'+esc(move.reason||move.notes||'—')+'</td><td><button type="button" class="btn small inventory-move-edit" data-move-id="'+esc(move.id)+'">✎</button> <button type="button" class="btn small danger inventory-move-delete" data-move-id="'+esc(move.id)+'">×</button></td></tr>';
+  }).join('')+'</tbody></table></div>':'<div class="inventory-empty">После первой покупки или выдачи материала здесь появится журнал движений.</div>';
+  movesEl.querySelectorAll('.inventory-move-edit').forEach(function(btn){btn.onclick=function(){openInventoryMoveForm(null,btn.getAttribute('data-move-id'));};});
+  movesEl.querySelectorAll('.inventory-move-delete').forEach(function(btn){btn.onclick=function(){deleteInventoryMove(btn.getAttribute('data-move-id'));};});
+ }
+ var select=document.getElementById('inventoryMoveItem'),form=document.getElementById('inventoryMoveForm');if(select&&form&&form.style.display!=='none')updateInventoryMoveHint();
+}
+(function(){var select=document.getElementById('inventoryMoveItem'),kind=document.getElementById('inventoryMoveKind');if(select)select.addEventListener('change',updateInventoryMoveHint);if(kind)kind.addEventListener('change',updateInventoryMoveHint);})();
 /* Winters */
 function openWinterModal(id){
 editingWinterId=id||null;var f=document.getElementById('winterForm');
@@ -4295,10 +4486,10 @@ function clearAll(){
  if(loadBlocked){toast('Очистка недоступна до восстановления данных');return;}
  if(!confirm('Очистить ВСЕ данные?'))return;
  var previous=data;
- data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],seeded:true};
+ data={hives:[],inspections:[],sales:[],expenses:[],treatments:[],tasks:[],winters:[],weighings:[],clients:[],honeyOut:[],inventory:[],inventoryMoves:[],seeded:true};
  if(!save()){data=previous;toast('Не удалось очистить данные. Ничего не удалено');return;}
  archiveOpen=false;clientSheetId=null;closeModal();
- renderHives();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderClients();renderExpenses();renderSeasonTotals();renderDream();
+ renderHives();renderInventory();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderClients();renderExpenses();renderSeasonTotals();renderDream();
  if(idbSupport){idbOpen().then(function(db){
   if(!db)return;
   try{var t=db.transaction('photos','readwrite');t.objectStore('photos').clear();
