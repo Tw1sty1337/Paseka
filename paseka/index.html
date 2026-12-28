@@ -1399,6 +1399,36 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 /* Data recovery warning: visibly distinct without altering existing layouts. */
 #corruptRecoveryBlock .warn{background:linear-gradient(145deg,#3a230e,#21150b)!important;border:1px solid #b87920!important;border-left:4px solid #ffc629!important;color:#ffe5ad!important}
 #corruptRecoveryBlock .warn b{display:block;color:#ffd45a!important;margin-bottom:3px}
+
+/* Family management: status alerts and colony-strength history */
+.family-alert-panel{background:linear-gradient(145deg,#21180e,#191209)!important;border:1px solid #79521d!important;color:#f3dfb6!important}
+#workFamilyAlerts{display:grid;gap:9px}
+.family-alert-intro{font-size:12px;color:#c7a86a;margin:0 0 2px}
+.family-alert-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px;border:1px solid #64461c;border-radius:12px;background:#171109}
+.family-alert-item.critical{border-left:4px solid #e87932}
+.family-alert-item.attention{border-left:4px solid #d99a2b}
+.family-alert-copy{display:grid;gap:4px;min-width:0}
+.family-alert-copy b{color:#ffd36b;font-size:13px}
+.family-alert-copy span{font-size:12px;line-height:1.45;color:#f3dfb6}
+.family-alert-copy small{font-size:10.5px;color:#b69a67}
+.family-alert-actions{display:flex;flex-wrap:wrap;gap:6px;flex:0 0 auto}
+.family-alert-actions .btn{font-size:11px;padding:7px 9px}
+.family-alert-empty{font-size:12px;line-height:1.5;color:#c6aa72;background:#171109;border:1px solid #60451f;border-radius:11px;padding:12px}
+.family-trend-box{margin:12px 0;padding:13px;border:1px solid #62451d;border-radius:13px;background:#171109;color:#f3dfb6}
+.family-trend-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:9px}
+.family-trend-head b{font-size:13px;color:#ffd36b}
+.family-trend-head small{font-size:10px;color:#b69a67}
+.family-trend-row{display:grid;grid-template-columns:66px minmax(0,1fr);gap:9px;align-items:center;padding:7px 0;border-top:1px solid rgba(121,82,29,.35)}
+.family-trend-date{font-size:10px;color:#c6aa72;font-variant-numeric:tabular-nums}
+.family-trend-metrics{display:grid;gap:5px}
+.family-trend-metrics>div{display:grid;grid-template-columns:105px minmax(0,1fr);gap:7px;align-items:center}
+.family-trend-metrics small{font-size:10px;color:#e4c98e}
+.family-trend-metrics i{display:block;height:7px;background:#302212;border-radius:99px;overflow:hidden}
+.family-trend-metrics i b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b87915,#ffd34f)}
+.family-trend-metrics i b.brood{background:linear-gradient(90deg,#ad5918,#ff9c35)}
+.family-trend-delta{font-size:11px;color:#e4c98e;margin-top:9px}
+@media(max-width:560px){.family-alert-item{display:grid}.family-alert-actions{width:100%}.family-alert-actions .btn{flex:1}.family-trend-row{grid-template-columns:54px minmax(0,1fr)}.family-trend-metrics>div{grid-template-columns:88px minmax(0,1fr)}}
+
 </style>
 </head>
 <body>
@@ -1463,6 +1493,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
   <button onclick="showTab('season')"><span>❄</span><b>Зимовка</b><small>Итоги сезона</small></button>
  </div>
  <div class="reference-panel"><div class="ref-panel-head"><h3>Задачи на сегодня</h3><button onclick="showTab('tasks')">Все задачи →</button></div><div id="workTaskPreview"></div></div>
+ <div class="reference-panel family-alert-panel"><div class="ref-panel-head"><h3>Контроль семей</h3><button onclick="showTab('hives')">Все ульи →</button></div><div id="workFamilyAlerts"></div></div>
  <div class="work-tip"><span>🐝</span><div><b>Совет для пасеки</b><p id="workTipText">Регулярно осматривай семьи и записывай изменения сразу после работы.</p></div></div>
  <div class="reference-panel"><div class="ref-panel-head"><h3>Быстрые действия</h3></div><div class="work-actions"><button onclick="openQuickInspect()">⚡ Быстрый осмотр</button><button onclick="openInspectionModal()">＋ Новый осмотр</button><button onclick="openTreatmentModal()">＋ Обработка</button><button onclick="showTab('calendar')">▦ Календарь сезона</button></div></div>
 </section>
@@ -1639,7 +1670,7 @@ tbody tr:hover,tbody tr:hover td{background:#302313!important}
 </div>
 <div class="summary" id="winterSummary" style="margin-top:12px"></div>
 <div class="table-wrap">
-<table id="winterTable" style="min-width:700px"><thead><tr><th>Год</th><th>Ушло в зиму</th><th>Вышло весной</th><th>Потери, %</th><th>Причина</th><th>Заметки</th><th></th></tr></thead><tbody></tbody></table>
+<table id="winterTable" style="min-width:820px"><thead><tr><th>Год</th><th>Ушло в зиму</th><th>Вышло весной</th><th>Потери, %</th><th>Твоих ушло</th><th>Твоих вышло</th><th>Причина</th><th>Заметки</th><th></th></tr></thead><tbody></tbody></table>
 </div>
 </section>
 
@@ -1926,6 +1957,7 @@ function normalize(){
   if(!h.queenOrigin)h.queenOrigin='Неизвестно';
   if(h.queenReplaced===undefined||h.queenReplaced===null)h.queenReplaced='';
   if(h.queenNote===undefined||h.queenNote===null)h.queenNote='';
+  if(!Array.isArray(h.queenHistory))h.queenHistory=[];
   if(h.control===undefined)h.control=false;
   if(h.archived===undefined||h.archived===null)h.archived=false;else h.archived=!!h.archived;
   if(h.archiveReason===undefined||h.archiveReason===null)h.archiveReason='';
@@ -2066,6 +2098,58 @@ function renderDashboard(){
   var sorted=openTasks.slice().sort(function(a,b){return String(a.due||'9999').localeCompare(String(b.due||'9999'));}).slice(0,3);
   list.innerHTML=sorted.length?sorted.map(function(t){var date=t.due?fd(t.due):'Без срока';return '<div class="premium-task-row"><i class="premium-task-dot"></i><span>'+esc(t.text||'Задача')+'</span><small class="premium-task-date">'+esc(date)+'</small></div>';}).join(''):'<div class="premium-task-row"><i class="premium-task-dot" style="background:#ef8618"></i><span>Пока нет открытых задач</span></div>';
  }
+}
+
+function getFamilyAlerts(){
+ var active=(data.hives||[]).filter(function(h){return h.archived!==true;});
+ var month=new Date().getMonth()+1,inspectionSeason=month>=4&&month<=10,alerts=[];
+ active.forEach(function(h){
+  var ins=(data.inspections||[]).filter(function(i){return i.hiveId===h.id;}).slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));});
+  var last=ins.length?ins[ins.length-1]:null,reasons=[],critical=false,days=null;
+  if(last){
+   if(last.health==='Плохо'){reasons.push('Состояние семьи отмечено как плохое');critical=true;}
+   else if(last.health==='Требует внимания')reasons.push('Семье требуется внимание');
+   if(last.queen==='Нет'){reasons.push('На последнем осмотре матка не обнаружена');critical=true;}
+   else if(last.queen==='Маточники')reasons.push('На осмотре отмечены маточники');
+   if(last.swarm==='Был рой')reasons.push('После роения проверь наличие матки и расплода');
+   else if(last.swarm==='Маточники'&&last.queen!=='Маточники')reasons.push('Отмечены признаки подготовки к роению');
+   if(last.date){var dt=new Date(last.date+'T12:00:00');if(!isNaN(dt.getTime()))days=Math.max(0,Math.floor((new Date()-dt)/(1000*60*60*24)));}
+  }
+  if(inspectionSeason&&(!last||days===null||days>INSPECT_DAYS))reasons.push(!last?'Осмотров ещё не было':(days===null?'Дата последнего осмотра не распознана':'Пора повторить осмотр · прошло '+days+' дн.'));
+  if(reasons.length)alerts.push({hive:h,reasons:reasons,critical:critical,last:last});
+ });
+ alerts.sort(function(a,b){if(a.critical!==b.critical)return a.critical?-1:1;return (a.hive.name||'').localeCompare(b.hive.name||'','ru');});
+ return alerts;
+}
+function startHiveInspection(hiveId){
+ openInspectionModal();
+ var form=document.getElementById('insForm');
+ if(form&&form.style.display!=='none')selectQuickHive(hiveId);
+}
+function addFamilyAlertTask(hiveId){
+ var alert=getFamilyAlerts().find(function(a){return a.hive.id===hiveId;});
+ var hive=(data.hives||[]).find(function(h){return h.id===hiveId;});
+ if(!hive)return;
+ var details=alert?alert.reasons.slice(0,2).join('; '):'Проверить состояние семьи';
+ var taskText='Проверить семью «'+hive.name+'»: '+details;
+ if(!Array.isArray(data.tasks))data.tasks=[];
+ if(data.tasks.some(function(t){return !t.done&&t.text===taskText;})){toast('Задача для этой семьи уже есть');return;}
+ data.tasks.push({id:'t'+Math.random().toString(36).substr(2,9),text:taskText,due:todayISO(),done:false});
+ if(!save())return;
+ renderWorkHub();toast('Задача добавлена');
+}
+function renderFamilyAlerts(){
+ var el=document.getElementById('workFamilyAlerts');if(!el)return;
+ var alerts=getFamilyAlerts();
+ if(!alerts.length){el.innerHTML='<div class="family-alert-empty">Все семьи без новых сигналов по последним записям. Продолжай заносить осмотры — предупреждения обновятся автоматически.</div>';return;}
+ el.innerHTML='<div class="family-alert-intro">Сигналы по последним осмотрам и срокам контроля: '+alerts.length+'</div>'+alerts.map(function(a){
+  var severity=a.critical?'critical':'attention';
+  return '<article class="family-alert-item '+severity+'"><div class="family-alert-copy"><b>🐝 '+esc(a.hive.name)+'</b><span>'+a.reasons.map(function(x){return esc(x);}).join(' · ')+'</span>'+(a.last&&a.last.date?'<small>Последний осмотр: '+fd(a.last.date)+'</small>':'')+'</div><div class="family-alert-actions"><button class="btn small primary" data-alert-action="inspect" data-hive-id="'+esc(a.hive.id)+'">Осмотреть</button><button class="btn small" data-alert-action="task" data-hive-id="'+esc(a.hive.id)+'">В задачу</button><button class="btn small" data-alert-action="history" data-hive-id="'+esc(a.hive.id)+'">История</button></div></article>';
+ }).join('');
+ el.querySelectorAll('[data-alert-action]').forEach(function(btn){
+  var id=btn.getAttribute('data-hive-id'),action=btn.getAttribute('data-alert-action');
+  btn.onclick=function(){if(action==='inspect')startHiveInspection(id);else if(action==='task')addFamilyAlertTask(id);else openHiveHistory(id);};
+ });
 }
 
 
@@ -2217,6 +2301,7 @@ function renderWorkHub(){
  var m=document.getElementById('workMonthTitle');if(m){var now=new Date();m.textContent=now.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});}
  var list=document.getElementById('workTaskPreview');if(list){var ts=(data.tasks||[]).filter(function(t){return !t.done;}).slice().sort(function(a,b){return String(a.due||'9999').localeCompare(String(b.due||'9999'));}).slice(0,3);list.innerHTML=ts.length?ts.map(function(t){return '<div class="work-task-row"><span class="work-task-check">○</span><span>'+esc(t.text||'Задача')+'</span><small>'+(t.due?fd(t.due):'Без срока')+'</small></div>';}).join(''):'<div class="work-task-row"><span class="work-task-check">✓</span><span>Открытых задач пока нет</span></div>';}
  var tip=document.getElementById('workTipText');if(tip){var tips=['Проверяй силу семей и наличие матки во время осмотра.','После каждой работы записывай результаты — так история пасеки будет точной.','Следи за кормовыми запасами и состоянием семей перед похолоданием.'];tip.textContent=tips[new Date().getMonth()%tips.length];}
+ renderFamilyAlerts();
 }
 function renderFinanceVisual(){
  var rev=0,exp=0;
@@ -2392,9 +2477,19 @@ function openHiveHistory(id){
   if(w.note)lines.push('<div class="tl-notes">📝 '+esc(w.note)+'</div>');
   events.push({date:w.date||'',type:'weigh',tag:'⚖ Взвешивание',html:lines.join('')});
  });
- if(h.queenReplaced){
+ var qHistory=Array.isArray(h.queenHistory)?h.queenHistory:[];
+ qHistory.forEach(function(q){
+  if(!q||!q.date)return;
   var ql=[];
-  ql.push('<div class="tl-row">'+(h.queenBreed?'Порода матки: <b>'+esc(h.queenBreed)+'</b>':'Матка заменена')+'</div>');
+  ql.push('<div class="tl-row">'+(q.breed?'Порода матки: <b>'+esc(q.breed)+'</b>':'Матка заменена')+(q.year?' · Год: <b>'+esc(q.year)+'</b>':'')+'</div>');
+  ql.push('<div class="tl-row">Метка: '+esc(q.marked||'Нет')+' · Происхождение: '+esc(q.origin||'Неизвестно')+'</div>');
+  if(q.note)ql.push('<div class="tl-notes">📝 '+esc(q.note)+'</div>');
+  events.push({date:q.date,type:'queen',tag:'👑 Замена матки',html:ql.join('')});
+ });
+ if(h.queenReplaced&&!qHistory.some(function(q){return q&&q.date===h.queenReplaced;})){
+  var ql=[];
+  ql.push('<div class="tl-row">'+(h.queenBreed?'Порода матки: <b>'+esc(h.queenBreed)+'</b>':'Матка заменена')+(h.queenYear?' · Год: <b>'+esc(h.queenYear)+'</b>':'')+'</div>');
+  ql.push('<div class="tl-row">Метка: '+esc(h.queenMarked||'Нет')+' · Происхождение: '+esc(h.queenOrigin||'Неизвестно')+'</div>');
   if(h.queenNote)ql.push('<div class="tl-notes">📝 '+esc(h.queenNote)+'</div>');
   events.push({date:h.queenReplaced,type:'queen',tag:'👑 Замена матки',html:ql.join('')});
  }
@@ -2416,13 +2511,30 @@ function openHiveHistory(id){
  if(h.queenReplaced)pp.push('Дата замены: '+fd(h.queenReplaced));
  if(h.queenNote)pp.push('Примечание: '+esc(h.queenNote));
  var extracted=0;insList.forEach(function(i){extracted+=Number(i.extractedKg)||0;});
+ var strengthRows=insList.slice().reverse().filter(function(i){return !!i.date;}).slice(-6);
+ var maxBees=Math.max(1,...strengthRows.map(function(i){return Number(i.framesBees)||0;}));
+ var maxBrood=Math.max(1,...strengthRows.map(function(i){return Number(i.framesBrood)||0;}));
+ var strengthHtml='';
+ if(strengthRows.length){
+  var strengthBars=strengthRows.map(function(i){
+   var bees=Number(i.framesBees)||0,brood=Number(i.framesBrood)||0;
+   return '<div class="family-trend-row"><span class="family-trend-date">'+fd(i.date)+'</span><div class="family-trend-metrics"><div><small>Пчёлы · '+bees+' рам.</small><i><b style="width:'+Math.max(0,bees/maxBees*100)+'%"></b></i></div><div><small>Расплод · '+brood+' рам.</small><i><b class="brood" style="width:'+Math.max(0,brood/maxBrood*100)+'%"></b></i></div></div></div>';
+  }).join('');
+  var firstStrength=strengthRows[0],lastStrength=strengthRows[strengthRows.length-1];
+  var beesDelta=(Number(lastStrength.framesBees)||0)-(Number(firstStrength.framesBees)||0);
+  var broodDelta=(Number(lastStrength.framesBrood)||0)-(Number(firstStrength.framesBrood)||0);
+  function trendDelta(v){return (v>0?'+':'')+v+' рам.';}
+  var period=strengthRows.length>1?'<div class="family-trend-delta">За период: пчёлы '+trendDelta(beesDelta)+' · расплод '+trendDelta(broodDelta)+'</div>':'<div class="family-trend-delta">Добавляй осмотры — здесь появится динамика семьи.</div>';
+  strengthHtml='<div class="family-trend-box"><div class="family-trend-head"><b>📈 Сила семьи по осмотрам</b><small>Последние '+strengthRows.length+' записей</small></div>'+strengthBars+period+'</div>';
+ }else strengthHtml='<div class="family-trend-box"><b>📈 Динамика силы семьи</b><div class="family-trend-delta">Пока нет осмотров с датой.</div></div>';
  var m=document.createElement('div');m.className='modal';
  m.innerHTML='<div class="inner" onclick="event.stopPropagation()">'
   +'<h3>📜 История улья</h3>'
   +'<div class="hist-head"><span class="hive-name" style="font-size:18px">'+esc(h.name)+'</span>'+badges+'</div>'
   +'<div class="hist-meta">'+(meta.length?meta.join(' · '):'Место и тип не указаны')+'</div>'
   +'<div class="hist-passport"><b>🐝 Паспорт матки</b><br>'+(pp.length?pp.join(' · '):'не заполнен')+'</div>'
-  +'<div class="hist-sum">Осмотров: '+insList.length+' · Обработок: '+trList.length+(wList.length?' · Взвешиваний: '+wList.length:'')+' · Откачано: '+extracted.toFixed(1).replace('.',',')+' кг</div>'
+  +'<div class="hist-sum">Осмотров: '+insList.length+' · Обработок: '+trList.length+(wList.length?' · Взвешиваний: '+wList.length:'')+' · Замен матки: '+qHistory.length+' · Откачано: '+extracted.toFixed(1).replace('.',',')+' кг</div>'
+  +strengthHtml
   +'<div class="timeline">'+timelineHtml+'</div>'
   +'<div class="tl-actions"><button class="btn" onclick="openHiveInspections(\''+id+'\')">Все осмотры по улью</button><button class="btn primary" onclick="closeModal()">Закрыть</button></div>'
   +'</div>';
@@ -2449,11 +2561,34 @@ document.getElementById('mHiveControl').checked=h?(!!h.control):false;
 document.getElementById('mTargetWeight').value=h&&h.targetWeight!==''&&h.targetWeight!==null&&h.targetWeight!==undefined?h.targetWeight:'';
 }
 function closeModal(){var m=document.querySelector('.modal');if(m)m.remove();clientSheetId=null;}
+function recordQueenHistorySnapshot(hive,snapshot){
+ if(!hive||!snapshot||!snapshot.queenReplaced)return;
+ if(!Array.isArray(hive.queenHistory))hive.queenHistory=[];
+ var entry={id:'q'+Math.random().toString(36).substr(2,9),date:snapshot.queenReplaced,year:snapshot.queenYear||'',breed:snapshot.queenBreed||'',marked:snapshot.queenMarked||'Нет',origin:snapshot.queenOrigin||'Неизвестно',note:snapshot.queenNote||''};
+ var existing=hive.queenHistory.findIndex(function(q){return q&&q.date===entry.date;});
+ if(existing>=0){entry.id=hive.queenHistory[existing].id||entry.id;hive.queenHistory[existing]=entry;}
+ else hive.queenHistory.push(entry);
+ hive.queenHistory.sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));});
+}
 function saveHive(id){
 var n=document.getElementById('mName').value.trim();if(!n){toast('Введите название');return;}
 var twRaw=document.getElementById('mTargetWeight').value;var tw=(twRaw===''||isNaN(Number(twRaw)))?'':Number(twRaw);
 var r={name:n,owner:document.getElementById('mOwner').value==='mine'?'mine':'grandpa',location:document.getElementById('mLoc').value.trim(),type:document.getElementById('mType').value.trim(),queenBreed:document.getElementById('mBreed').value.trim(),queenYear:document.getElementById('mQueenYear').value,queenMarked:document.getElementById('mQueenMarked').value,queenOrigin:document.getElementById('mQueenOrigin').value,queenReplaced:document.getElementById('mQueenReplaced').value,queenNote:document.getElementById('mQueenNote').value.trim(),control:document.getElementById('mHiveControl').checked,targetWeight:tw};
-if(id){var h=data.hives.find(function(x){return x.id===id;});if(h)Object.assign(h,r);}else{r.id='id'+Math.random().toString(36).substr(2,9);r.createdAt=new Date().toISOString();r.lastInspection=null;data.hives.push(r);}
+if(id){
+ var h=data.hives.find(function(x){return x.id===id;});
+ if(h){
+  var prev={queenReplaced:h.queenReplaced,queenYear:h.queenYear,queenBreed:h.queenBreed,queenMarked:h.queenMarked,queenOrigin:h.queenOrigin,queenNote:h.queenNote};
+  if(prev.queenReplaced&&prev.queenReplaced!==r.queenReplaced)recordQueenHistorySnapshot(h,prev);
+  var changed=['queenReplaced','queenYear','queenBreed','queenMarked','queenOrigin','queenNote'].some(function(k){return String(prev[k]||'')!==String(r[k]||'');});
+  if(r.queenReplaced&&changed)recordQueenHistorySnapshot(h,r);
+  if(!Array.isArray(h.queenHistory))h.queenHistory=[];
+  Object.assign(h,r);
+ }
+}else{
+ r.id='id'+Math.random().toString(36).substr(2,9);r.createdAt=new Date().toISOString();r.lastInspection=null;r.queenHistory=[];
+ if(r.queenReplaced)recordQueenHistorySnapshot(r,r);
+ data.hives.push(r);
+}
 if(!save())return;closeModal();renderHives();renderDream();toast('Улей сохранён');
 }
 async function deleteHive(id){
@@ -3346,11 +3481,37 @@ if(!save())return;closeWinterModal();renderWinters();renderSeasonTotals();render
 }
 function deleteWinter(id){if(!confirm('Удалить запись сезона?'))return;data.winters=data.winters.filter(function(w){return w.id!==id;});if(!save())return;renderWinters();renderSeasonTotals();renderDream();toast('Удалено');}
 function renderWinters(){
-if(!data.winters)data.winters=[];
-var b=0,a=0;data.winters.forEach(function(w){b+=Number(w.before)||0;a+=Number(w.after)||0;});
-document.getElementById('winterSummary').innerHTML='<div class="sumcard"><span class="val">'+(b?(a/b*100).toFixed(1):'0')+' %</span><span class="lab">Выживаемость, %</span></div>';
-var t=document.querySelector('#winterTable tbody');t.innerHTML='';
-data.winters.slice().sort(function(x,y){return y.year-x.year;}).forEach(function(w){var loss=w.before?((w.before-w.after)/w.before*100).toFixed(1):'0';var tr=document.createElement('tr');tr.innerHTML='<td>'+w.year+'</td><td>'+w.before+'</td><td>'+w.after+'</td><td>'+loss+'</td><td>'+esc(w.reason||'')+'</td><td>'+esc(w.notes||'')+'</td><td><button class="btn small" onclick="openWinterModal(\''+w.id+'\')">✎</button> <button class="btn small danger" onclick="deleteWinter(\''+w.id+'\')">×</button></td>';t.appendChild(tr);});
+ if(!Array.isArray(data.winters))data.winters=[];
+ var before=0,after=0,mineBefore=0,mineAfter=0,ownRecords=0;
+ data.winters.forEach(function(w){
+  before+=Number(w.before)||0;after+=Number(w.after)||0;
+  if(w.mineBefore!==null&&w.mineBefore!==undefined&&w.mineAfter!==null&&w.mineAfter!==undefined&&Number(w.mineBefore)>0){
+   mineBefore+=Number(w.mineBefore)||0;mineAfter+=Number(w.mineAfter)||0;ownRecords++;
+  }
+ });
+ var ordered=data.winters.slice().sort(function(x,y){return Number(y.year)-Number(x.year);});
+ var latest=ordered.length?ordered[0]:null;
+ var overallRate=before?(after/before*100).toFixed(1).replace('.',',')+' %':'—';
+ var ownRate=mineBefore?(mineAfter/mineBefore*100).toFixed(1).replace('.',',')+' %':'—';
+ var latestRate=latest&&Number(latest.before)>0?(Number(latest.after)/Number(latest.before)*100).toFixed(1).replace('.',',')+' %':'—';
+ var latestLabel=latest?String(latest.after)+' / '+String(latest.before):'—';
+ document.getElementById('winterSummary').innerHTML=
+  '<div class="sumcard"><span class="val">'+overallRate+'</span><span class="lab">Выживаемость всей пасеки</span></div>'+
+  '<div class="sumcard"><span class="val">'+before+'</span><span class="lab">Семей ушло в зиму за всё время</span></div>'+
+  '<div class="sumcard"><span class="val">'+ownRate+'</span><span class="lab">Выживаемость твоих семей · записей: '+ownRecords+'</span></div>'+
+  '<div class="sumcard"><span class="val">'+(latest?latest.year+' · '+latestLabel:'—')+'</span><span class="lab">Последняя зимовка · '+latestRate+'</span></div>';
+ var t=document.querySelector('#winterTable tbody');if(!t)return;t.innerHTML='';
+ ordered.forEach(function(w){
+  var loss=w.before?((w.before-w.after)/w.before*100).toFixed(1).replace('.',','):'0,0';
+  var mineB=w.mineBefore===null||w.mineBefore===undefined?'—':w.mineBefore;
+  var mineA=w.mineAfter===null||w.mineAfter===undefined?'—':w.mineAfter;
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+esc(w.year)+'</td><td>'+esc(w.before)+'</td><td>'+esc(w.after)+'</td><td>'+loss+'</td><td>'+mineB+'</td><td>'+mineA+'</td><td>'+esc(w.reason||'')+'</td><td>'+esc(w.notes||'')+'</td><td><button type="button" class="btn small winter-edit">✎</button> <button type="button" class="btn small danger winter-delete">×</button></td>';
+  var edit=tr.querySelector('.winter-edit'),del=tr.querySelector('.winter-delete');
+  if(edit)edit.onclick=function(){openWinterModal(w.id);};
+  if(del)del.onclick=function(){deleteWinter(w.id);};
+  t.appendChild(tr);
+ });
 }
 function seasonYears(){
  var ys={};
