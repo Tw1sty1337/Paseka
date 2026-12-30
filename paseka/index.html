@@ -1868,7 +1868,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 <section id="page-data" class="tab">
 <h2 class="page-title">Настройки</h2>
-<p style="color:#666;font-size:13px">Данные только в этом браузере. Экспортируйте JSON для переноса на другое устройство.</p>
+<p style="color:#666;font-size:13px">Данные сохраняются на устройстве. При подключении Supabase они также синхронизируются между твоими устройствами. JSON остаётся резервной копией.</p>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
 <button class="btn primary" onclick="exportJSON()">Экспорт JSON</button>
 <button class="btn" onclick="shareBackup()">Поделиться бэкапом</button>
@@ -4176,7 +4176,7 @@ function syncSaveSettings(){
  toast('Настройки Supabase сохранены');
 }
 async function syncSignUp(){
- if(!sbConfigValid()){syncSaveSettings();if(!sbConfigValid())return;}
+ syncSaveSettings();if(!sbConfigValid())return;
  var email=document.getElementById('syncEmail'),pass=document.getElementById('syncPassword');
  var em=email?email.value.trim():'';var pw=pass?pass.value:'';
  if(!em||!pw){renderSyncStatus('Введи почту и пароль.','err');return;}
@@ -4193,7 +4193,7 @@ async function syncSignUp(){
  }catch(e){renderSyncStatus('Не удалось создать аккаунт: '+(e.message||'ошибка'), 'err');}
 }
 async function syncSignIn(){
- if(!sbConfigValid()){syncSaveSettings();if(!sbConfigValid())return;}
+ syncSaveSettings();if(!sbConfigValid())return;
  var email=document.getElementById('syncEmail'),pass=document.getElementById('syncPassword');
  var em=email?email.value.trim():'';var pw=pass?pass.value:'';
  if(!em||!pw){renderSyncStatus('Введи почту и пароль.','err');return;}
