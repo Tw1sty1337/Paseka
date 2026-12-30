@@ -1911,6 +1911,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </div>
 </div>
 <div id="syncStatus" class="sync-status"></div>
+<button class="btn small" id="btnSupabaseConflictExport" onclick="downloadSupabaseConflict()" style="display:none;margin-top:8px">Скачать сохранённую конфликтную копию</button>
 <p class="sync-hint" style="margin-top:8px">Сначала создай проект Supabase и настрой таблицу по инструкции. Не вставляй сюда секретный ключ service_role / sb_secret.</p>
 </div>
 </section>
@@ -4146,6 +4147,7 @@ function syncUserId(){
  var s=sbReadSession();return s&&s.user&&s.user.id?s.user.id:null;
 }
 function renderSyncStatus(msg,cls){
+ var backupBtn=document.getElementById('btnSupabaseConflictExport');if(backupBtn)backupBtn.style.display=lsGet('paseka_supabase_conflict_latest')?'inline-flex':'none';
  var el=document.getElementById('syncStatus');if(!el)return;
  if(msg===undefined){
   var s=sbReadSession();
@@ -4213,7 +4215,11 @@ async function syncSignOut(){
 }
 function syncConflictPath(){return 'paseka_supabase_conflict_'+Date.now();}
 function syncStoreConflict(value){
- try{lsSet(syncConflictPath(),JSON.stringify({savedAt:new Date().toISOString(),payload:value}));}catch(e){}
+ try{var item=JSON.stringify({savedAt:new Date().toISOString(),payload:value});lsSet(syncConflictPath(),item);lsSet('paseka_supabase_conflict_latest',item);}catch(e){}
+}
+function downloadSupabaseConflict(){
+ var raw=lsGet('paseka_supabase_conflict_latest');if(!raw){toast('Сохранённой конфликтной копии нет');renderSyncStatus();return;}
+ try{var parsed=JSON.parse(raw);var blob=new Blob([JSON.stringify(parsed.payload||parsed,null,2)],{type:'application/json'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='paseka-supabase-conflict-'+localISO(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);toast('Конфликтная копия скачана');}catch(e){toast('Не удалось скачать конфликтную копию');}
 }
 function syncAsk(title,text,buttons){
  return new Promise(function(resolve){
