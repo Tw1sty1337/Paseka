@@ -4042,30 +4042,28 @@ function syncHttpError(r){
  if(r&&(r.status===401||r.status===403))return syncErr('auth',r.status);
  return syncErr('http',r&&r.status||0);
 }
+var SYNC_PROXY='/.netlify/functions/yandex-sync';
+function syncProxy(action,obj,path){
+ var payload={action:action,token:syncToken(),path:path||SYNC_PATH};
+ if(action==='upload')payload.data=obj;
+ return fetch(SYNC_PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){
+  return r.json().catch(function(){return {};}).then(function(j){
+   if(!r.ok){
+    if(r.status===401||r.status===403)throw syncErr('auth',r.status);
+    throw syncErr('http',r.status||0);
+   }
+   return j;
+  });
+ });
+}
 function syncDownload(){
- var h={'Authorization':'OAuth '+syncToken()};
- return fetch(SYNC_API+'download?path='+encodeURIComponent(SYNC_PATH),{headers:h}).then(function(r){
-  if(r.status===404)return null;
-  if(!r.ok)throw syncHttpError(r);
-  return r.json();
- }).then(function(j){
-  if(!j||!j.href)return null;
-  return fetch(j.href).then(function(r){if(!r.ok)throw syncHttpError(r);return r.json();});
+ return syncProxy('download',null,SYNC_PATH).then(function(j){
+  if(!j||!j.found)return null;
+  return j.data;
  });
 }
 function syncUpload(obj,path){
- path=path||SYNC_PATH;
- var h={'Authorization':'OAuth '+syncToken()};
- return fetch(SYNC_API+'upload?path='+encodeURIComponent(path)+'&overwrite=true',{headers:h}).then(function(r){
-  if(!r.ok)throw syncHttpError(r);
-  return r.json();
- }).then(function(j){
-  if(!j||!j.href)throw syncErr('http',0);
-  return fetch(j.href,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});
- }).then(function(r){
-  if(!r.ok)throw syncHttpError(r);
-  return true;
- });
+ return syncProxy('upload',obj,path||SYNC_PATH).then(function(){return true;});
 }
 function syncConflictPath(){
  var d=new Date();
