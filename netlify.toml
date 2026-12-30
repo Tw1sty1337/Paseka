@@ -1,6 +1,3 @@
 [build]
   base = "."
   publish = "paseka"
-
-[functions]
-  directory = "netlify/functions"
