@@ -1868,7 +1868,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 <section id="page-data" class="tab">
 <h2 class="page-title">Настройки</h2>
-<p style="color:#666;font-size:13px">Данные сохраняются на устройстве. При подключении Supabase они также синхронизируются между твоими устройствами. JSON остаётся резервной копией.</p>
+<p style="color:#666;font-size:13px">Данные сохраняются на устройстве и синхронизируются между ПК и iPhone через Яндекс Диск. JSON остаётся резервной копией.</p>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
 <button class="btn primary" onclick="exportJSON()">Экспорт JSON</button>
 <button class="btn" onclick="shareBackup()">Поделиться бэкапом</button>
@@ -1887,34 +1887,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <div id="prevImportBlock"></div>
 <div id="storageInfo"></div>
 <div id="syncBlock">
-<h3>Облачная синхронизация · Supabase</h3>
-<p class="sync-hint">Данные остаются на устройстве и синхронизируются через защищённую облачную базу. Фото осмотров не передаются. Для ПК и iPhone используй один и тот же аккаунт.</p>
-<label class="sync-lbl" for="syncProjectUrl">URL проекта Supabase</label>
-<input id="syncProjectUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://xxxxxxxx.supabase.co">
-<label class="sync-lbl" for="syncPublishableKey">Публичный ключ Supabase</label>
-<input id="syncPublishableKey" type="password" autocomplete="off" placeholder="sb_publishable_… или старый anon key">
+<h3>Синхронизация с Яндекс.Диском</h3>
+<p class="sync-hint">Данные синхронизируются через папку приложения на Яндекс Диске. Фото осмотров не переносятся. На ПК и iPhone используй один и тот же Яндекс-аккаунт.</p>
+<label class="sync-lbl" for="syncClientId">ClientID приложения</label>
+<input id="syncClientId" type="text" autocomplete="off" placeholder="ClientID с oauth.yandex.ru">
+<label class="sync-lbl" for="syncToken">Токен Яндекса</label>
+<input id="syncToken" type="password" autocomplete="off" placeholder="OAuth-токен">
 <div class="sync-row">
-<button class="btn" id="btnSyncSave" onclick="syncSaveSettings()">Сохранить настройки</button>
-</div>
-<div class="sync-account" style="margin-top:12px;padding-top:12px;border-top:1px solid #75501b">
-<label class="sync-lbl" for="syncEmail">Электронная почта</label>
-<input id="syncEmail" type="email" autocomplete="username" placeholder="you@example.com">
-<label class="sync-lbl" for="syncPassword">Пароль</label>
-<input id="syncPassword" type="password" autocomplete="current-password" placeholder="Пароль аккаунта Supabase">
-<div class="sync-row">
-<button class="btn primary" id="btnSyncLogin" onclick="syncSignIn()">Войти</button>
-<button class="btn" id="btnSyncSignup" onclick="syncSignUp()">Создать аккаунт</button>
-</div>
-<div class="sync-row">
-<button class="btn" id="btnSyncLogout" onclick="syncSignOut()">Выйти из аккаунта</button>
-<button class="btn primary" id="btnSyncNow" onclick="syncNow(true)">Синхронизировать сейчас</button>
-</div>
+<button class="btn" id="btnSyncLogin" onclick="syncLogin()">Войти через Яндекс</button>
+<button class="btn" id="btnSyncSave" onclick="syncSaveSettings()">Сохранить токен</button>
 </div>
 <div id="syncStatus" class="sync-status"></div>
-<button class="btn small" id="btnSupabaseConflictExport" onclick="downloadSupabaseConflict()" style="display:none;margin-top:8px">Скачать сохранённую конфликтную копию</button>
-<p class="sync-hint" style="margin-top:8px">Сначала создай проект Supabase и настрой таблицу по инструкции. Не вставляй сюда секретный ключ service_role / sb_secret.</p>
+<div class="sync-row">
+<button class="btn primary" id="btnSyncNow" onclick="syncNow(true)">Синхронизировать сейчас</button>
+<button class="btn" id="btnSyncOff" onclick="syncDisconnect()">Отключить</button>
 </div>
-</section>
+<p class="sync-hint" style="margin-top:8px">Используется защищённый серверный запрос Netlify. Токен не записывается в журнал функции.</p>
+</div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -4033,193 +4022,108 @@ function renderStorageInfo(){
   }).catch(function(){el.innerHTML='';});
  }catch(e){el.innerHTML='';}
 }
-/* === Supabase cloud sync: local-first, offline-safe === */
-var SB_URL_KEY='paseka_supabase_url';
-var SB_PUBLIC_KEY='paseka_supabase_publishable_key';
-var SB_SESSION_KEY='paseka_supabase_session';
-var SB_BASE_PREFIX='paseka_supabase_base_';
-var supabaseSession=null;
-var supabaseSyncBusy=false;
-
+/* === Яндекс.Диск синхронизация через Netlify Function (local-first) === */
+var SYNC_PATH='app:/paseka-sync.json';
+var SYNC_OAUTH='https://oauth.yandex.ru/authorize?response_type=token&client_id=';
+var SYNC_PROXY='/.netlify/functions/yandex-sync';
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
 function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
-function sbUrl(){
- var el=document.getElementById('syncProjectUrl');
- var v=el?el.value.trim():String(lsGet(SB_URL_KEY)||'').trim();
- return v.replace(/\/+$/,'');
-}
-function sbPublicKey(){
- var el=document.getElementById('syncPublishableKey');
- return (el?el.value.trim():String(lsGet(SB_PUBLIC_KEY)||'').trim());
-}
-function sbConfigValid(){
- var u=sbUrl(),k=sbPublicKey();
- return /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u)&&!!k&&!/^sb_secret_/i.test(k)&&!/service_role/i.test(k);
-}
-function sbStoreSession(s){
- if(!s||!s.access_token||!s.refresh_token){throw new Error('bad-session');}
- var next={
-  access_token:s.access_token,
-  refresh_token:s.refresh_token,
-  token_type:s.token_type||'bearer',
-  expires_at:s.expires_at||Math.floor(Date.now()/1000)+(Number(s.expires_in)||3600),
-  user:s.user||null
- };
- supabaseSession=next;
- if(!lsSet(SB_SESSION_KEY,JSON.stringify(next)))throw new Error('session-storage');
- return next;
-}
-function sbReadSession(){
- if(supabaseSession)return supabaseSession;
- try{
-  var raw=lsGet(SB_SESSION_KEY);
-  if(raw){var s=JSON.parse(raw);if(s&&s.access_token&&s.refresh_token){supabaseSession=s;return s;}}
- }catch(e){}
- return null;
-}
-function sbClearSession(){
- supabaseSession=null;
- lsDel(SB_SESSION_KEY);
-}
-function sbError(message,status,code){
- var e=new Error(message||'supabase-error');e.status=status||0;e.code=code||'';return e;
-}
-async function sbParseResponse(res){
- var out=null;
- try{out=await res.json();}catch(e){out={};}
- if(!res.ok){
-  var msg=(out&&(out.msg||out.message||out.error_description||out.error))||('HTTP '+res.status);
-  throw sbError(String(msg),res.status,(out&&out.code)||'');
- }
- return out;
-}
-async function sbAuthRequest(path,body){
- var res=await fetch(sbUrl()+'/auth/v1/'+path,{
-  method:'POST',
-  headers:{'Content-Type':'application/json','apikey':sbPublicKey()},
-  body:JSON.stringify(body||{})
- });
- return sbParseResponse(res);
-}
-async function sbEnsureSession(){
- var s=sbReadSession();
- if(!s)return null;
- if(Number(s.expires_at||0)>Math.floor(Date.now()/1000)+90)return s;
- try{
-  var fresh=await sbAuthRequest('token?grant_type=refresh_token',{refresh_token:s.refresh_token});
-  return sbStoreSession(fresh);
- }catch(e){
-  if(e.status===400||e.status===401||e.status===403)sbClearSession();
-  throw e;
- }
-}
-async function sbApi(path,options){
- var s=await sbEnsureSession();
- if(!s)throw sbError('Требуется вход в аккаунт',401,'no-session');
- var opts=options||{};
- var headers=opts.headers||{};
- headers.apikey=sbPublicKey();
- headers.Authorization='Bearer '+s.access_token;
- if(opts.body!==undefined&&!headers['Content-Type'])headers['Content-Type']='application/json';
- var res=await fetch(sbUrl()+'/rest/v1/'+path,{
-  method:opts.method||'GET',headers:headers,
-  body:opts.body===undefined?undefined:JSON.stringify(opts.body)
- });
- if(res.status===401){
-  sbClearSession();
-  throw sbError('Сессия истекла. Войдите в аккаунт снова.',401,'session-expired');
- }
- if(res.status===204)return null;
- return sbParseResponse(res);
-}
+function syncToken(){return String(lsGet('paseka_sync_token')||'').trim();}
+function syncClientId(){return String(lsGet('paseka_sync_client_id')||'').trim();}
+function syncErr(code,status,message){var e=new Error(message||code);e.code=code;e.status=status||0;return e;}
 function syncStripPhotos(d){
  var c=JSON.parse(JSON.stringify(d));
  if(c&&Array.isArray(c.inspections))c.inspections.forEach(function(i){if(i&&i.photos!==undefined)delete i.photos;});
  return c;
 }
 function syncCloudPayload(){return {updatedAt:data.updatedAt,data:syncStripPhotos(data)};}
-function syncBaseKey(userId){return SB_BASE_PREFIX+userId;}
-function syncSetBase(v,userId){if(v&&userId)lsSet(syncBaseKey(userId),v);}
-function syncLastKey(userId){return 'paseka_supabase_last_'+userId;}
-function syncSetLast(userId){if(userId)lsSet(syncLastKey(userId),new Date().toISOString());}
-function syncUserId(){
- var s=sbReadSession();return s&&s.user&&s.user.id?s.user.id:null;
+function syncProxy(action,obj,path){
+ var payload={action:action,token:syncToken(),path:path||SYNC_PATH};
+ if(action==='upload')payload.data=obj;
+ return fetch(SYNC_PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){
+  return r.json().catch(function(){return {};}).then(function(j){
+   if(!r.ok){
+    if(r.status===401||r.status===403)throw syncErr('auth',r.status,j.description||'Токен отклонён Яндексом');
+    throw syncErr('http',r.status,j.description||j.error||'Ошибка сервера синхронизации');
+   }
+   if(j&&j.error)throw syncErr(j.error,j.status||0,j.description||j.message||j.error);
+   return j;
+  });
+ });
+}
+function syncDownload(){
+ return syncProxy('download',null,SYNC_PATH).then(function(j){
+  if(!j||!j.found)return null;
+  return j.data;
+ });
+}
+function syncUpload(obj,path){
+ return syncProxy('upload',obj,path||SYNC_PATH).then(function(){return true;});
+}
+function syncConflictPath(){
+ var d=new Date();
+ var stamp=localISO(d)+'-'+two(d.getHours())+two(d.getMinutes())+two(d.getSeconds());
+ return 'app:/paseka-conflict-'+stamp+'.json';
 }
 function renderSyncStatus(msg,cls){
- var backupBtn=document.getElementById('btnSupabaseConflictExport');if(backupBtn)backupBtn.style.display=lsGet('paseka_supabase_conflict_latest')?'inline-flex':'none';
  var el=document.getElementById('syncStatus');if(!el)return;
  if(msg===undefined){
-  var s=sbReadSession();
-  if(!sbConfigValid()){el.textContent='Сначала укажи URL проекта и публичный ключ Supabase';el.className='sync-status';return;}
-  if(!s){el.textContent='Supabase настроен. Войди или создай аккаунт.';el.className='sync-status';return;}
-  var email=s.user&&s.user.email?s.user.email:'Аккаунт подключён';
-  var last=syncLastKey(s.user&&s.user.id?s.user.id:'');
-  var stamp=last?lsGet(last):null;
-  el.textContent=email+(stamp?' · Последняя синхронизация: '+new Date(stamp).toLocaleString('ru-RU'):' · Синхронизация ещё не выполнялась');
-  el.className='sync-status ok';return;
+  if(!syncToken()){el.textContent='Синхронизация не подключена';el.className='sync-status';return;}
+  var last=lsGet('paseka_sync_last');
+  if(last){var d=new Date(last);el.textContent='Последняя синхронизация: '+(isNaN(d.getTime())?last:d.toLocaleString('ru-RU'));el.className='sync-status ok';}
+  else {el.textContent='Яндекс подключён. Синхронизация ещё не выполнялась';el.className='sync-status';}
+  return;
  }
  el.textContent=msg;el.className='sync-status'+(cls?' '+cls:'');
 }
 function renderSyncInputs(){
- var u=document.getElementById('syncProjectUrl'),k=document.getElementById('syncPublishableKey');
- if(u)u.value=String(lsGet(SB_URL_KEY)||'');
- if(k)k.value=String(lsGet(SB_PUBLIC_KEY)||'');
+ var ci=document.getElementById('syncClientId');if(ci)ci.value=syncClientId();
+ var tk=document.getElementById('syncToken');if(tk)tk.value=syncToken();
  renderSyncStatus();
 }
 function syncSaveSettings(){
- var u=sbUrl(),k=sbPublicKey();
- if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u)){toast('Проверь URL проекта Supabase');return;}
- if(!k||/^sb_secret_/i.test(k)||/service_role/i.test(k)){toast('Нужен публичный ключ, не secret/service_role');return;}
- var oldU=String(lsGet(SB_URL_KEY)||''),oldK=String(lsGet(SB_PUBLIC_KEY)||'');
- lsSet(SB_URL_KEY,u);lsSet(SB_PUBLIC_KEY,k);
- if((oldU&&oldU!==u)||(oldK&&oldK!==k))sbClearSession();
- renderSyncStatus();
- toast('Настройки Supabase сохранены');
+ var ci=document.getElementById('syncClientId');var tk=document.getElementById('syncToken');
+ var newCid=ci?ci.value.trim():'';var newTok=tk?tk.value.trim():'';
+ if(newCid)lsSet('paseka_sync_client_id',newCid);else lsDel('paseka_sync_client_id');
+ var oldTok=syncToken();
+ if(newTok!==oldTok)lsDel('paseka_sync_base');
+ if(newTok)lsSet('paseka_sync_token',newTok);else lsDel('paseka_sync_token');
+ renderSyncInputs();
+ if(newTok){toast('Токен сохранён');scheduleSync();}
+ else toast('Токен очищен');
 }
-async function syncSignUp(){
- syncSaveSettings();if(!sbConfigValid())return;
- var email=document.getElementById('syncEmail'),pass=document.getElementById('syncPassword');
- var em=email?email.value.trim():'';var pw=pass?pass.value:'';
- if(!em||!pw){renderSyncStatus('Введи почту и пароль.','err');return;}
- renderSyncStatus('Создаём аккаунт…');
+function syncLogin(){
+ var ci=document.getElementById('syncClientId');
+ var cid=ci?ci.value.trim():'';
+ if(!cid)cid=syncClientId();
+ if(!cid){toast('Укажи ClientID приложения');if(ci)ci.focus();return;}
+ lsSet('paseka_sync_client_id',cid);
+ window.location.href=SYNC_OAUTH+encodeURIComponent(cid);
+}
+function syncDisconnect(){
+ lsDel('paseka_sync_token');lsDel('paseka_sync_base');lsDel('paseka_sync_last');
+ if(syncTimer){clearTimeout(syncTimer);syncTimer=null;}
+ var tk=document.getElementById('syncToken');if(tk)tk.value='';
+ renderSyncStatus('Синхронизация отключена. Локальные данные сохранены.');
+ toast('Синхронизация отключена');
+}
+function syncHandleHash(){
  try{
-  var result=await sbAuthRequest('signup',{email:em,password:pw});
-  if(result&&result.access_token){
-   sbStoreSession(result);
-   renderSyncStatus('Аккаунт создан и подключён. Теперь можно синхронизировать данные.','ok');
+  var h=String(location.hash||'');
+  if(h.indexOf('access_token')<0)return;
+  var params={};
+  h.replace(/^#/,'').split('&').forEach(function(p){var kv=p.split('=');if(kv[0])params[decodeURIComponent(kv[0])]=decodeURIComponent((kv[1]||'').replace(/\+/g,' '));});
+  if(params.access_token){
+   if(params.access_token!==syncToken())lsDel('paseka_sync_base');
+   lsSet('paseka_sync_token',params.access_token);
+   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){location.hash='';}
+   var tk=document.getElementById('syncToken');if(tk)tk.value=params.access_token;
+   renderSyncStatus('Токен Яндекса сохранён','ok');
+   toast('Яндекс подключён');
    scheduleSync();
-  }else{
-   renderSyncStatus('Аккаунт создан. Подтверди адрес по письму Supabase, затем нажми «Войти».','ok');
   }
- }catch(e){renderSyncStatus('Не удалось создать аккаунт: '+(e.message||'ошибка'), 'err');}
-}
-async function syncSignIn(){
- syncSaveSettings();if(!sbConfigValid())return;
- var email=document.getElementById('syncEmail'),pass=document.getElementById('syncPassword');
- var em=email?email.value.trim():'';var pw=pass?pass.value:'';
- if(!em||!pw){renderSyncStatus('Введи почту и пароль.','err');return;}
- renderSyncStatus('Входим в аккаунт…');
- try{
-  var result=await sbAuthRequest('token?grant_type=password',{email:em,password:pw});
-  sbStoreSession(result);
-  if(pass)pass.value='';
-  renderSyncStatus('Вход выполнен. '+(result.user&&result.user.email?result.user.email:''),'ok');
-  await syncNow(false);
- }catch(e){renderSyncStatus('Не удалось войти: '+(e.message||'ошибка'),'err');}
-}
-async function syncSignOut(){
- var s=await sbEnsureSession().catch(function(){return null;});
- if(s){try{await fetch(sbUrl()+'/auth/v1/logout',{method:'POST',headers:{apikey:sbPublicKey(),Authorization:'Bearer '+s.access_token}});}catch(e){}}
- sbClearSession();renderSyncStatus('Вы вышли из аккаунта. Локальные данные не удалены.');toast('Выход выполнен');
-}
-function syncConflictPath(){return 'paseka_supabase_conflict_'+Date.now();}
-function syncStoreConflict(value){
- try{var item=JSON.stringify({savedAt:new Date().toISOString(),payload:value});lsSet(syncConflictPath(),item);lsSet('paseka_supabase_conflict_latest',item);}catch(e){}
-}
-function downloadSupabaseConflict(){
- var raw=lsGet('paseka_supabase_conflict_latest');if(!raw){toast('Сохранённой конфликтной копии нет');renderSyncStatus();return;}
- try{var parsed=JSON.parse(raw);var blob=new Blob([JSON.stringify(parsed.payload||parsed,null,2)],{type:'application/json'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='paseka-supabase-conflict-'+localISO(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);toast('Конфликтная копия скачана');}catch(e){toast('Не удалось скачать конфликтную копию');}
+ }catch(e){}
 }
 function syncAsk(title,text,buttons){
  return new Promise(function(resolve){
@@ -4238,114 +4142,109 @@ function syncAsk(title,text,buttons){
   document.body.appendChild(m);syncAskOpen=m;
  });
 }
-function syncRenderAll(){
- closeModal();
- renderHives();renderInventory();renderInspections();renderTreatments();renderCompare();renderCalendar();renderTasks();renderWinters();renderFin();renderSales();renderExpenses();renderClients();renderSeasonTotals();renderBackupDate();renderPrevImport();renderStorageInfo();
-}
-async function syncReadCloud(userId){
- var rows=await sbApi('paseka_data?select=payload,updated_at&user_id=eq.'+encodeURIComponent(userId));
- return Array.isArray(rows)&&rows.length?rows[0].payload:null;
-}
-async function syncUpload(payload,userId){
- await sbApi('paseka_data?on_conflict=user_id',{
-  method:'POST',
-  headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
-  body:{user_id:userId,payload:payload,updated_at:new Date().toISOString()}
- });
- syncSetBase(payload.updatedAt,userId);syncSetLast(userId);
-}
-async function syncApplyCloud(cloud,userId){
- syncStoreConflict(syncCloudPayload());
- var prev=null;try{prev=JSON.stringify(data);}catch(e){}
- if(prev){try{localStorage.setItem('paseka5_prev',prev);}catch(e){}}
- var oldData=data;syncApplying=true;
- try{
-  data=JSON.parse(JSON.stringify(cloud.data));
-  if(cloud.updatedAt)data.updatedAt=cloud.updatedAt;
-  normalize();updateLastInspections();
-  if(!save())throw sbError('Не удалось сохранить облачные данные локально',0,'local-save');
- }catch(err){data=oldData;throw err;}finally{syncApplying=false;}
- syncSetBase(cloud.updatedAt||data.updatedAt,userId);syncSetLast(userId);
- syncRenderAll();renderSyncStatus('Данные получены из облака. Локальная копия сохранена на случай отката.','ok');
- return true;
-}
-async function syncRun(manual){
- var s=await sbEnsureSession();
- if(!s||!s.user||!s.user.id)throw sbError('Сначала войди в аккаунт Supabase',401,'no-session');
- var uid=s.user.id;
- var cloud=await syncReadCloud(uid);
- var base=lsGet(syncBaseKey(uid));
- if(!cloud){
-  await syncUpload(syncCloudPayload(),uid);
-  renderSyncStatus('Первая копия загружена в Supabase','ok');
+function syncSetBase(v){if(v)lsSet('paseka_sync_base',v);}
+function syncSetLast(){lsSet('paseka_sync_last',new Date().toISOString());}
+function syncDoUpload(obj){
+ return syncUpload(obj).then(function(){
+  syncSetBase(obj.updatedAt);syncSetLast();
+  renderSyncStatus('Загружено в облако','ok');
   return true;
+ });
+}
+function syncApplyCloud(cloud,saveLocalConflict){
+ var conflict=null;
+ var chain=Promise.resolve();
+ if(saveLocalConflict){
+  conflict=syncConflictPath();
+  chain=syncUpload({updatedAt:data.updatedAt,data:syncStripPhotos(data)},conflict);
  }
- if(!cloud.data||!Array.isArray(cloud.data.hives)||!Array.isArray(cloud.data.inspections))throw sbError('Облачная запись имеет неверный формат. Локальные данные не изменены.',0,'bad-cloud');
- if(cloud.updatedAt&&cloud.updatedAt===data.updatedAt){
-  syncSetBase(cloud.updatedAt,uid);syncSetLast(uid);
-  renderSyncStatus('Синхронизировано: данные совпадают','ok');return true;
- }
- if(!base){
-  var first=await syncAsk('В облаке уже есть данные','Выбери, какую версию взять за основную. Вторая версия будет сохранена локально.',[
-   {v:'cloud',t:'Взять из облака',p:true},{v:'local',t:'Загрузить мои'}
-  ]);
-  if(first==='cloud')return syncApplyCloud(cloud,uid);
-  if(first==='local'){syncStoreConflict(cloud);await syncUpload(syncCloudPayload(),uid);renderSyncStatus('Локальная база загружена. Облачная прежняя версия сохранена локально.','ok');return true;}
-  renderSyncStatus('Синхронизация отменена');return false;
- }
- var localChanged=data.updatedAt!==base;
- var cloudChanged=cloud.updatedAt!==base;
- if(localChanged&&!cloudChanged){
-  await syncUpload(syncCloudPayload(),uid);renderSyncStatus('Изменения загружены в облако','ok');return true;
- }
- if(!localChanged&&cloudChanged)return syncApplyCloud(cloud,uid);
- if(!localChanged&&!cloudChanged){
-  syncSetBase(data.updatedAt,uid);syncSetLast(uid);renderSyncStatus('Синхронизировано: изменений нет','ok');return true;
- }
- var choice=await syncAsk('Конфликт версий','Данные менялись на обоих устройствах. Выбери, какую версию оставить. Проигравшая копия будет сохранена локально.',[
-  {v:'local',t:'Мои в облако',p:true},{v:'cloud',t:'Взять из облака'}
- ]);
- if(choice==='local'){
-  syncStoreConflict(cloud);
-  await syncUpload(syncCloudPayload(),uid);
-  renderSyncStatus('Твоя версия загружена. Облачная версия сохранена локально.','ok');return true;
- }
- if(choice==='cloud')return syncApplyCloud(cloud,uid);
- renderSyncStatus('Синхронизация отменена');return false;
+ return chain.then(function(){
+  var prev=null;try{prev=JSON.stringify(data);}catch(e){}
+  if(prev){try{localStorage.setItem('paseka5_prev',prev);}catch(e){}}
+  var oldData=data;
+  syncApplying=true;
+  try{
+   data=JSON.parse(JSON.stringify(cloud.data));
+   if(cloud.updatedAt)data.updatedAt=cloud.updatedAt;
+   normalize();updateLastInspections();
+   if(!save())throw syncErr('save',0,'Не удалось сохранить данные из облака локально');
+  }catch(err){data=oldData;throw err;}finally{syncApplying=false;}
+  syncSetBase(cloud.updatedAt||data.updatedAt);syncSetLast();
+  syncRenderAll();
+  renderSyncStatus('Данные получены из облака'+(conflict?' (локальная версия сохранена в '+conflict+')':''),'ok');
+  return true;
+ });
+}
+function syncRun(manual){
+ var base=lsGet('paseka_sync_base');
+ renderSyncStatus('Синхронизация…');
+ return syncDownload().then(function(cloud){
+  if(!cloud)return syncDoUpload(syncCloudPayload());
+  if(!cloud.data||!Array.isArray(cloud.data.hives)||!Array.isArray(cloud.data.inspections))throw syncErr('bad',0,'Облачный файл имеет неверный формат. Локальные данные не изменены.');
+  if(!cloud.updatedAt)cloud.updatedAt=cloud.data.updatedAt||'';
+  if(cloud.updatedAt&&cloud.updatedAt===data.updatedAt){
+   syncSetBase(cloud.updatedAt);syncSetLast();renderSyncStatus('Синхронизировано: данные совпадают','ok');return true;
+  }
+  function chooseLocal(){
+   var c=syncConflictPath();
+   return syncUpload(cloud,c).then(function(){return syncDoUpload(syncCloudPayload());}).then(function(){
+    renderSyncStatus('Загружено в облако. Предыдущая облачная версия сохранена как '+c,'ok');return true;
+   });
+  }
+  function chooseCloud(saveLocal){return syncApplyCloud(cloud,saveLocal);}
+  if(!base){
+   return syncAsk('В облаке уже есть данные','Выбери, что использовать при первой синхронизации.',[
+    {v:'cloud',t:'Взять из облака',p:true},{v:'local',t:'Загрузить мои'}
+   ]).then(function(ch){
+    if(ch==='cloud')return chooseCloud(true);
+    if(ch==='local')return chooseLocal();
+    renderSyncStatus('Синхронизация отменена');return false;
+   });
+  }
+  var localCh=data.updatedAt!==base,cloudCh=cloud.updatedAt!==base;
+  if(localCh&&!cloudCh)return syncDoUpload(syncCloudPayload());
+  if(!localCh&&cloudCh)return chooseCloud(false);
+  if(!localCh&&!cloudCh){syncSetBase(data.updatedAt);syncSetLast();renderSyncStatus('Синхронизировано: изменений нет','ok');return true;}
+  return syncAsk('Конфликт версий','Данные менялись и на этом устройстве, и в облаке. Какая версия главная? Проигравшая версия сохранится в облаке.',[
+   {v:'local',t:'Мои в облако',p:true},{v:'cloud',t:'Взять из облака'}
+  ]).then(function(ch){
+   if(ch==='local')return chooseLocal();
+   if(ch==='cloud')return chooseCloud(true);
+   renderSyncStatus('Синхронизация отменена');return false;
+  });
+ }).catch(function(e){
+  var code=(e&&e.code)||'network';var cls='err';
+  if(code==='auth')renderSyncStatus('Яндекс отклонил токен ('+(e.status||'401')+'). Войди через Яндекс заново. Локальные данные сохранены.',cls);
+  else if(code==='bad')renderSyncStatus(e.message||'Файл синхронизации повреждён. Локальные данные сохранены.',cls);
+  else if(code==='save')renderSyncStatus(e.message||'Не удалось сохранить облачные данные локально.',cls);
+  else if(code==='http')renderSyncStatus('Сервис синхронизации ответил ошибкой ('+(e.status||'?')+'): '+(e.message||'ошибка'),cls);
+  else renderSyncStatus('Не удалось связаться с сервером синхронизации. Локальные данные сохранены.',cls);
+  return false;
+ });
 }
 function syncNow(manual){
  if(loadBlocked){if(manual)renderSyncStatus('Синхронизация приостановлена: сначала восстанови локальные данные из JSON-бэкапа.','err');return Promise.resolve(false);}
  if(syncPromise)return syncPromise;
- if(!navigator.onLine){if(manual)renderSyncStatus('Нет интернета. Данные сохранены локально и отправятся после подключения.','err');return Promise.resolve(false);}
- if(!sbConfigValid()){if(manual)renderSyncStatus('Сначала сохрани URL проекта и публичный ключ Supabase.','err');return Promise.resolve(false);}
- if(!sbReadSession()){if(manual)renderSyncStatus('Сначала войди в аккаунт Supabase.','err');return Promise.resolve(false);}
+ if(!syncToken()){
+  if(manual)renderSyncStatus('Нажми «Войти через Яндекс» и подключи аккаунт.');
+  return Promise.resolve(false);
+ }
  if(!manual&&(syncAskOpen||document.querySelector('.modal')))return Promise.resolve(false);
  renderSyncStatus('Синхронизация…');
  syncPromise=syncRun(!!manual).then(function(r){syncPromise=null;return r;},function(e){
-  syncPromise=null;
-  var status=e&&e.status||0;
-  if(e&&e.code==='bad-cloud')renderSyncStatus(e.message,'err');
-  else if(status===401||status===403)renderSyncStatus('Ошибка входа или доступа ('+status+'). Проверь аккаунт и настройки таблицы RLS.','err');
-  else if(status===404)renderSyncStatus('Таблица paseka_data не найдена. Сначала выполни SQL-настройку Supabase.','err');
-  else if(status===0)renderSyncStatus('Нет связи с Supabase. Локальные данные сохранены. Проверь интернет.','err');
-  else renderSyncStatus('Ошибка Supabase ('+status+'): '+(e&&e.message?e.message:'запрос не выполнен')+'. Локальные данные сохранены.','err');
-  return false;
+  syncPromise=null;renderSyncStatus('Ошибка синхронизации. Локальные данные сохранены.','err');return false;
  });
  return syncPromise;
 }
 function scheduleSync(){
- if(syncApplying)return;
+ if(!syncToken()||syncApplying)return;
  if(syncTimer)clearTimeout(syncTimer);
- syncTimer=setTimeout(function(){
-  syncTimer=null;
-  if(sbReadSession())syncNow(false);
-  else if(sbConfigValid())renderSyncStatus('Изменения сохранены на устройстве. Войди в Supabase, чтобы отправить их в облако.');
- },2500);
+ syncTimer=setTimeout(function(){syncTimer=null;syncNow(false);},2500);
 }
 function syncAuto(){return syncNow(false);}
-function syncHandleHash(){}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)syncAuto();});
 window.addEventListener('online',function(){syncAuto();});
+window.addEventListener('hashchange',syncHandleHash);
 function csvCell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
 function exportCSV(){
 var csv=BOM+'Дата,Улей,Пчёлы,Расплод,Мёд в ульях,Откачано,"Корм, рамок",Обработка,Роение,Матка,Состояние,Вес кг,Заметки\n';
