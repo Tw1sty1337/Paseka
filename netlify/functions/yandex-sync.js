@@ -46,7 +46,7 @@ exports.handler = async function (event) {
       if (!meta.ok) return response(meta.status, await apiError(meta));
       const link = await meta.json();
       if (!link || !link.href) return response(502, { error: "missing_download_url" });
-      const download = await fetch(link.href, { method: "GET" });
+      const download = await fetch(link.href, { method: "GET", headers });
       if (!download.ok) return response(502, { error: "download_failed", upstream_status: download.status });
       let value;
       try { value = await download.json(); }
